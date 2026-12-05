@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="214" text="Exhaust Owl">
+    <entryButton id="1" action="10">
+      <properties>
+        <property id="23" value="2" />
+      </properties>
+    </entryButton>
+    <actions>
+      <hmiAction id="10" target="100" />
+      <raAction id="21" />
+      <raAction id="22" />
+      <raAction id="23" />
+    </actions>
+    <models>
+      <imageIdModel id="995" imageId="59990" />     <!-- DDS Performance wordmark (build/brand_pilot.py) -->
+      <raDataModel id="50" modelType="Richtext" />
+      <imageIdModel id="80" imageId="58000" />   <!-- header wordmark (static) -->
+      <imageIdModel id="81" imageId="58100" />   <!-- Open tile   (58100 idle / 58101 active) -->
+      <imageIdModel id="82" imageId="58111" />   <!-- Auto tile   (58110 idle / 58111 active) default=auto -->
+      <imageIdModel id="83" imageId="58120" />   <!-- Closed tile (58120 idle / 58121 active) -->
+      <imageIdModel id="90" imageId="58001" />   <!-- knob-focus ring (button image) -->
+    </models>
+    <hmiStates>
+      <hmiState id="100" text="Exhaust Owl">
+        <components>
+          <image id="200" model="80">
+            <properties>
+              <property id="20" value="40" /><property id="21" value="21" />
+              <property id="9" value="622" /><property id="10" value="85" />
+              <property id="2" value="false" /><property id="3" value="true" />
+            </properties>
+          </image>
+          <image id="201" model="81">
+            <properties>
+              <property id="20" value="107" /><property id="21" value="153" />
+              <property id="9" value="338" /><property id="10" value="178" />
+              <property id="2" value="false" /><property id="3" value="true" />
+            </properties>
+          </image>
+          <button id="211" action="21" imageModel="90">
+            <properties>
+              <property id="20" value="107" /><property id="21" value="153" />
+              <property id="9" value="338" /><property id="10" value="178" />
+            </properties>
+          </button>
+          <image id="202" model="82">
+            <properties>
+              <property id="20" value="471" /><property id="21" value="153" />
+              <property id="9" value="338" /><property id="10" value="178" />
+              <property id="2" value="false" /><property id="3" value="true" />
+            </properties>
+          </image>
+          <button id="212" action="22" imageModel="90">
+            <properties>
+              <property id="20" value="471" /><property id="21" value="153" />
+              <property id="9" value="338" /><property id="10" value="178" />
+            </properties>
+          </button>
+          <image id="203" model="83">
+            <properties>
+              <property id="20" value="836" /><property id="21" value="153" />
+              <property id="9" value="338" /><property id="10" value="178" />
+              <property id="2" value="false" /><property id="3" value="true" />
+            </properties>
+          </image>
+          <button id="213" action="23" imageModel="90">
+            <properties>
+              <property id="20" value="836" /><property id="21" value="153" />
+              <property id="9" value="338" /><property id="10" value="178" />
+            </properties>
+          </button>
+          <label id="250" model="50">
+            <properties>
+              <property id="20" value="40" /><property id="21" value="402" />
+              <property id="9" value="1200" /><property id="10" value="36" />
+            </properties>
+          </label>
+          <image id="9950" model="995">
+            <properties><property id="20" value="1101" /><property id="21" value="10" /><property id="9" value="133" /><property id="10" value="36" /><property id="3" value="true" /></properties>
+          </image>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='utf-8'?>
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="209" text="Launch Owl">
+    <entryButton id="1" action="10">
+      <properties>
+        <property id="23" value="2" />
+      </properties>
+    </entryButton>
+    <actions>
+      <hmiAction id="10" target="100" />
+      <raAction id="41" />
+      <raAction id="42" />
+      <raAction id="43" />
+      <raAction id="44" />
+      <raAction id="45" />
+    </actions>
+    <models>
+      <imageIdModel id="996" imageId="59991" />     <!-- DDS Performance wordmark (build/brand_pilot.py) -->
+      <raDataModel id="50" modelType="Richtext" />   <!-- status -->
+      <raDataModel id="51" modelType="Richtext" />   <!-- big live time (hero) -->
+      <raDataModel id="52" modelType="Richtext" />   <!-- current speed -->
+      <raDataModel id="53" modelType="Richtext" />   <!-- best / last / previous -->
+      <raDataModel id="54" modelType="Richtext" />   <!-- split -->
+      <raDataModel id="56" modelType="Richtext" />   <!-- mode name -->
+      <imageIdModel id="60" imageId="60000" />       <!-- header wordmark (static) -->
+      <imageIdModel id="61" imageId="60001" />       <!-- drag-strip progress frame (static) -->
+    </models>
+    <hmiStates>
+      <hmiState id="100" text="Launch Owl">
+        <optionComponents>
+          <button id="30" action="41" text="0-100 km/h" />
+          <button id="31" action="42" text="100-200 km/h" />
+          <button id="32" action="43" text="0-60 mph" />
+          <button id="33" action="44" text="60-130 mph" />
+          <button id="34" action="45" text="Clear records" />
+        </optionComponents>
+        <components>
+          <image id="200" model="60">
+            <properties>
+              <property id="20" value="40" /><property id="21" value="18" />
+              <property id="9" value="622" /><property id="10" value="75" />
+              <property id="2" value="false" /><property id="3" value="true" />
+            </properties>
+          </image>
+          <image id="201" model="61">
+            <properties>
+              <property id="20" value="98" /><property id="21" value="140" />
+              <property id="9" value="1084" /><property id="10" value="149" />
+              <property id="2" value="false" /><property id="3" value="true" />
+            </properties>
+          </image>
+          <label id="210" model="56">
+            <properties>
+              <property id="20" value="871" /><property id="21" value="32" />
+              <property id="9" value="369" /><property id="10" value="36" />
+            </properties>
+          </label>
+          <label id="211" model="50">
+            <properties>
+              <property id="20" value="40" /><property id="21" value="96" />
+              <property id="9" value="1200" /><property id="10" value="40" />
+            </properties>
+          </label>
+          <label id="212" model="51">
+            <properties>
+              <property id="20" value="98" /><property id="21" value="151" />
+              <property id="9" value="1084" /><property id="10" value="124" />
+            </properties>
+          </label>
+          <label id="213" model="52">
+            <properties>
+              <property id="20" value="98" /><property id="21" value="290" />
+              <property id="9" value="1084" /><property id="10" value="44" />
+            </properties>
+          </label>
+          <label id="214" model="54">
+            <properties>
+              <property id="20" value="98" /><property id="21" value="338" />
+              <property id="9" value="1084" /><property id="10" value="44" />
+            </properties>
+          </label>
+          <label id="215" model="53">
+            <properties>
+              <property id="20" value="98" /><property id="21" value="386" />
+              <property id="9" value="1084" /><property id="10" value="44" />
+            </properties>
+          </label>
+          <image id="9960" model="996">
+            <properties><property id="20" value="1204" /><property id="21" value="8" /><property id="9" value="28" /><property id="10" value="32" /><property id="3" value="true" /></properties>
+          </image>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

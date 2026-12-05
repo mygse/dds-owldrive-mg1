@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- HealthOwl - read-only multi-module fault scanner (all 23 ECUs). No codes are cleared.
+     Text only. 1280x480 logical canvas; usable ~1260x456 (measured in BMW's HMI, the project notes 9d).
+     Redesign 2026-11-30 (the project notes 13): Prev / Next / Scan are buttons ON THE PAGE (no option menu);
+     the report lists only ECUs that have faults, ECU names marked with '#', one summary line on top.
+     The .so paginates 6 report lines + a page header into model 50. -->
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="211" text="Health Owl">
+    <entryButton id="1" action="10">
+      <properties><property id="23" value="2" /></properties>
+    </entryButton>
+    <actions>
+      <hmiAction id="10" target="100" />
+      <raAction id="21" />   <!-- scan -->
+      <raAction id="22" />   <!-- prev page -->
+      <raAction id="23" />   <!-- next page -->
+    </actions>
+    <models>
+      <imageIdModel id="995" imageId="59990" />     <!-- DDS Performance wordmark (build/brand_pilot.py) -->
+      <raDataModel id="50" modelType="Richtext" />   <!-- status / paginated scan report -->
+    </models>
+    <hmiStates>
+      <hmiState id="100" text="Health Owl">
+        <components>
+          <label id="200" text="Fault scan">
+            <properties>
+              <property id="20" value="185" /><property id="21" value="8" />
+              <property id="9" value="335" /><property id="10" value="50" />
+            </properties>
+          </label>
+          <button id="201" text="Scan" action="21">
+            <properties>
+              <property id="20" value="540" /><property id="21" value="4" />
+              <property id="9" value="220" /><property id="10" value="56" />
+            </properties>
+          </button>
+          <button id="210" text="Prev page" action="22">
+            <properties>
+              <property id="20" value="780" /><property id="21" value="4" />
+              <property id="9" value="220" /><property id="10" value="56" />
+            </properties>
+          </button>
+          <button id="211" text="Next page" action="23">
+            <properties>
+              <property id="20" value="1020" /><property id="21" value="4" />
+              <property id="9" value="220" /><property id="10" value="56" />
+            </properties>
+          </button>
+          <label id="202" model="50">
+            <properties>
+              <property id="20" value="40" /><property id="21" value="66" />
+              <property id="9" value="1200" /><property id="10" value="386" />
+            </properties>
+          </label>
+          <image id="9950" model="995">
+            <properties><property id="20" value="40" /><property id="21" value="22" /><property id="9" value="133" /><property id="10" value="36" /><property id="3" value="true" /></properties>
+          </image>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

@@ -1,0 +1,171 @@
+"""End-to-end test of the Deck Installer server against its simulated head unit.
+Usage:  python installer/test_demo.py http://127.0.0.1:8791/?t=TOKEN     (server started FRESH with --demo)
+
+The simulated head unit starts with: TuningOwl 0.3.0 (older build of ours), EngineDeck (retired app of ours),
+BoostDeck (another installer, has a sub-folder), XDriveOwl (another installer's build under our name),
+ShiftDeck (another installer, sits on menu slot 127 = our SportOwl, has an executable helper program).
+"""
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+
+url = sys.argv[1]
+base, token = url.split("/?t=")
+fails = 0
+
+
+def call(path, body=None, tok=token):
+    req = urllib.request.Request(base + path, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"X-Token": tok, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read() or b"{}")
+
+
+def job(body):
+    code, j = call("/api/run", body)
+    assert code == 200, (code, j)
+    while True:
+        _, j = call("/api/job?since=0")
+        if not j["running"]:
+            return j["ok"], "".join(j["lines"])
+        time.sleep(0.1)
+
+
+def check(name, cond, extra=""):
+    global fails
+    print("%s  %s %s" % ("PASS" if cond else "FAIL", name, extra))
+    fails += 0 if cond else 1
+
+
+def on_car(text):
+    inv = {}
+    for ln in text.splitlines():
+        if ln.strip().startswith("on car: ") and "|" in ln:
+            n, v, i = [p.strip() for p in ln.strip()[8:].split("|")]
+            inv[n] = (v.split("=")[1], i.split("=")[1])
+    return inv
+
+
+def copies():
+    return call("/api/backups")[1]["copies"]
+
+
+code, info = call("/api/info")
+apps = {a["id"]: a for a in info["apps"]}
+before = {(c["session"], c["name"]) for c in copies()}
+check("info lists 15 apps with menu slots", code == 200 and len(apps) == 15 and apps["SportOwl"]["slot"] == "127" and apps["TuningOwl"]["slot"] == "114")
+check("demo flagged", info["demo"])
+check("wrong key is refused", call("/api/info", tok="nope")[0] == 403)
+check("unknown action refused", call("/api/run", {"action": "format"})[0] == 400)
+check("apply with nothing to do refused", call("/api/run", {"action": "apply", "apps": [], "remove": []})[0] == 400)
+check("unsafe folder names are dropped", call("/api/run", {"action": "apply", "apps": [], "remove": ["../etc", "a b", ".."]})[0] == 400)
+check("restore of something that is not a saved copy refused", call("/api/run", {"action": "restore", "items": [{"session": "..", "name": "apps"}]})[0] == 400)
+
+ok, text = job({"action": "check", "apps": []})
+inv = on_car(text)
+check("check passes the framework gate and writes nothing", ok and "framework gate: OK" in text and "(no changes made)" in text)
+check("check identifies firmware, framework and screen", "firmware: K17052I" in text and "screen: 1440x540" in text and "the version these apps were built and tested on" in text)
+ok2, t2 = job({"action": "check", "apps": [], "demoCase": "other"})
+check("another known firmware is refused unless allowed", not ok2 and "different framework version (N18032I, N18092I)" in t2 and "framework gate: OK" not in t2)
+ok2, t2 = job({"action": "check", "apps": [], "demoCase": "other", "allowOther": True})
+check("...and accepted as early beta when allowed", ok2 and "framework gate: OK (early beta on N18032I, N18092I" in t2)
+ok2, t2 = job({"action": "apply", "apps": ["HealthOwl"], "demoCase": "narrow"})
+check("a narrow 800x480 screen is refused before anything is written", not ok2 and "800x480 screen" in t2 and "installed" not in t2.split("STOP:")[0])
+check("check lists all six folders with version and slot",
+      inv == {"TuningOwl": ("0.3.0", "114"), "EngineDeck": ("0.2.0", "105"), "BoostDeck": ("-", "100"), "XDriveOwl": ("-", "112"), "ShiftDeck": ("-", "127"),
+              "TrackDial": ("1.01", "128")}, str(inv))
+check("check does not remove the retired app by itself", "would remove" not in text)
+
+ok, text = job({"action": "backup", "names": ["BoostDeck", "Nope"]})
+inv2 = on_car(job({"action": "check", "apps": []})[1])
+check("save a copy: copy made, head unit unchanged", ok and "saved a copy     BoostDeck  (3 files" in text and "not on the car   Nope" in text and inv2 == inv and "Nothing on the head unit was changed" in text)
+before |= {(c["session"], c["name"]) for c in copies()}
+
+ok, text = job({"action": "apply", "apps": ["SportOwl"], "remove": []})
+check("menu slot clash stops the install", not ok and "CONFLICT: SportOwl and ShiftDeck" in text and "installed SportOwl" not in text)
+
+# ---- adjustable menu slot: keep the foreign ShiftDeck on 127 AND install our SportOwl on another slot
+check("slot outside the allowed range is refused", not job({"action": "apply", "apps": ["SportOwl"], "slots": {"SportOwl": 7}})[0])
+ok, text = job({"action": "apply", "apps": ["SportOwl", "TrackOwl"], "slots": {"SportOwl": 150, "TrackOwl": 150}})
+check("two of ours on one slot is refused", not ok and "TrackOwl" in text and "(both being installed) both use menu slot 150" in text and "verified)" not in text)
+ok, text = job({"action": "apply", "apps": ["SportOwl"], "slots": {"SportOwl": 150}})
+inv3 = on_car(job({"action": "check", "apps": []})[1])
+check("our app installs on the chosen slot beside the other app", ok and "menu slot: SportOwl uses 150 instead of its default 127" in text
+      and inv3.get("SportOwl") == (apps["SportOwl"]["version"], "150") and inv3.get("ShiftDeck") == ("-", "127"), str(inv3.get("SportOwl")))
+ok, text = job({"action": "apply", "apps": [], "remove": ["SportOwl"]})
+check("and can be removed again", ok and "removed          SportOwl" in text)
+
+ok, text = job({"action": "apply", "apps": ["HealthOwl", "TuningOwl", "XDriveOwl", "SportOwl"], "remove": ["ShiftDeck", "EngineDeck"]})
+check("mixed apply succeeds", ok and "Done. 4 app(s)" in text and text.count("verified)") == 4)
+check("foreign app removed only after a copy was saved", text.index("saved a copy     ShiftDeck") < text.index("removed          ShiftDeck"))
+check("retired app of ours removed without a copy", "removed          EngineDeck" in text and "saved a copy     EngineDeck" not in text)
+check("foreign build under our name copied before it is replaced", "saved a copy     XDriveOwl" in text and "NOTE: XDriveOwl" in text)
+
+new = [c for c in copies() if (c["session"], c["name"]) not in before]
+names = sorted(c["name"] for c in new)
+shift = [c for c in new if c["name"] == "ShiftDeck"]
+check("saved copies are listed with slot and file count", names == ["ShiftDeck", "XDriveOwl"] and shift[0]["slot"] == "127" and shift[0]["files"] == 3, str(new))
+folder = os.path.join(call("/api/backups")[1]["folder"], shift[0]["session"], "ShiftDeck")
+meta = json.load(open(os.path.join(folder, ".deck-backup.json"), encoding="utf-8"))
+check("the copy is on this computer and notes the executable helper", os.path.isfile(os.path.join(folder, "libShiftDeck.so")) and meta["exec"] == ["shift-worker-qnx"], str(meta))
+
+ok, text = job({"action": "check", "apps": []})
+inv = on_car(text)
+check("afterwards: BoostDeck untouched, ours stamped, removed ones gone",
+      inv.get("BoostDeck") == ("-", "100") and inv.get("XDriveOwl") == (apps["XDriveOwl"]["version"], "112") and inv.get("TuningOwl") == (apps["TuningOwl"]["version"], "114")
+      and "ShiftDeck" not in inv and "EngineDeck" not in inv and "SportOwl" in inv, str(sorted(inv)))
+
+# ---- an app of ours under its old name: the renamed app takes its saved settings over, then the old folder goes
+ok, text = job({"action": "apply", "apps": ["TrackOwl"], "remove": ["TrackDial"]})
+check("renamed app keeps the old app's settings, old folder removed afterwards",
+      ok and "kept settings    TrackDial/gauges.prefs -> TrackOwl" in text and "removed old name TrackDial" in text
+      and text.index("installed TrackOwl") < text.index("removed old name TrackDial") and "saved a copy     TrackDial" not in text, text[-400:])
+inv4 = on_car(job({"action": "check", "apps": []})[1])
+check("only the new name is left", "TrackDial" not in inv4 and inv4.get("TrackOwl") == (apps["TrackOwl"]["version"], "128"), str(inv4.get("TrackOwl")))
+ok, text = job({"action": "backup", "names": ["TrackOwl"]})
+kept = [ln.split("->")[1].strip() for ln in text.splitlines() if "saved a copy     TrackOwl" in ln]
+check("the settings file arrived unchanged", bool(kept) and open(os.path.join(kept[0], "gauges.prefs"), "rb").read() == bytes(range(8)))
+before |= {(c["session"], c["name"]) for c in copies()}
+job({"action": "apply", "apps": [], "remove": ["TrackOwl"]})
+
+# ---- restore ----
+item = {"session": shift[0]["session"], "name": "ShiftDeck"}
+ok, text = job({"action": "restore", "items": [item]})
+check("restore refused while its menu slot is taken", not ok and "menu slot conflict: ShiftDeck (saved copy) and SportOwl" in text and "restored" not in text)
+xd = [c for c in new if c["name"] == "XDriveOwl"][0]
+ok, text = job({"action": "restore", "items": [{"session": xd["session"], "name": "XDriveOwl"}]})
+check("restore refused while the folder name is on the head unit", not ok and "already on the head unit" in text)
+
+ok, text = job({"action": "apply", "apps": [], "remove": ["SportOwl"]})
+check("our own app removed without a copy", ok and "removed          SportOwl" in text and "saved a copy" not in text)
+ok, text = job({"action": "restore", "items": [item]})
+check("restore succeeds and verifies every file", ok and "restored         ShiftDeck  (3 files, verified)" in text and "WARNING" not in text)
+ok, text = job({"action": "check", "apps": []})
+inv = on_car(text)
+check("restored app is back with its menu slot and no stamp of ours", inv.get("ShiftDeck") == ("-", "127"), str(inv.get("ShiftDeck")))
+
+# round trip: remove it again -> the new copy must equal the first copy byte for byte
+ok, text = job({"action": "apply", "apps": [], "remove": ["ShiftDeck", "BoostDeck", "NotThere"]})
+again = [c for c in copies() if c["name"] == "ShiftDeck" and c["session"] != shift[0]["session"] and (c["session"], c["name"]) not in before]
+same = False
+if again:
+    f2 = os.path.join(call("/api/backups")[1]["folder"], again[0]["session"], "ShiftDeck")
+    same = all(open(os.path.join(folder, n), "rb").read() == open(os.path.join(f2, n), "rb").read() for n in ("ShiftDeck.manifest", "libShiftDeck.so", "shift-worker-qnx"))
+check("round trip: what came back off the head unit equals the first copy", ok and same)
+boost = [c for c in copies() if c["name"] == "BoostDeck" and (c["session"], c["name"]) not in before]
+check("copy of an app with a sub-folder is complete, absent app reported", "not on the car   NotThere" in text and bool(boost)
+      and os.path.isfile(os.path.join(call("/api/backups")[1]["folder"], boost[0]["session"], "BoostDeck", "layouts", "1280x480.xml")))
+
+ok, text = job({"action": "probe"})
+check("probe runs and reports no tunnel in demo", ok and "did not come up" in text)
+ok, text = job({"action": "fs-log"})
+check("log tool runs", ok and "no fsrender.log yet" in text)
+
+print("\n%s" % ("ALL PASSED" if not fails else "%d FAILED" % fails))
+sys.exit(1 if fails else 0)

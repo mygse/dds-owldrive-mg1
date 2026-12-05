@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OwlDrive Installer</title>
+<style>
+/* Layout: steps down the left (connect, what is on the head unit, what to add, apply, tools), the installer's own log pinned on the right. */
+:root {
+  --bg: #0b0d10; --panel: #12161b; --raise: #171c22; --line: #242b33; --fg: #e6e9ed; --dim: #98a1ab; --faint: #5d6772;
+  --accent: #ffc20e; --ok: #58c283; --bad: #ff5a36; --info: #63b3f4;
+  --display: Bahnschrift, "DIN Alternate", "Arial Narrow", "Segoe UI", sans-serif;
+  --body: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --mono: Consolas, "Cascadia Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; padding: 18px 28px; border-bottom: 1px solid var(--line); }
+.top { align-items: center; } .top .brand { display: block; line-height: 0; margin-right: 6px; } .top .brand svg { display: block; height: 44px; width: auto; }
+.foot { border-top: 1px solid var(--line); padding: 16px 28px 28px; color: var(--faint); font-size: 13px; } .foot a { color: var(--dim); }
+.top h1 { font: 600 26px var(--display); letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+.top span { color: var(--dim); }
+.top .demo { color: #14100a; background: var(--accent); font: 600 13px var(--display); letter-spacing: .08em; padding: 2px 8px; text-transform: uppercase; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 28px; padding: 24px 28px 60px; max-width: 1500px; margin: 0 auto; }
+@media (max-width: 1020px) { .page { grid-template-columns: minmax(0, 1fr); } .logcol { position: static !important; max-height: none !important; } }
+.steps { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+section h2 { font: 600 19px var(--display); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 4px; display: flex; gap: 12px; align-items: baseline; }
+section h2 b { color: var(--accent); font-weight: 600; }
+section > p { margin: 0 0 14px; color: var(--dim); max-width: 72ch; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button { font: 600 15px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--fg); background: var(--raise);
+  border: 1px solid var(--line); padding: 9px 16px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--faint); }
+button.primary { background: var(--accent); color: #14100a; border-color: var(--accent); }
+button.small { font-size: 13px; padding: 5px 10px; color: var(--dim); }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details { border: 1px solid var(--line); padding: 10px 14px; margin-top: 12px; }
+summary { cursor: pointer; color: var(--dim); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 18px; margin-top: 12px; }
+label.f { display: flex; flex-direction: column; gap: 4px; color: var(--dim); font-size: 13px; }
+input[type=text], input[type=password], select { font: 14px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line); padding: 7px 9px; width: 100%; }
+.status { margin-top: 14px; padding: 10px 14px; border-left: 3px solid var(--faint); background: var(--panel); color: var(--dim); white-space: pre-wrap; }
+.status.ok { border-color: var(--ok); color: var(--fg); } .status.bad { border-color: var(--bad); color: var(--fg); } .status.run { border-color: var(--info); }
+.group { margin-top: 16px; }
+.group h3 { font: 600 14px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 0 0 6px; display: flex; gap: 12px; align-items: baseline; }
+.group h3 span { color: var(--faint); letter-spacing: .04em; text-transform: none; font-family: var(--body); font-weight: 400; }
+.app, .have { display: grid; gap: 4px 14px; align-items: baseline; padding: 9px 4px; border-top: 1px solid var(--line); }
+.app { grid-template-columns: 22px minmax(0, 190px) 74px minmax(0, 1fr) auto; }
+.have { grid-template-columns: minmax(0, 200px) 74px minmax(0, 1fr) auto; }
+.copy { grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto; }
+.cols { display: grid; gap: 4px 14px; padding: 0 4px 4px; font: 600 12px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.cols.h { grid-template-columns: minmax(0, 200px) 74px minmax(0, 1fr) auto; } .cols.a { grid-template-columns: 22px minmax(0, 190px) 74px minmax(0, 1fr) auto; }
+.slot { font: 14px var(--mono); color: var(--fg); }
+input.slot { width: 68px; padding: 4px 6px; background: var(--bg); border: 1px solid var(--line); align-self: center; }
+input.slot.changed { border-color: var(--accent); color: var(--accent); } input.slot.clash { border-color: var(--bad); color: var(--bad); }
+.app label { display: contents; cursor: pointer; }
+.app:last-child, .have:last-child { border-bottom: 1px solid var(--line); }
+.app input[type=checkbox] { margin: 0; accent-color: var(--accent); width: 16px; height: 16px; align-self: center; }
+.name { font: 600 16px var(--display); letter-spacing: .03em; }
+.ver { color: var(--faint); font: 13px var(--mono); margin-left: 8px; }
+.desc { color: var(--dim); min-width: 0; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.tag { font: 600 12px var(--display); letter-spacing: .06em; text-transform: uppercase; padding: 1px 7px; border: 1px solid var(--line); color: var(--dim); white-space: nowrap; }
+.tag.sends { border-color: var(--accent); color: var(--accent); } .tag.on { border-color: var(--ok); color: var(--ok); } .tag.old { border-color: var(--info); color: var(--info); } .tag.bad { border-color: var(--bad); color: var(--bad); }
+.seg { display: inline-flex; border: 1px solid var(--line); }
+.seg button { border: 0; padding: 5px 12px; font-size: 13px; background: transparent; color: var(--faint); }
+.seg button[aria-pressed=true] { background: var(--raise); color: var(--fg); }
+.seg button.rm[aria-pressed=true] { background: var(--bad); color: #14100a; }
+.fixed { font: 600 13px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--info); padding: 5px 0; }
+@media (max-width: 700px) { .cols { display: none; } .app { grid-template-columns: 22px minmax(0, 1fr) 74px; } .app .desc, .app .tags { grid-column: 2 / -1; justify-content: flex-start; } .have, .copy { grid-template-columns: minmax(0, 1fr) 74px; } .have .desc, .have .tags, .copy .desc, .copy .tags { grid-column: 1 / -1; justify-content: flex-start; } }
+.warn { margin-top: 14px; padding: 10px 14px; border-left: 3px solid var(--bad); background: var(--panel); white-space: pre-wrap; }
+.plan { margin-top: 14px; padding: 14px; border: 1px solid var(--line); background: var(--panel); }
+.plan.ask { border-color: var(--accent); }
+.plan dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 14px; margin: 0; }
+.plan dt { font: 600 13px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.plan dd { margin: 0; color: var(--fg); } .plan dd small { color: var(--dim); font-size: 13px; display: block; }
+.logcol { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); background: var(--panel); }
+.loghead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.loghead span { font: 600 14px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+pre#log { margin: 0; padding: 12px; font: 12.5px/1.5 var(--mono); color: #c3cad2; overflow: auto; white-space: pre-wrap; word-break: break-word; min-height: 240px; flex: 1; }
+pre#log .e { color: var(--bad); } pre#log .g { color: var(--ok); } pre#log .h { color: var(--fg); }
+a { color: var(--info); }
+</style>
+</head>
+<body>
+<div class="top"><a class="brand" href="https://ddsperf.com" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 785.30 212.30" height="44" role="img" aria-label="DDS Performance"><svg x="0.00" y="0.00" width="785.30" height="212.30" viewBox="7.3 193.9 785.3 212.3"><g fill="#FFC20E" fill-rule="evenodd"><path d="M82.5 316.1L81.1 315.1L77.7 313.3L68.7 309.4L61.6 307L48.3 303.2L43.1 301.3L37.6 298.6L34.7 296.6L32.6 294.8L30.7 292.8L29 290.6L27.5 288.1L26.8 285.9L26.3 283L25.9 274.1L25.2 266L24.1 260.9L23.6 259.9L23.1 259.9L22.6 261L22 263L21.1 269L20.7 274.8L20.8 280.5L21.3 289.3L21.9 292.8L23 295.8L24.1 297.3L25.2 298.5L27.5 300.3L36.9 307L40 308.7L43.1 309.9L47.1 310.8L58.7 312.7L77.5 316.4L81.8 316.8L82.7 316.6L82.5 316.1Z M309.4 309.5L314.3 309.1L318.5 308.1L322.7 306.2L326.8 303.6L330.5 300.6L334.8 296L338.5 290.9L341.4 286L355.4 248.4L356.1 245.4L356.3 243L355.9 240.3L355.3 237.8L354.1 235.3L352.9 233.3L351 231.1L349.3 229.7L347.1 228.4L345.2 227.7L342.9 227.3L315.8 227.3L284.4 309.5L309.4 309.5Z M269.1 209.6L347.6 210.7L381.5 211.5L382 211.8L382.9 213.1L383.4 213.4L386.2 214.3L393.4 215.7L395.6 216.6L397.1 217.5L400 219.7L402.4 222.1L404.3 224.6L406 227.5L407.1 230.3L407.8 233.1L408.1 236L408.3 241.2L405.5 251.7L402.6 260.2L393.4 284.3L391.3 288.7L389.3 291.9L385 297.1L382.2 299.9L379.7 302.1L374.8 305.8L366.2 310.9L359.1 314.6L351.8 317.6L344.4 319.9L335.6 322.1L330.1 323.1L324.5 323.7L305.6 324.4L279.8 324.5L224.5 323.9L269.1 209.6Z M712.7 258L725.9 258.9L744.5 259.4L750.6 260L755.8 261.2L761.3 263.2L767.6 266.1L768.9 267L769.9 267.9L770.8 269.4L771.4 271.7L771.9 274.8L772.2 277.9L772 283.4L771.5 286.9L770.7 289.8L769.5 293.1L768.3 295.8L765.5 300.3L763.7 302.7L761.4 305.4L756.4 309.9L753.5 312.1L749.8 314.4L746.5 316.1L743.1 317.6L737.5 319.6L731.2 321.4L725.9 322.6L721 323.4L715.1 323.9L693.2 324.1L631.4 323.9L637.2 310.3L695.3 310.4L698.5 310L701 309.3L703.9 307.9L706.4 306.3L709 304.2L712.1 301.4L714.5 298.9L716.6 296.3L718.5 293.4L719.9 290.5L720.9 287.8L721.5 285.2L721.7 283L721.6 280.5L721 278.3L720.1 276.7L718.8 275.3L717.2 274.3L715.1 273.5L687.2 273.6L683.3 273.3L680 272.7L674.6 271.1L669.5 268.8L664.2 265.6L658.5 261.5L658.2 258.4L658.1 255.4L658.5 250.5L659.5 245.7L661.4 239.9L664.2 234.1L667.4 229.3L671.2 224.9L675.5 221L680.5 217.5L683.8 215.7L686.6 214.4L692.6 212.5L696.7 211.8L699.6 211.4L702.9 211.3L706.9 211.5L792.2 211.5L788.3 225.1L737.8 225L735.6 225.3L733.6 225.8L731.9 226.4L729.7 227.5L725.3 230.8L718.3 237.4L714.8 241.4L712.8 244.4L711.2 248L710.7 249.9L710.6 251.7L710.7 253.6L711.1 255.3L711.8 256.8L712.7 258Z M518.6 310.4L529.9 304.4L535.5 300.7L537.8 298.8L539.9 296.6L541.8 294L543.1 291.4L544 288.6L559.7 250.1L561.6 241.8L561.8 240.1L561.6 237.9L561.1 236.2L560.4 234.7L559 232.9L556.8 230.7L554.7 229.1L552.8 228.1L551.1 227.5L549.2 227.2L521.3 227.3L488.2 310.4L518.6 310.4Z M474.4 209.6L549.5 210.6L586.8 211.5L587.4 211.8L588.7 213.4L600.1 217L602.9 218.2L605.2 219.5L607.5 221.5L609.3 223.8L611 227L612.2 230.4L613.1 234.2L613.5 238L613.6 241.8L613.3 246L611.8 253L610.5 257.1L609 261.1L607 265.8L603.1 274L598.3 286.3L596.8 289.3L594.9 292.4L591 297.2L585.6 302.2L579 307.2L571.9 311.5L566 314.3L559 317L549.9 319.8L539.7 322.3L533.5 323.3L528.4 323.8L506.9 324.5L485.2 324.5L431.8 323.9L474.4 209.6Z M143.1 405.3L142.3 401.4L140.9 397.5L138.9 394L136.7 391.5L134.3 389.7L131.4 388.5L128.5 388L124.5 387.8L119.9 388.2L116.8 388.9L113.7 390.3L111.2 392.1L108.5 394.9L106.5 398.1L105.1 401.7L104.3 405.6L106.1 403.4L108.6 400.9L110.7 399.1L113.6 397.2L116.7 395.6L119.5 394.5L122 393.9L124.7 393.6L127.5 393.8L129.5 394.1L132 395L134.3 396.2L135.9 397.4L138.3 399.6L143.1 405.3Z M56 405.3L56.8 401.4L58.2 397.5L60 394.2L62.3 391.5L64.6 389.8L67.6 388.5L70.5 388L74.5 387.8L79.2 388.2L82 388.8L85 390L87.9 392.1L90.3 394.6L92.5 398.1L94 401.7L94.8 405.6L92.9 403.4L90.5 400.9L88.3 399.1L85.5 397.2L82.3 395.6L79.6 394.5L77.1 393.9L74.3 393.6L71.5 393.8L69.5 394.1L67.1 395L64.8 396.2L63 397.5L60.8 399.6L56 405.3Z M167.7 302.7L163.9 305L159.5 307.2L154.7 309.2L148.9 311L143 312.4L137.4 313.5L118.2 316.1L129.5 311.7L139.6 307.9L159.6 301.6L163.3 299.8L166.2 297.6L168.4 294.7L170.2 290.9L175.1 274L175.7 271.1L176.1 267.9L176.1 257.9L176.6 259.6L177.2 263.8L178.2 273.1L178.3 279.3L177.8 284.8L176.8 288.4L174.9 292.4L172.3 296.5L167.7 302.7Z M159.2 281.4L159 284L158.4 286.6L157.4 289.1L156.1 291.4L154.5 293.5L152.5 295.3L150.3 296.8L147.9 298L145.3 298.8L142.7 299.2L140 299.2L137.4 298.8L134.8 298L132.4 296.8L130.2 295.3L128.3 293.5L126.6 291.4L125.3 289.1L124.3 286.6L123.7 284L123.5 281.4L123.7 278.7L124.3 276.1L125.3 273.6L126.6 271.3L128.3 269.2L130.2 267.4L132.4 265.9L134.8 264.8L137.4 264L140 263.6L142.7 263.6L145.3 264L147.9 264.8L150.3 265.9L152.5 267.4L154.5 269.2L156.1 271.3L157.4 273.6L158.4 276.1L159 278.7L159.2 281.4Z M149.2 281.4L149 283.1L148.5 284.8L147.5 286.3L146.3 287.5L144.8 288.5L143.1 289.1L141.4 289.3L139.6 289.1L138 288.5L136.5 287.5L135.2 286.3L134.3 284.8L133.7 283.1L133.5 281.4L133.7 279.6L134.3 278L135.2 276.5L136.5 275.2L138 274.3L139.6 273.7L141.4 273.5L143.1 273.7L144.8 274.3L146.3 275.2L147.5 276.5L148.5 278L149 279.6L149.2 281.4Z M100.5 281.4L94 268.9L90 259.8L88.1 256.3L86.4 254L84.5 252L81.9 249.9L79.1 247.9L69.7 241.6L66.5 239.7L62.4 237.6L59 236.4L54.4 235.4L50 234.9L36.5 234.7L33.1 234.2L32.1 234.3L31.8 234.6L31.8 235.1L32.6 236L36 238.5L43.8 240.4L49 241.9L53.7 243.8L58.3 246.1L63.6 249.4L68.7 253L73.8 257.1L77.2 260.4L81.2 264.6L85.3 269.8L89 275.2L91.8 279.9L94.4 285.1L96.5 290.6L98 296.2L98.6 300.2L99.9 295L101.6 289.8L103.5 285.2L106.2 279.6L109.4 274.3L112.5 269.9L116.2 265.4L119.7 261.8L124 257.9L128.8 254L133.8 250.4L138.3 247.5L142.7 245.1L146.6 243.3L160.1 237.7L166.4 234.8L159.3 234.4L154 234.6L147.8 235.4L142.4 236.8L138.9 238.2L135.6 239.9L118.1 251L115.3 253.1L112.6 255.7L110.7 258L108.4 261.5L106.4 265.2L104.3 270L102.3 275.6L100.5 281.4Z M65.4 281.4L65.2 283.1L64.7 284.7L63.8 286.2L62.6 287.5L61.1 288.4L59.5 289.1L57.8 289.4L56.1 289.3L54.4 288.8L52.9 288L51.6 286.9L50.5 285.5L49.8 283.9L49.5 282.3L49.5 280.5L49.8 278.8L50.5 277.3L51.6 275.9L52.9 274.8L54.4 273.9L56.1 273.5L57.8 273.4L59.5 273.7L61.1 274.3L62.6 275.3L63.8 276.5L64.7 278L65.2 279.7L65.4 281.4Z M75 281.4L74.8 284L74.2 286.6L73.2 289L71.9 291.3L70.3 293.3L68.4 295.1L66.2 296.6L63.8 297.7L61.3 298.5L58.7 298.9L56.1 298.9L53.5 298.5L51 297.7L48.6 296.6L46.5 295.1L44.5 293.3L42.9 291.3L41.6 289L40.6 286.6L40 284L39.8 281.4L40 278.8L40.6 276.2L41.6 273.8L42.9 271.5L44.5 269.4L46.5 267.6L48.6 266.2L51 265L53.5 264.3L56.1 263.9L58.7 263.9L61.3 264.3L63.8 265L66.2 266.2L68.4 267.6L70.3 269.4L71.9 271.5L73.2 273.8L74.2 276.2L74.8 278.8L75 281.4Z M156.7 217.3L163.7 213.3L170 210.6L173.2 209.7L176 209.1L178.7 208.8L181.1 208.8L183.4 209.1L185.8 209.7L187.7 210.4L189.7 211.5L190.9 213L192.1 215L192.8 217.2L192.9 219.4L192.3 222.7L190.5 227L187.9 231.4L182.2 239.9L180.8 242.4L180 244.5L181.7 234.9L181.9 232.2L181.9 229.4L181.6 227.2L180.9 225L179.8 222.9L178.6 221.3L177.1 219.8L175.2 218.5L173.2 217.6L171.2 217.1L166.4 216.8L156.7 217.3Z M17.3 242.5L14.4 239.1L11.8 234.6L9.6 229.3L8.2 224L7.8 219.9L8.2 215.8L8.7 214.2L9.4 212.3L10.4 210.8L11.3 209.7L15.3 209.5L19.6 209.7L23.6 210.3L27.5 211.1L31.5 212.3L35.3 213.7L39 215.4L42.4 217.3L39.2 217.8L31.3 218.3L27.5 218.9L25.5 219.5L23.7 220.3L21.2 222L20.3 223.1L19.4 224.6L18.6 226.4L18 228.9L17.4 234.4L17.3 242.5Z M104.1 329.7L106.1 326.6L107.3 323.6L107.7 320.8L107.5 318.2L106.3 315.6L104.7 313.5L103 312L101.3 310.8L100.5 310.3L99.5 310.3L97.5 311.7L95.9 313.2L94.4 314.9L93.3 316.8L92.7 318.3L92.3 320.3L92.4 322.7L92.8 324.8L93.6 327.3L94.8 329.7L99.5 347.1L104.1 329.7Z M166.1 339.4L162.9 345.8L158.6 352.8L154.1 358.8L149.1 364.5L143.6 369.8L137.9 374.4L131 379.2L124 383.3L132.3 379.6L139 376L143.8 373.1L148.1 370.3L152.6 366.8L156.2 363.8L159.8 360.3L162.9 356.8L166.3 352.3L168.3 349.1L172 342.2L174 338.1L175.1 335.4L176 328.7L176.6 328.1L177.1 327.9L177.3 328.1L177.9 329.7L177.9 336.8L178.3 340.4L178.6 341.1L179 341.2L180.1 340L181.4 337.7L183.3 333.4L186.1 325.8L187.5 319.8L188.3 313.1L188.3 306.7L188 303.2L187.5 300.3L186.5 296.7L185.3 293.9L184.8 292.9L183.8 292.9L181.8 318.1L179.9 318.1L179 315.4L177.8 313.2L176.4 311.4L174.5 309.5L172.9 314.9L170.9 326.4L169.9 330.6L168.3 335.4L166.1 339.4Z M32.9 339.4L36.2 345.8L40.4 352.8L45 358.8L50 364.5L55.5 369.8L61.1 374.4L68 379.2L75.1 383.3L66.7 379.6L60.9 376.5L55.2 373.1L51.4 370.6L46.4 366.8L42 363L38.9 359.9L36.2 356.8L32.8 352.3L30.3 348.2L26.9 342L25 338.1L23.9 335.4L23.1 328.7L22.5 328.1L22 327.9L21.7 328.2L21.1 329.8L21.1 337.1L20.8 340.4L20.5 341.1L20.2 341.2L19.7 341L19.1 340.2L16.6 335.3L13.2 326.4L11.8 321.2L10.9 315.1L10.7 308.8L11.1 302.7L12.4 297.2L14.3 292.9L14.5 299.7L15.1 306L15.9 311.5L17.3 318.1L19.2 318.1L20 315.6L21.3 313.2L22.7 311.3L24.6 309.5L26.1 314.6L28.3 326.9L29.2 330.9L30.9 335.7L32.9 339.4Z M143.9 213.5L139.1 211.3L132.9 208.8L126.6 206.8L121.8 205.5L116.2 204.3L110.7 203.5L105.8 203L99.6 202.8L93.4 203L88.5 203.5L83 204.3L77.4 205.5L72.5 206.8L66.3 208.8L61.4 210.7L55.2 213.5L58.1 209.6L62 205.8L66.8 202.5L71.7 200L77.9 197.7L84.4 195.9L91.3 194.8L98 194.4L104.6 194.6L112.3 195.7L120.4 197.7L127.8 200.3L133.4 203.1L137.8 206.3L141.4 209.8L143.9 213.5Z"/><g transform="translate(201.9 372.6) scale(0.91577) translate(-201.9 -372.6)"><path d="M232.2 358.8L234.9 357.8L235.9 357.1L236.9 356.1L237.5 355.1L238 353.8L238.1 351L229.1 351A1 1 0 0 0 228.3 351.5L225.3 357.3A1 1 0 0 0 226.1 358.8L232.2 358.8Z M249.7 347.1L251.6 347.5L252.5 347.9L253.1 348.6L253.8 350.4L253.8 352.6L253.1 354.9L251.8 357L250.1 358.8L247.7 360.3L244 361.7L239.9 362.5L237.3 362.6L222.5 362.6L216.8 372.6L201.9 372.6L216.8 347.1L249.7 347.1Z M284.4 349.8L305.9 349.8L307.2 347.1L272.9 347.1L258.9 372.6L294.1 372.6L296.2 368.4L274.8 368.4L279.1 360.7L296.2 360.7L297.6 357.8L280 357.8L284.4 349.8Z M350.6 360.7L356.2 357.8L358.4 356.1L360.2 354.1L361.4 351.9L361.9 350L361.4 348.6L360.2 347.7L358.2 347.1L321.6 347.1L309.4 372.6L323.2 372.6L333.1 351.9L334.5 350.3L336.2 349.6L338.1 349.2L341.3 349L343.8 349.1L344.9 349.6L345.6 350.2L346.3 351.1L346.7 352.4L346.7 353.4L346.3 354.3L344.6 355.9L341.7 357.4L335.9 359.6L334.9 360.1L334.5 360.6L340 372.6L356.2 372.6L350.6 360.7Z M410.8 351L412.8 347.1L379.8 347.1L366.6 372.6L381.4 372.6L386.8 362L404.7 362L406.5 358.4L389.4 358.4L393.2 351L410.8 351Z M437.1 347.1L434.8 347.3L432.8 347.8L430.7 348.5L429.1 349.4L425.9 352L422.4 356.3L420.2 359.5L418.7 362L417.7 364.2L417.2 366L417.1 367.6L417.4 369.1L418.3 370.4L419.5 371.3L421.5 372.1L424.1 372.6L449.4 372.6L451.8 372.2L454 371.7L456.2 370.8L459.6 368.7L462.4 366.1L464 364L465 362.3L466.1 360L466.9 357.8L467.4 355.3L467.5 353.1L467.3 351.3L466.7 349.8L466.1 348.9L464.9 347.9L463.2 347.3L461.4 347.1L437.1 347.1Z M443.5 351L441.6 351.6L439.8 352.7L432.5 365.8L432.7 367.3L433.1 367.9L433.8 368.4L442.4 368.4L443.8 367.5L444.7 366.4L452.2 352.9L452.3 352.2L451.9 351.4L450.9 351L443.5 351Z M497.8 352.7L498.9 350.9L500.3 349.9L502.2 349.3L505 349.1L507.7 349L509.4 349.3L510.7 350.2L511.6 351.6L511.9 352.7L511.7 353.7L511.1 354.6L510.1 355.6L507.4 357.1L500.8 359.6L499.9 360.1L499.6 360.6L505.1 372.6L521.3 372.6L515.7 360.7L519.8 358.7L522.4 357.1L524.4 355.1L526.1 352.7L526.9 350.5L526.9 349.6L526.6 348.9L526.1 348.2L525.3 347.7L523.3 347.1L486.7 347.1L474.4 372.6L488.3 372.6L497.8 352.7Z M582.5 352.9L584.1 350.9L585.4 349.7L586.6 348.9L587.7 348.7L589.3 349L590.7 349.8L591.7 351.1L592.1 352.4L591.7 354L591.1 354.9L582.5 372.6L596.5 372.6L604.6 355.9L605.1 354.2L605.3 352.3L604.9 350.4L604 348.9L602.3 347.1L546.1 347.1L532.6 372.6L548.1 372.6L558 352.2L559 350.8L560.4 349.7L561.6 349L563.1 348.7L565 349L566.6 349.8L567.4 350.9L567.5 352.3L557.8 372.6L572.9 372.6L582.5 352.9Z M623.6 353.2L625.3 350.9L627.1 349.4L629.8 348L632.5 347.2L662.4 347.1L664.2 348.2L665.8 349.7L666.8 351.4L667.1 353.5L666.9 355L666.3 357L658.5 372.6L643.3 372.6L649.3 360.7L635.4 360.7L629.4 372.6L613.9 372.6L623.6 353.2Z M639.1 353.2L639.7 352.2L640.8 351.1L641.6 350.6L642.8 350.2L651.9 350.2L652.8 350.6L653.2 351.4L653 352.7L650.7 357.1L637.2 357.1L639.1 353.2Z M701.4 353.2L702.6 351.8L703.9 351L713.9 351L714 351.8L713.9 353.4L713.5 354.5L703.1 372.6L718.8 372.6L728.4 354.9L728.2 352.4L727.8 351.1L727.2 350.1L725.5 348.5L722.7 347.1L690.4 347.1L674.7 372.6L689.5 372.6L701.4 353.2Z"/><path d="M749.70 347.80L747.60 348.50L746.00 349.40L742.80 352.00L739.30 356.30L737.10 359.50L735.60 362.00L734.60 364.20L734.10 366.00L734.00 367.60L734.30 369.10L735.20 370.40L736.40 371.30L738.40 372.10L741.00 372.60L766.30 372.60L768.70 372.20L770.90 371.70L773.10 370.80L776.50 368.70L779.30 366.10L780.60 364.40L762.71 364.40L761.60 366.40L760.70 367.50L759.30 368.40L750.70 368.40L750.00 367.90L749.60 367.30L749.40 365.80L756.70 352.70L758.50 351.60L760.40 351.00L767.80 351.00L768.80 351.40L769.20 352.20L769.10 352.90L767.71 355.40L784.28 355.40L784.30 355.30L784.40 353.10L784.20 351.30L783.60 349.80L783.00 348.90L781.80 347.90L780.10 347.30L778.30 347.10L754.00 347.10L751.70 347.30Z"/><path transform="translate(528.70 0)" d="M284.4 349.8L305.9 349.8L307.2 347.1L272.9 347.1L258.9 372.6L294.1 372.6L296.2 368.4L274.8 368.4L279.1 360.7L296.2 360.7L297.6 357.8L280 357.8L284.4 349.8Z"/></g></g></svg></svg></a><h1>OwlDrive Installer</h1><span>iDrive apps for BMW NBT Evo, built for Bosch MG1 engine control units</span><span class="demo" id="demo" hidden>Demo &middot; simulated head unit</span></div>
+<div class="page">
+  <div class="steps">
+
+    <section>
+      <h2><b>1</b> Connect to the car</h2>
+      <p>Park the car and wake iDrive. Plug the ENET cable into the OBD port. Enable SSH on the head unit with the <a href="https://ssh.bavarian-aa.uk/" target="_blank" rel="noopener">Bavarian SSH Client</a> (it locks again at every head unit restart). Then check the car; the check only reads.</p>
+      <div class="row"><button class="primary" id="b-check">Check the car</button><span id="adapters" style="color:var(--dim)"></span></div>
+      <details><summary>Connection settings</summary>
+        <div class="fields">
+          <label class="f">Head unit address<input type="text" id="f-head" autocomplete="off"></label>
+          <label class="f">Network adapter on this computer<select id="f-bind"></select></label>
+          <label class="f">Diagnostic gateway (written into each app)<input type="text" id="f-gateway" autocomplete="off"></label>
+          <label class="f">Head unit password<input type="password" id="f-password" autocomplete="off"></label>
+        </div>
+        <label style="display:flex;gap:10px;align-items:baseline;margin-top:14px;color:var(--dim);cursor:pointer"><input type="checkbox" id="f-other" style="accent-color:var(--accent)"><span>Early beta: also allow a head unit with <b>another known NBT Evo firmware</b> than the one these apps were built and tested on. They are expected to load there, but nobody has tried it yet.</span></label>
+      </details>
+      <div class="status" id="st-check">Not checked yet.</div>
+    </section>
+
+    <section>
+      <h2><b>2</b> On the head unit now</h2>
+      <p>Every app folder found on the head unit, from this installer or any other. Decide for each one whether it stays. Apps from other installers are left alone unless you choose Remove, and a copy is saved on this computer before one is removed.</p>
+      <div id="have"><div class="status">Check the car to see what is installed.</div></div>
+      <div class="status" id="st-have" hidden></div>
+    </section>
+
+    <section>
+      <h2><b>3</b> OwlDrive apps to install</h2>
+      <p>The pilot line uses BMW's own menu pages. The full-screen line draws the whole screen itself and has not been proven on a car yet; each of its apps falls back to a plain page if the full screen does not appear.</p>
+      <div class="row"><button class="small" data-pick="pilot">Pilot line</button><button class="small" data-pick="fs">Full-screen line</button><button class="small" data-pick="all">Everything</button><button class="small" data-pick="new">Only what is missing or older</button><button class="small" data-pick="none">Nothing</button><span id="count" style="color:var(--dim)"></span></div>
+      <div id="groups"></div>
+    </section>
+
+    <section>
+      <h2><b>4</b> Apply</h2>
+      <p>Every file is read back from the head unit and compared after it is sent. An app that sends commands only does so when you press its button in the car.</p>
+      <div class="warn" id="conflicts" hidden></div>
+      <div class="plan" id="plan"></div>
+      <div class="row" style="margin-top:14px"><button class="primary" id="b-apply" disabled>Apply these changes</button><button id="b-yes" class="primary" hidden>Yes, do it</button><button id="b-no" hidden>Cancel</button></div>
+      <div class="status" id="st-apply">Check the car first.</div>
+    </section>
+
+    <section>
+      <h2><b>5</b> Saved copies</h2>
+      <p>Copies of apps that were removed or replaced, kept on this computer. Restore puts one back on the head unit exactly as it was saved. Its folder name and its menu slot must be free on the head unit.</p>
+      <div id="copies"><div class="status">No saved copies yet.</div></div>
+      <div class="status" id="st-restore" hidden></div>
+    </section>
+
+    <section>
+      <h2><b>6</b> After the install</h2>
+      <p>Restart iDrive (hold the volume knob until the screen goes dark). The apps appear under <b>My Vehicle</b>. These tools only read.</p>
+      <div class="row">
+        <button id="b-probe">Cable-free test</button>
+        <button id="b-bridge-log">Cable-free log</button>
+        <button id="b-fs-log">Full-screen log</button>
+      </div>
+      <div class="status" id="st-tools">Cable-free test: asks the head unit to reach each control unit through its internal route. Run it with the cable in, after installing.</div>
+    </section>
+
+    
+  </div>
+
+  <aside class="logcol">
+    <div class="loghead"><span id="logtitle">Installer log</span><button class="small" id="b-copy">Copy log</button></div>
+    <pre id="log">Nothing has run yet.</pre>
+  </aside>
+</div>
+<div class="foot">OwlDrive apps and installer by <a href="https://ddsperf.com" target="_blank" rel="noopener">DDS Performance &middot; ddsperf.com</a>. Not affiliated with BMW. Use at your own risk; park the car before you install.</div>
+
+<script>
+(function () {
+  var TOKEN = new URLSearchParams(location.search).get("t") || "";
+  var $ = function (id) { return document.getElementById(id); };
+  var info = null, byId = {}, onCar = null, gateOk = false, busy = false, logText = "";
+  var pick = {};        // Deck app id -> true when ticked for install
+  var slot = {};        // Deck app id -> menu slot chosen on this page (empty = the app's default)
+  function eff(id) { return slot[id] || byId[id].slot; }
+  function used(except) {            /* every slot that is, or would be, taken */
+    var u = {}; info.apps.forEach(function (a) { if (a.id !== except) u[pick[a.id] ? eff(a.id) : a.slot] = 1; });
+    if (onCar) Object.keys(onCar).forEach(function (n) { if (n !== except && onCar[n].slot && !(drop[n] && !pick[n])) u[onCar[n].slot] = 1; });
+    return u;
+  }
+  function nextFree(id) { var u = used(id), n = 150; while (u[String(n)] && n < info.slotRange[1]) n++; return String(n); }
+  var drop = {};        // folder name on the head unit -> true when marked Remove
+
+  function api(path, body) {
+    return fetch(path, { method: body ? "POST" : "GET", headers: { "X-Token": TOKEN, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); });
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function status(id, cls, text) { var s = $(id); s.className = "status " + (cls || ""); s.textContent = text; }
+  function slotsFor(ids) { var o = {}; ids.forEach(function (i) { if (eff(i) !== byId[i].slot) o[i] = parseInt(eff(i), 10); }); return o; }
+  function installs() { return info.apps.filter(function (a) { return pick[a.id]; }).map(function (a) { return a.id; }); }
+  function removals() { return onCar ? Object.keys(onCar).filter(function (n) { return drop[n] && !pick[n]; }).sort() : []; }
+  function title(n) { return byId[n] ? byId[n].title : n; }
+
+  /* what kind of thing is this folder on the head unit */
+  function kind(n) {
+    var c = onCar[n], a = byId[n];
+    if (a && c.version) return c.version === a.version ? "current" : "older";
+    if (a) return "samename";
+    if (info.archived.indexOf(n) >= 0) return "retired";
+    return "other";
+  }
+
+  function renderHave() {
+    var box = $("have"); box.textContent = "";
+    if (!onCar) { box.appendChild(el("div", "status", "Check the car to see what is installed.")); return; }
+    var names = Object.keys(onCar).sort(function (x, y) { return title(x).localeCompare(title(y)); });
+    if (!names.length) { box.appendChild(el("div", "status", "No app folders on the head unit.")); return; }
+    names.forEach(function (n) {
+      var c = onCar[n], k = kind(n), row = el("div", "have");
+      var nm = el("span", "name", title(n)); if (c.version) nm.appendChild(el("span", "ver", "v" + c.version));
+      var what = { current: "OwlDrive app, same version as in this installer.", older: "OwlDrive app, a different version than this installer has (v" + (byId[n] ? byId[n].version : "") + ").",
+        samename: "A different build under a name this installer also uses, probably from another installer.",
+        retired: "An earlier OwlDrive app (old name, or retired). The installer removes it; saved settings of a renamed app are carried over.", other: "From another installer. This installer does not know it." }[k];
+      var desc = el("span", "desc", what), tags = el("span", "tags"), sl = el("span", "slot", c.slot || "-");
+      tags.appendChild(el("span", "tag " + (k === "current" ? "on" : k === "older" ? "old" : k === "other" ? "" : "sends"), { current: "up to date", older: "other version", samename: "other build", retired: "retired", other: "other installer" }[k]));
+      if (pick[n]) tags.appendChild(el("span", "fixed", k === "current" ? "will be reinstalled" : k === "samename" ? "will be replaced (copy saved)" : "will be updated"));
+      else {
+        var seg = el("span", "seg"), keep = el("button", "", "Keep"), rm = el("button", "rm", "Remove");
+        keep.setAttribute("aria-pressed", drop[n] ? "false" : "true"); rm.setAttribute("aria-pressed", drop[n] ? "true" : "false");
+        keep.addEventListener("click", function () { drop[n] = false; refresh(); });
+        rm.addEventListener("click", function () { drop[n] = true; refresh(); });
+        seg.appendChild(keep); seg.appendChild(rm); tags.appendChild(seg);
+      }
+      var cp = el("button", "small", "Save a copy"); cp.disabled = busy; cp.title = "Copies this app to this computer. Nothing on the head unit changes.";
+      cp.addEventListener("click", function () {
+        $("st-have").hidden = false;
+        run({ action: "backup", names: [n] }, "st-have", "Save a copy of " + n, function (ok, text) {
+          status("st-have", ok ? "ok" : "bad", ok ? "A copy of " + title(n) + " is saved on this computer (step 5). Nothing on the head unit was changed." : stopReason(text));
+        });
+      });
+      tags.appendChild(cp);
+      row.appendChild(nm); row.appendChild(sl); row.appendChild(desc); row.appendChild(tags); box.appendChild(row);
+    });
+    var head = el("div", "cols h"); ["App", "Slot", "What it is", ""].forEach(function (t) { head.appendChild(el("span", "", t)); });
+    box.insertBefore(head, box.firstChild);
+  }
+
+  function renderApps() {
+    var groups = $("groups"); groups.textContent = "";
+    [["pilot", "Pilot line", "BMW menu pages"], ["fs", "Full-screen line", "second versions, first test at the car"]].forEach(function (g) {
+      var list = info.apps.filter(function (a) { return a.line === g[0]; });
+      if (!list.length) return;
+      var box = el("div", "group"), h = el("h3", "", g[1]); h.appendChild(el("span", "", g[2])); box.appendChild(h);
+      var head = el("div", "cols a"); ["", "App", "Slot", "What it does", ""].forEach(function (t) { head.appendChild(el("span", "", t)); }); box.appendChild(head);
+      list.forEach(function (a) {
+        var row = el("div", "app"), lab = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!pick[a.id];
+        cb.addEventListener("change", function () { pick[a.id] = cb.checked; refresh(); });
+        var name = el("span", "name", a.title); if (a.version) name.appendChild(el("span", "ver", "v" + a.version));
+        var desc = el("span", "desc", a.desc + (a.note ? " " + a.note : "")), tags = el("span", "tags");
+        if (a.sends) tags.appendChild(el("span", "tag sends", "sends commands"));
+        if (a.tool) tags.appendChild(el("span", "tag", "test tool"));
+        if (onCar && onCar[a.id]) { var k = kind(a.id); tags.appendChild(el("span", "tag " + (k === "current" ? "on" : "old"), k === "current" ? "on the car" : k === "older" ? "on the car: v" + onCar[a.id].version : "other build on the car")); }
+        else if (onCar) tags.appendChild(el("span", "tag", "not on the car"));
+        var sl = el("input", "slot" + (eff(a.id) !== a.slot ? " changed" : "") + (clashing[a.id] ? " clash" : "")); sl.type = "number"; sl.min = info.slotRange[0]; sl.max = info.slotRange[1];
+        sl.value = eff(a.id); sl.title = "Menu slot. Default " + a.slot + ". Change it only to avoid a clash with another app."; sl.setAttribute("aria-label", "Menu slot for " + a.title);
+        sl.addEventListener("change", function () {
+          var v = parseInt(sl.value, 10);
+          slot[a.id] = (isNaN(v) || v < info.slotRange[0] || v > info.slotRange[1] || String(v) === a.slot) ? "" : String(v);
+          refresh();
+        });
+        lab.appendChild(cb); lab.appendChild(name); row.appendChild(lab); row.appendChild(sl);
+        lab = el("label"); lab.htmlFor = cb.id = "pick-" + a.id; lab.appendChild(desc); row.appendChild(lab); row.appendChild(tags); box.appendChild(row);
+      });
+      groups.appendChild(box);
+    });
+  }
+
+  /* two apps on the same menu slot cannot both load */
+  var clashing = {};
+  function conflicts() {
+    clashing = {};
+    if (!onCar) return [];
+    var out = [], ins = installs(), rem = removals();
+    ins.forEach(function (id) {
+      var sl = eff(id); if (!sl) return;
+      Object.keys(onCar).forEach(function (n) {
+        if (n !== id && ins.indexOf(n) < 0 && rem.indexOf(n) < 0 && onCar[n].slot === sl) {
+          clashing[id] = 1;
+          out.push(title(id) + " and " + title(n) + " (on the head unit) both use menu slot " + sl + ". Give " + title(id) + " another slot in step 3, remove " + title(n) + " in step 2, or untick " + title(id) + ".");
+        }
+      });
+      ins.forEach(function (other) {
+        if (other < id && eff(other) === sl) { clashing[id] = clashing[other] = 1; out.push(title(other) + " and " + title(id) + " are both set to menu slot " + sl + ". Give one of them another slot in step 3."); }
+      });
+    });
+    return out;
+  }
+  function fixClashes() {
+    conflicts(); Object.keys(clashing).forEach(function (id) { if (onCar && Object.keys(onCar).some(function (n) { return n !== id && !pick[n] && !drop[n] && onCar[n].slot === eff(id); }) || slot[id]) slot[id] = nextFree(id); });
+    conflicts(); Object.keys(clashing).sort().slice(1).forEach(function (id) { slot[id] = nextFree(id); });
+    refresh();
+  }
+
+  function renderPlan(asking) {
+    var plan = $("plan"), ins = installs(), rem = removals(), dl = el("dl"); plan.textContent = ""; plan.className = "plan" + (asking ? " ask" : "");
+    function line(k, v, small) { dl.appendChild(el("dt", "", k)); var dd = el("dd", "", v); if (small) dd.appendChild(el("small", "", small)); dl.appendChild(dd); }
+    var fresh = ins.filter(function (i) { return !onCar || !onCar[i]; }), again = ins.filter(function (i) { return onCar && onCar[i]; });
+    var moved = ins.filter(function (i) { return eff(i) !== byId[i].slot; });
+    line("Install", fresh.length ? fresh.map(title).join(", ") : "nothing new");
+    if (moved.length) line("Menu slots", moved.map(function (i) { return title(i) + " on slot " + eff(i) + " (default " + byId[i].slot + ")"; }).join(", "));
+    if (again.length) line("Replace", again.map(title).join(", "), again.some(function (i) { return kind(i) === "samename"; }) ? "A different build under the same name is copied to this computer before it is replaced." : "");
+    if (onCar) {
+      var saved = rem.filter(function (n) { var k = kind(n); return k === "other" || k === "samename" || !onCar[n].version; });
+      line("Remove", rem.length ? rem.map(title).join(", ") : "nothing", saved.length ? "A copy of " + saved.map(title).join(", ") + " is saved first in " + info.backups : "");
+      var stay = Object.keys(onCar).filter(function (n) { return rem.indexOf(n) < 0 && ins.indexOf(n) < 0; }).sort();
+      line("Keep as is", stay.length ? stay.map(title).join(", ") : "nothing");
+    }
+    plan.appendChild(dl);
+  }
+
+  var copies = [], armed = "";
+  function loadCopies() { return api("/api/backups").then(function (b) { copies = b.copies; info.backups = b.folder; renderCopies(); }).catch(function () {}); }
+  function renderCopies() {
+    var box = $("copies"); box.textContent = "";
+    if (!copies.length) { box.appendChild(el("div", "status", "No saved copies yet. They appear here after an app from another installer is removed or replaced.")); return; }
+    copies.forEach(function (c) {
+      var key = c.session + "/" + c.name, row = el("div", "have copy");
+      var nm = el("span", "name", c.name);
+      var why = "";
+      if (!onCar || !gateOk) why = "Check the car first.";
+      else if (onCar[c.name]) why = "An app with this folder name is on the head unit. Remove it in step 2 and apply, then restore.";
+      else { Object.keys(onCar).forEach(function (n) { if (c.slot && onCar[n].slot === c.slot) why = title(n) + " on the head unit uses the same menu slot " + c.slot + ". Remove it first."; }); }
+      var desc = el("span", "desc", "Saved " + c.saved + ". " + c.files + " file" + (c.files === 1 ? "" : "s") + ", " + c.kb + " KB" + (c.slot ? ", menu slot " + c.slot : "") + "." + (why ? " " + why : ""));
+      var tags = el("span", "tags"), b = el("button", armed === key ? "primary" : "", armed === key ? "Confirm restore" : "Restore");
+      b.disabled = busy || !!why;
+      b.addEventListener("click", function () {
+        if (armed !== key) { armed = key; renderCopies(); return; }
+        armed = ""; $("st-restore").hidden = false;
+        run({ action: "restore", items: [{ session: c.session, name: c.name }] }, "st-restore", "Restore " + c.name, function (ok, text) {
+          if (ok) { onCar[c.name] = { version: "", slot: c.slot }; status("st-restore", "ok", title(c.name) + " is back on the head unit, every file verified." + (/WARNING/.test(text) ? "\nA helper program could not be marked executable; see the log." : "") + "\nRestart iDrive so the menu updates."); }
+          else status("st-restore", "bad", stopReason(text));
+        });
+      });
+      if (armed === key) { var no = el("button", "", "Cancel"); no.addEventListener("click", function () { armed = ""; renderCopies(); }); tags.appendChild(no); }
+      tags.appendChild(b); row.appendChild(nm); row.appendChild(desc); row.appendChild(tags); box.appendChild(row);
+    });
+  }
+
+  function refresh() {
+    if (!info) return;
+    var clash = conflicts();
+    renderHave(); renderApps(); renderPlan(false); renderCopies();
+    var ins = installs(), rem = removals(), c = $("conflicts");
+    c.hidden = !clash.length; c.textContent = clash.join("\n");
+    if (clash.length) { var fx = el("button", "small", "Use the next free slot for our app"); fx.style.cssText = "display:block;margin-top:10px"; fx.addEventListener("click", fixClashes); c.appendChild(fx); }
+    $("count").textContent = ins.length + " of " + info.apps.length + " selected";
+    $("b-apply").hidden = false; $("b-yes").hidden = true; $("b-no").hidden = true;
+    $("b-apply").disabled = busy || !gateOk || clash.length > 0 || (!ins.length && !rem.length);
+    ["b-check", "b-probe", "b-bridge-log", "b-fs-log"].forEach(function (b) { $(b).disabled = busy; });
+    if (!busy && gateOk) {
+      if (clash.length) status("st-apply", "bad", "Two apps want the same menu slot. Resolve it above.");
+      else if (!ins.length && !rem.length) status("st-apply", "", "Nothing to change. Tick an app in step 3 or choose Remove in step 2.");
+      else if (!/^(Installed|Done|Removed)/.test($("st-apply").textContent)) status("st-apply", "", "Ready.");
+    }
+  }
+
+  document.querySelectorAll("[data-pick]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var k = b.getAttribute("data-pick");
+      info.apps.forEach(function (a) {
+        var missing = !onCar || !onCar[a.id] || kind(a.id) === "older";
+        pick[a.id] = k === "all" || (k === "pilot" && a.line === "pilot" && !a.tool) || (k === "fs" && a.line === "fs") || (k === "new" && missing && !a.tool && (a.line === "pilot" || (onCar && onCar[a.id])));
+      });
+      $("st-apply").textContent = ""; refresh();
+    });
+  });
+
+  function conn() { return { head: $("f-head").value.trim(), gateway: $("f-gateway").value.trim(), password: $("f-password").value, bind: $("f-bind").value, allowOther: $("f-other").checked, demoCase: (/^#demo-(other|narrow)$/.exec(location.hash) || [])[1] }; }
+  function paint(lines) {
+    var log = $("log");
+    lines.forEach(function (ln) {
+      logText += ln;
+      log.appendChild(el("span", /STOP:|FAILED|WARNING|mismatch|CONFLICT/.test(ln) ? "e" : /verified|gate: OK|tunnel: UP|^Done\.|saved a copy/.test(ln) ? "g" : /^(Safety gate|Connecting|Source|Apps|Head|DRY RUN|DEMO)/.test(ln) ? "h" : "", ln));
+    });
+    log.scrollTop = log.scrollHeight;
+  }
+  function run(body, statusId, ttl, done) {
+    if (busy) return;
+    busy = true; logText = ""; $("log").textContent = ""; $("logtitle").textContent = ttl; refresh();
+    status(statusId, "run", "Working...");
+    api("/api/run", Object.assign(body, conn())).then(function () {
+      var next = 0;
+      (function poll() {
+        api("/api/job?since=" + next).then(function (j) {
+          next = j.next; paint(j.lines);
+          if (j.running) return setTimeout(poll, 350);
+          busy = false; done(j.ok, logText); refresh(); loadCopies();
+        }).catch(function (e) { busy = false; status(statusId, "bad", "Lost contact with the installer program: " + e.message); refresh(); });
+      })();
+    }).catch(function (e) { busy = false; status(statusId, "bad", e.message); refresh(); });
+  }
+  function about(text) {      /* firmware and screen, as the installer core printed them */
+    var f = /^\s*firmware: (\S+)/m.exec(text), sc = /^\s*screen: (\S+)/m.exec(text);
+    return "Firmware " + (f ? f[1] : "unknown") + ", screen " + (sc ? sc[1].replace("x", " x ") : "unknown") + ".";
+  }
+  function stopReason(text) { var i = text.lastIndexOf("STOP:"); return i < 0 ? "It stopped. See the log on the right." : text.slice(i + 5).trim(); }
+  function readInventory(text) {
+    var inv = {};
+    text.split("\n").forEach(function (ln) {
+      var m = /^\s*on car: (\S+) \| version=(\S+) \| id=(\S+)/.exec(ln);
+      if (m) inv[m[1]] = { version: m[2] === "-" ? "" : m[2], slot: m[3] === "-" ? "" : m[3] };
+    });
+    return inv;
+  }
+
+  $("b-check").addEventListener("click", function () {
+    run({ action: "check", apps: installs(), slots: slotsFor(installs()) }, "st-check", "Check the car", function (ok, text) {
+      gateOk = ok && /framework gate: OK/.test(text);
+      onCar = ok ? readInventory(text) : null;
+      if (ok) {
+        var names = Object.keys(onCar), n = { other: 0, retired: 0, ours: 0 };
+        names.forEach(function (x) { var k = kind(x); n[k === "other" || k === "samename" ? "other" : k === "retired" ? "retired" : "ours"]++; if (k === "retired" && drop[x] === undefined) drop[x] = true;
+          /* one of ours that was installed on another slot keeps that slot when it is updated */
+          if ((k === "current" || k === "older") && onCar[x].slot && onCar[x].slot !== byId[x].slot && !slot[x]) slot[x] = onCar[x].slot; });
+        status("st-check", gateOk ? "ok" : "bad", gateOk
+          ? (/early beta on/.test(text) ? "Head unit reached. EARLY BETA: its firmware is another version than these apps were tested on." : "Head unit reached and it matches these apps.") + "\n" + about(text) + "\n" + names.length + " app folder" + (names.length === 1 ? "" : "s") + " on it: " + n.ours + " OwlDrive, " + n.retired + " old or retired, " + n.other + " from other installers. See step 2."
+          : "Head unit reached, but its framework check did not pass. Do not install.");
+        status("st-apply", "", gateOk ? "Ready." : "Check the car first.");
+      } else { status("st-check", "bad", stopReason(text)); status("st-apply", "", "Check the car first."); }
+      if (ok && info.demo && location.hash === "#autoapply") {      /* demo self-test: resolve the clash, then apply */
+        drop.ShiftDeck = true; setTimeout(function () { $("b-apply").click(); $("b-yes").click(); }, 50);
+      }
+      if (ok && info.demo && location.hash === "#autoslot") setTimeout(fixClashes, 50);      /* demo self-test: keep both apps */
+    });
+  });
+
+  $("b-apply").addEventListener("click", function () {
+    renderPlan(true);
+    $("b-apply").hidden = true; $("b-yes").hidden = false; $("b-no").hidden = false;
+    status("st-apply", "", "Please read the list above. Nothing has been changed yet.");
+  });
+  $("b-no").addEventListener("click", function () { $("st-apply").textContent = ""; refresh(); });
+  $("b-yes").addEventListener("click", function () {
+    var ins = installs(), rem = removals();
+    run({ action: "apply", apps: ins, remove: rem, slots: slotsFor(ins) }, "st-apply", "Apply changes", function (ok, text) {
+      if (ok) {
+        rem.forEach(function (n) { delete onCar[n]; delete drop[n]; });
+        ins.forEach(function (i) { onCar[i] = { version: byId[i].version, slot: eff(i) }; pick[i] = false; });
+        status("st-apply", "ok", "Done." + (ins.length ? " Installed and verified: " + ins.map(title).join(", ") + "." : "") + (rem.length ? " Removed: " + rem.map(title).join(", ") + "." : "") +
+          (/saved a copy/.test(text) ? "\nCopies of removed or replaced apps are in " + info.backups : "") +
+          "\nNow restart iDrive: hold the volume knob until the screen goes dark. The apps are under My Vehicle.");
+      } else {
+        status("st-apply", "bad", stopReason(text) + "\nRun Check the car again to see what is on the head unit now.");
+        gateOk = false;
+      }
+    });
+  });
+
+  function tool(id, action, ttl, good) {
+    $(id).addEventListener("click", function () {
+      run({ action: action }, "st-tools", ttl, function (ok, text) { status("st-tools", ok ? (/did not come up|no .*log yet|WARNING/.test(text) ? "" : "ok") : "bad", ok ? good(text) : stopReason(text)); });
+    });
+  }
+  tool("b-probe", "probe", "Cable-free test", function (t) { return /tunnel: UP/.test(t) ? "The internal route is UP on this car. Each OK line in the log is a control unit that can be read with nothing in the OBD port." : "The internal route did not come up. Copy the log and send it."; });
+  tool("b-bridge-log", "bridge-log", "Cable-free log", function () { return "Shown in the log on the right."; });
+  tool("b-fs-log", "fs-log", "Full-screen log", function () { return "Shown in the log on the right."; });
+
+  $("b-copy").addEventListener("click", function () {
+    var b = $("b-copy");
+    navigator.clipboard.writeText(logText).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy log"; }, 1500); })
+      .catch(function () { var r = document.createRange(); r.selectNodeContents($("log")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+  });
+
+  api("/api/info").then(function (i) {
+    info = i; i.apps.forEach(function (a) { byId[a.id] = a; pick[a.id] = a.line === "pilot" && !a.tool; });
+    $("demo").hidden = !i.demo;
+    $("f-head").value = i.defaults.head; $("f-gateway").value = i.defaults.gateway; $("f-password").value = i.defaults.password;
+    var sel = $("f-bind"); sel.appendChild(new Option("Find it automatically", "auto"));
+    i.adapters.forEach(function (ip) { sel.appendChild(new Option(ip, ip)); });
+    $("adapters").textContent = i.demo ? "" : (i.adapters.length ? "Car-side network address on this computer: " + i.adapters.join(", ") : "No car-side network address found on this computer yet. Is the ENET cable in?");
+    if (!i.apps.length) status("st-check", "bad", "No apps found in " + i.source);
+    refresh(); loadCopies();
+    if (i.demo && (/^#auto(check|apply|slot)$/.test(location.hash))) $("b-check").click();
+  }).catch(function (e) { status("st-check", "bad", "The installer program is not answering (" + e.message + "). Start it again."); });
+})();
+</script>
+</body>
+</html>

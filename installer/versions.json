@@ -1,0 +1,20 @@
+{
+  "suite": "1.00",
+  "apps": {
+    "HealthOwl": "1.05",
+    "TuningOwl": "1.06",
+    "XDriveOwl": "1.07",
+    "SportOwl": "1.06",
+    "TrackOwl": "1.06",
+    "ExhaustOwl": "1.03",
+    "LaunchOwl": "1.03",
+    "Calibration": "1.01",
+    "HeadlightAim": "1.02",
+    "TuningOwlFS": "2.15",
+    "HealthOwlFS": "2.15",
+    "XDriveOwlFS": "2.15",
+    "SportOwlFS": "2.15",
+    "TrackOwlFS": "2.15",
+    "EngineOwlFS": "2.15"
+  }
+}

@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Headlight Aim (test) — nudge FLM2 vertical leveling steppers up/down from iDrive.
+     Draft RHMI layout; action ids map to addHandler() ids in the plugin. -->
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="214" text="Headlight Aim (test)">
+    <entryButton id="1" action="10">
+      <properties>
+        <property id="23" value="2" />
+      </properties>
+    </entryButton>
+    <actions>
+      <hmiAction id="10" target="100" />
+      <raAction id="21" />   <!-- Read current aim -->
+      <raAction id="22" />   <!-- Raise beam (up)   -->
+      <raAction id="23" />   <!-- Lower beam (down)  -->
+      <raAction id="25" />   <!-- Side: Left  -->
+      <raAction id="26" />   <!-- Side: Right -->
+      <raAction id="27" />   <!-- Side: Both  -->
+    </actions>
+    <models>
+      <imageIdModel id="995" imageId="59990" />     <!-- DDS Performance wordmark (build/brand_pilot.py) -->
+      <raDataModel id="50" modelType="Richtext" />   <!-- status/result -->
+      <raDataModel id="51" modelType="Richtext" />   <!-- selected side -->
+    </models>
+    <hmiStates>
+      <hmiState id="100" text="Headlight Aim (test)">
+        <components>
+          <label  id="200" text="Test only: stationary, ignition on. Moves the beam." />
+          <label  id="201" model="51" />
+          <button id="202" text="Side: Left"  action="25" />
+          <button id="203" text="Side: Right" action="26" />
+          <button id="204" text="Side: Both"  action="27" />
+          <button id="205" text="Read current aim" action="21" />
+          <button id="206" text="Lower beam (down)" action="23" />
+          <button id="207" text="Raise beam (up)"   action="22" />
+          <label  id="208" model="50" />
+          <image id="9950" model="995">
+            <properties><property id="20" value="1101" /><property id="21" value="408" /><property id="9" value="133" /><property id="10" value="36" /><property id="3" value="true" /></properties>
+          </image>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

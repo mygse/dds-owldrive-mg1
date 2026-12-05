@@ -1,0 +1,40 @@
+#ifndef HEALTH_DATA_H
+#define HEALTH_DATA_H
+#include <signal.h>   /* sig_atomic_t */
+#include "health_units.h"   /* candidate units: HU_N, HU_ADDR, names */
+#ifdef __cplusplus
+extern "C" {
+#endif
+/* Scan a fixed list of ECUs for stored DTCs (UDS 19 02) over HSFZ and append a human-readable report to
+ * out (NUL-terminated, <= cap). READ-ONLY — no clear (that is a gated write). Returns 0 on completion
+ * (per-ECU errors are reported in the text), <0 on connect failure. *running gates/cancels the I/O. */
+int health_scan_run(const char *host, unsigned port, char *out, unsigned cap, volatile sig_atomic_t *running);
+/* Structured scan (Health Owl FS). count[e]: -3 not fitted to this car (skipped), -2 not scanned yet, -1 no answer,
+ * 0 clean, >0 number of fault codes;
+ * the first HS_CODES codes (3 bytes each) and their status bytes are kept per ECU. Fields are written one ECU at a
+ * time, so the UI may read them while the scan runs. */
+enum { HS_ECUS = HU_N, HS_CODES = 16, HS_TLEN = 112 };   /* 16 since 2026-12-04: the full-screen page pages through them, four at a time */
+typedef struct {
+    volatile int count[HS_ECUS];
+    unsigned char code[HS_ECUS][HS_CODES][3];
+    unsigned char status[HS_ECUS][HS_CODES];
+    char text[HS_ECUS][HS_CODES][HS_TLEN];    /* description, "" when there is no description file / entry */
+    volatile int done, connected;
+    /* vehicle info, read once at the end of the scan (same read-only requests as the pilot's report):
+     * OBD 09 02 VIN, OBD 01 01 readiness, DSC 22 DBDF brake pad wear. -1 = no answer. */
+    char vin[18];
+    int mil, obd_dtc, mon_ready, mon_total;   /* warning lamp 0/1, stored emission codes, monitors ready / supported */
+    int pad_front, pad_rear;                  /* 0 OK, 1 worn, 2 sensor value invalid */
+    volatile int info;                        /* 1 = the fields above were read */
+} health_result;
+int health_scan_struct(const char *host, unsigned port, health_result *out, volatile sig_atomic_t *running);
+/* Description of a fault code of the unit at addr (dtc_<AA>.txt beside the app); 1 = found. */
+int health_dtc_text(unsigned addr, unsigned code, char *out, unsigned cap);
+void health_dtc_dir(const char *dir);        /* the app's own folder: descriptions are looked up there first and
+                                                units.prefs (which units this car has) is kept there */
+/* Which candidate units this car has: 1 fitted, 0 not fitted, -1 not known yet. Filled from units.prefs. */
+void health_units_load(signed char present[HS_ECUS]);
+#ifdef __cplusplus
+}
+#endif
+#endif

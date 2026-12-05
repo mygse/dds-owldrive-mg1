@@ -1,0 +1,6 @@
+tests/out/
+__pycache__/
+*.pyc
+installer/backups/
+installer/.venv/
+installer/dist/
