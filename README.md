@@ -34,6 +34,11 @@
   <a href="#help-us-add-your-car">Help us add your car</a>
 </p>
 
+> **Inspired by [ID6 Apps](https://github.com/inotbarnacle/ID6_apps_prerelease) by inotbarnacle.**
+> That project showed that custom apps on the NBT Evo are possible at all, and OwlDrive builds on its work.
+> If you drive an F-series BMW, or a car without the MG1 engine unit, look there first: it is the working
+> alternative for those cars.
+
 ---
 
 ## Why OwlDrive
