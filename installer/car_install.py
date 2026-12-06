@@ -661,7 +661,7 @@ def main():
     car = connect(args)
     try:
         print("Safety gate:")
-        gate_check(car, args.fw_dir, args.skip_gate, args.allow_other_framework)
+        gate = gate_check(car, args.fw_dir, args.skip_gate, args.allow_other_framework)
 
         inv = inventory(car, args.plugins)       # what is on the head unit now
         print_inventory(inv)
@@ -720,6 +720,8 @@ def main():
             if os.path.exists(os.path.join(sdir, "gateway-ip.txt")):
                 payload["gateway-ip.txt"] = (args.gateway + "\n").encode()
             payload["VERSION"] = (ver + "\n").encode()
+            if "fsrender" in payload and gate and gate.get("screen") in PANELS_OK:      # the full-screen renderer draws for this panel
+                payload["screen.txt"] = ("%d %d\n" % gate["screen"]).encode()
             for f, data in payload.items():
                 remote = "%s/%s/%s" % (args.plugins, a, f)
                 rc, _, err = car.run("cat > %s" % remote, data=data)

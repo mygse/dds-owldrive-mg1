@@ -6,7 +6,7 @@
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.15"   /* version of the full-screen line (renderer); bump with versions.json */
+#define VERSION "v2.16"   /* version of the full-screen line (renderer); bump with versions.json */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -34,6 +34,7 @@ static void frame(fs_buf *b, const fs_state *st, const char *name, const char *p
     fs_text(b, 1284, 30, (st->flags & FS_FLAG_LIVE) ? "LIVE" : (st->flags & FS_FLAG_IDLE) ? "READY" : "NO LINK", 19, DIM, FS_LEFT);
     fs_text(b, 1412, 30, VERSION, 19, DIM, FS_RIGHT);
     if (st->flags & FS_FLAG_UNVERIFIED) fs_text(b, 1240, 29, "ENGINE UNIT NOT VERIFIED \267 VALUES MAY BE WRONG", 15, AMBER, FS_RIGHT);
+    else if (st->flags & FS_FLAG_FAMILY) fs_text(b, 1240, 29, "ENGINE UNIT CHECKED IN FILES ONLY \267 NOT YET DRIVEN", 15, DIM, FS_RIGHT);
     fs_fill(b, 0, 44, 1440, 1, LINE);
 }
 static void keys(fs_buf *b, const fs_state *st, const char *const *list, int count) {
@@ -321,7 +322,7 @@ static void sbar(fs_buf *b, int x0, int y, int lo, int hi, int step, const char 
 static void draw_sport(fs_buf *b, const fs_state *st) {
     const int *n = st->n; char t[32], p[16]; int cx = 720, cy = 262, R = 168, v = n[11], gx, gy, a;
     frame(b, st, "Sport Owl", "");
-    fx(t, sizeof t, n[0] / 10, 10); { int hi = n[12] > 0 ? n[12] : 50; sbar(b, 40, 140, 0, hi, hi == 20 ? 5 : 10, "psi", "BOOST", n[0] / 100, n[6] / 100, v & 1, t); }
+    fx(t, sizeof t, n[0] / 10, 10); { int hi = n[12] > 0 ? n[12] : 25; sbar(b, 40, 140, 0, hi, hi == 25 ? 5 : 10, "psi", "BOOST", n[0] / 100, n[6] / 100, v & 1, t); }
     snprintf(t, sizeof t, "%d", n[1]); sbar(b, 40, 340, 50, 150, 25, "\260C", "OIL TEMPERATURE", n[1], n[7], v & 2, t);
     snprintf(t, sizeof t, "%d", n[2]); { int hi = n[13] > 0 ? n[13] : 800; sbar(b, 960, 140, 0, hi, hi / 4, "Nm", "TORQUE", n[2], n[8], v & 4, t); }
     snprintf(t, sizeof t, "%d", n[3]); { int hi = n[14] > 0 ? n[14] : 800; sbar(b, 960, 340, 0, hi, hi / 4, "hp", "POWER", n[3], n[9], v & 8, t); }
@@ -378,11 +379,12 @@ static void draw_track(fs_buf *b, const fs_state *st) {
 }
 static void draw_engine(fs_buf *b, const fs_state *st) {
     const int *n = st->n; int cx = 300, cy = 286, R = 186, a0 = -130, k, j; char t[24];
+    const int top = (n[4] == 8000 || n[4] == 9000) ? n[4] : 7000;      /* ring size: grows with the car */
     frame(b, st, "Engine Owl", st->page == 1 ? "Configure" : "");
     fs_ring(b, cx, cy, R, 22, a0, 130, TRACK);
-    if ((n[2] & 1) && n[0] > 0) fs_ring(b, cx, cy, R, 22, a0, a0 + 260 * clampi(n[0], 0, 7000) / 7000, ACCENT[clampi(n[121], 0, 5)]);
-    fs_ring(b, cx, cy, R, 22, a0 + 260 * 6500 / 7000, 130, RED);
-    for (k = 0; k <= 7; ++k) { int x, y; fs_polar(cx, cy, R - 40, a0 + 260 * k / 7, &x, &y); snprintf(t, sizeof t, "%d", k); fs_text(b, x, y + 8, t, 22, DIM, FS_CENTER); }
+    if ((n[2] & 1) && n[0] > 0) fs_ring(b, cx, cy, R, 22, a0, a0 + 260 * clampi(n[0], 0, top) / top, ACCENT[clampi(n[121], 0, 5)]);
+    fs_ring(b, cx, cy, R, 22, a0 + 260 * (top - 500) / top, 130, RED);
+    for (k = 0; k <= top / 1000; ++k) { int x, y; fs_polar(cx, cy, R - 40, a0 + 260 * k * 1000 / top, &x, &y); snprintf(t, sizeof t, "%d", k); fs_text(b, x, y + 8, t, 22, DIM, FS_CENTER); }
     if ((n[2] & 3) == 3) snprintf(t, sizeof t, "%d", n[3]); else strcpy(t, "--");     /* centre = calculated power; the ring is the rev counter */
     fs_text(b, cx, cy + 14, t, 84, INK, FS_CENTER); fs_text(b, cx, cy + 48, "HP", 19, DIM, FS_CENTER);
     if (n[2] & 2) snprintf(t, sizeof t, "%d Nm", n[1]); else strcpy(t, "-- Nm");

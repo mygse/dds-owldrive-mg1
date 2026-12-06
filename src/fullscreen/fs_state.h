@@ -10,7 +10,7 @@ extern "C" {
 
 #define FS_MAGIC 0x46533231u            /* "FS21" */
 enum { FS_APP_TUNING = 1, FS_APP_HEALTH, FS_APP_XDRIVE, FS_APP_SPORT, FS_APP_TRACK, FS_APP_ENGINE };
-enum { FS_FLAG_LIVE = 1, FS_FLAG_HIDE = 2, FS_FLAG_IDLE = 4, FS_FLAG_UNVERIFIED = 8 };   /* UNVERIFIED: the engine unit is not one the apps were proven on */   /* IDLE: nothing asked yet (header shows READY) */   /* LIVE: data link up.  HIDE: release the screen and exit. */
+enum { FS_FLAG_LIVE = 1, FS_FLAG_HIDE = 2, FS_FLAG_IDLE = 4, FS_FLAG_UNVERIFIED = 8, FS_FLAG_FAMILY = 16 };   /* FAMILY: unit type checked in BMW's files, not driven */   /* UNVERIFIED: the engine unit is not one the apps were proven on */   /* IDLE: nothing asked yet (header shows READY) */   /* LIVE: data link up.  HIDE: release the screen and exit. */
 enum { FS_N = 128, FS_S = 16, FS_SLEN = 48 };
 
 typedef struct {

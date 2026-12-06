@@ -115,7 +115,7 @@ The sport display: four bars and a g-meter.
 
 - Boost, oil temperature, torque and power, each with a mark at its highest value.
 - G-meter from the car's own acceleration signals, with the peak shown.
-- The boost, torque and power bars start small and grow with the highest value your car has shown.
+- The boost bar ends at 25 psi. It, and the torque and power bars, move to a larger scale when your car shows more.
 
 ### Track Owl
 
@@ -233,12 +233,13 @@ identification 0F26B4), ZF 8HP automatic, xDrive.
 | Cable-free reading in every app | Proven on that car |
 | Oil temperature and pressure, air mass, xDrive torque values while driving | Proven on that car |
 | The installer | Proven on that car |
-| The newest additions in this repository: finding the car's control units, the engine-unit check, the rear-wheel drive key in the full-screen app, cylinder detection, growing bar sizes, the g-meter from the engine unit | Built and tested against simulated control units, not yet driven |
+| The newest additions in this repository: finding the car's control units, the engine-unit check and the cylinder count taken from it, the rear-wheel drive key in the full-screen app, growing bar and rev-ring sizes, the g-meter from the engine unit, the screen size passed to the full-screen apps | Built and tested against simulated control units, not yet driven |
 | Any other engine unit, a four-cylinder, a car without xDrive | Not tested on a car |
 
 - Launch Owl, Health Owl and the installer do not depend on the engine.
 - Tuning, Sport, Track and Engine Owl read the engine unit with requests taken from that one engine software. On any
-  other engine unit the full-screen apps show **ENGINE UNIT NOT VERIFIED**; values may be missing or wrong.
+  other engine unit the full-screen apps show a notice: **ENGINE UNIT CHECKED IN FILES ONLY** for the unit types in
+  the compatibility list below, **ENGINE UNIT NOT VERIFIED** for anything else; values may be missing or wrong.
 - xDrive Owl needs all-wheel drive and the 8-speed automatic. Exhaust Owl needs the factory exhaust flap.
 - Screens: 1440x540 and 1280x480 NBT Evo panels. The older 800x480 and 960x480 panels are refused by the installer.
 
@@ -273,10 +274,12 @@ Rear-wheel drive and xDrive versions of these models are both included.
 What this list does not promise:
 
 - **Only cars with iDrive 5 or 6.** The same models built later with iDrive 7 have a different head unit.
-- **Only the wide screen.** On the smaller 1280x480 screen the full-screen apps do not fit yet.
+- **Only the wide screen.** The full-screen apps can now scale to the smaller 1280x480 screen, but nobody has seen
+  them on one, so those cars are not on the list.
 - **The numbers on screen.** "Knows the request" is checked; that every value is scaled the same on every engine
-  is not. Until an engine unit is confirmed the apps show **ENGINE UNIT NOT VERIFIED**.
-- **Four-cylinder engines** will probably show knock and misfire rows for six cylinders.
+  is not. Until an engine unit is confirmed on a car the apps show **ENGINE UNIT CHECKED IN FILES ONLY**.
+- **Three- and four-cylinder engines:** the knock and misfire rows of the missing cylinders are hidden, based on
+  the engine unit's identification as read from BMW's files. Not confirmed on a car.
 - **Tuned engine software** can differ from BMW's files.
 - **xDrive Owl** needs xDrive and the 8-speed automatic. Exhaust Owl needs the factory exhaust flap.
 

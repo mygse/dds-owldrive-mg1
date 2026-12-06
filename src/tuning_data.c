@@ -90,28 +90,6 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
                 last_ms[TS_4000] = now; any = 1; rpm_fresh = 1;
             }
 
-            /* ---- 0xF02C: oil temp + oil pressure target/actual (FALLBACK; this MG1 often doesn't answer it) ---- */
-            n = hsfz_read_did(fd, DME, 0xF02C, b, sizeof b);
-            if (n >= 8) {
-                L.oilt_C        = (int)u16(b, 2) - 60;
-                L.oilp_tgt_cbar = (int)u16(b, 4) / 10;         /* *0.1 kPa -> centi-bar */
-                L.oilp_act_cbar = s16(b, 6) / 10;              /* hPa -> centi-bar */
-                mm_update(&L.mm[MM_OILT], L.oilt_C); mm_update(&L.mm[MM_OILP], L.oilp_act_cbar);
-                last_ms[TS_F02C] = now; any = 1;
-            }
-
-            /* ---- 0xF075: live oil block (PRIMARY) — off5 oil temp, off3 oil pressure actual.
-             *      STAT_OEL_TEMP_WERT s16 (raw-2731)/10 K->degC ; STAT_OEL_DRK_WERT s16 hPa -> centi-bar (raw/10).
-             *      Overrides the F02C actuals when present (oil-press TARGET stays F02C-only). CAR-VERIFY: byte
-             *      offsets are SGBD-authoritative but unproven on this DME -> the DID probe confirms at the car. */
-            n = hsfz_read_did(fd, DME, 0xF075, b, sizeof b);
-            if (n >= 7) {
-                L.oilt_C        = (s16(b, 5) - 2731) / 10;     /* deci-Kelvin -> degC (literal /10) */
-                L.oilp_act_cbar = s16(b, 3) / 10;              /* hPa -> centi-bar */
-                mm_update(&L.mm[MM_OILT], L.oilt_C); mm_update(&L.mm[MM_OILP], L.oilp_act_cbar);
-                last_ms[TS_F075] = now; any = 1;
-            }
-
             /* ---- oil, single-value reads (car 2026-12-04: F02C and F075 are service-31 test ROUTINES in the
              *      SGBD function table, not 22 reads, so the DME never answered them). SG_FUNKTIONEN, service 22:
              *      0x5822 TEMP_OEL u8 raw-60 degC (else 0x4402 ITOEL u16 *0.75-48); 0x586F OELDRUCK s16 hPa
@@ -186,6 +164,8 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
               for (i = 0; i < 6; ++i) { F->knock_mVms[i] = L.knock_mVms[i]; F->misfire[i] = L.misfire[i]; }
               F->batt_cV = L.batt_cV; F->rpm_obd = L.rpm_obd;
               F->valid = L.valid; F->layout_ok = L.layout_ok; F->connected = L.connected; F->cyl_absent = L.cyl_absent;
+              { int c = hsfz_dme_cylinders(); unsigned k;     /* known engine: its cylinder count decides, whatever the counters answer */
+                if (c > 0) for (k = 0; k < 6u; ++k) if ((int)k >= c) F->cyl_absent |= 1u << k; }
               for (i = 0; i < MM_N; ++i) F->mm[i] = L.mm[i]; }
             frame->seq++;
 
@@ -250,10 +230,8 @@ int tuning_debug_report(const char *host, unsigned port, char *out, unsigned cap
     if (fd < 0) { hsfz_emit(out, cap, &pos, "Gateway unavailable.\n"); return -1; }
     hsfz_emit(out, cap, &pos, "DID probe (read-only) - reply / NRC per channel:\n");
     hsfz_note_dme(fd);
-    hsfz_emit(out, cap, &pos, "engine unit id %06X %s\n", hsfz_dme_index(), hsfz_dme_verified() == 1 ? "(verified)" : hsfz_dme_verified() == 0 ? "(NOT verified)" : "(no answer)");
+    hsfz_emit(out, cap, &pos, "engine unit id %06X %s\n", hsfz_dme_index(), hsfz_dme_verified() == 1 ? "(verified)" : hsfz_dme_verified() == 2 ? "(file-checked)" : hsfz_dme_verified() == 0 ? "(NOT verified)" : "(no answer)");
     dbg_one(fd, 0, 0x4000, "blk-4000", out, cap, &pos);   /* rpm/iat/cool/timing/tq/batt/knock block */
-    dbg_one(fd, 0, 0xF02C, "blk-F02C", out, cap, &pos);   /* oil temp/press block (often unanswered on MG1) */
-    dbg_one(fd, 0, 0xF075, "blk-F075", out, cap, &pos);   /* PRIMARY oil block: off5 temp, off3 pressure */
     dbg_one(fd, 0, 0x5822, "oilT-5822", out, cap, &pos);  /* oil temp u8 raw-60 */
     dbg_one(fd, 0, 0x4402, "oilT-4402", out, cap, &pos);  /* oil temp u16 *0.75-48 */
     dbg_one(fd, 0, 0x4425, "oilT-sump", out, cap, &pos);  /* sump temp s16 /10 */

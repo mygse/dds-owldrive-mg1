@@ -98,7 +98,7 @@ class TuningOwlFS : public bmw::PluginApp {
             }
             st.n[113] = ppage_; st.n[114] = pages; st.n[115] = pactive_ ? 1 : pstate_;
         }
-        st.flags = (f.connected ? FS_FLAG_LIVE : 0) | (hsfz_dme_verified() == 0 ? FS_FLAG_UNVERIFIED : 0);
+        st.flags = (f.connected ? FS_FLAG_LIVE : 0) | (hsfz_dme_verified() == 0 ? FS_FLAG_UNVERIFIED : 0) | (hsfz_dme_verified() == 2 ? FS_FLAG_FAMILY : 0);
         for (unsigned r = 0; r < (unsigned)TR_ROWS; ++r) {
             tr_row w; int *n = &st.n[8 * r];
             tr_fill(slot_[r], &f, &w);

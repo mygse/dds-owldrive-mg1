@@ -52,12 +52,31 @@ class SportOwl : public bmw::PluginApp {
     unsigned generation_;
     bool visible_;
     unsigned img_[9];                        /* last image id sent per image model 60..68 (0 = none) */
+    unsigned char scale_[3];                 /* bar size steps: boost, torque, power (grow with the car, scales.prefs) */
+    unsigned scaleImg_[3];                   /* last scale picture sent for models 80, 82, 83 */
     char txt_[6][64];                        /* last text sent per text model 50..55 */
     char cdsRaw_[48];                        /* raw "driving.acceleration" payload (diagnostic only) */
     bool cdsSub_;
 
     void image(unsigned k, unsigned id) {    /* k = model - 60 */
         if (img_[k] != id) { updateModel(60u + k, bmw::ImageID(id)); img_[k] = id; }
+    }
+    void scaleImage(unsigned k, unsigned model, unsigned id) {
+        if (scaleImg_[k] != id) { updateModel(model, bmw::ImageID(id)); scaleImg_[k] = id; }
+    }
+    void loadScales() {
+        scale_[0] = 0; scale_[1] = 2; scale_[2] = 3;            /* 25 psi, 800 Nm, 800 hp until the car shows more */
+        FILE *fp = fopen("/var/opt/hmi/data/ID5/Plugins/SportOwl/scales.prefs", "r");
+        if (!fp) return;
+        int a = fgetc(fp), b = fgetc(fp), c = fgetc(fp); fclose(fp);
+        if (a >= '0' && a <= '2') scale_[0] = (unsigned char)(a - '0');
+        if (b >= '0' && b <= '4') scale_[1] = (unsigned char)(b - '0');
+        if (c >= '0' && c <= '4') scale_[2] = (unsigned char)(c - '0');
+    }
+    void saveScales() {
+        FILE *fp = fopen("/var/opt/hmi/data/ID5/Plugins/SportOwl/scales.prefs", "w");
+        if (!fp) return;
+        fputc('0' + scale_[0], fp); fputc('0' + scale_[1], fp); fputc('0' + scale_[2], fp); fputc(10, fp); fclose(fp);
     }
     void text(unsigned k, const char *v) {   /* k = model - 50 */
         if (strncmp(v, txt_[k], sizeof txt_[k]) != 0) {
@@ -100,10 +119,23 @@ class SportOwl : public bmw::PluginApp {
         sport_frame f = snapshot();
         char b[64];
         int ok;
+        /* bar sizes: a value above the bar moves it to the next size, remembered for this car */
+        static const int kBoost[3] = {25, 35, 50}, kTq[5] = {400, 600, 800, 1000, 1200}, kHp[5] = {200, 400, 600, 800, 1000};
+        static const unsigned kBoostImg[3] = {62320u, 62321u, 62300u}, kTqImg[5] = {62330u, 62331u, 62302u, 62332u, 62333u},
+                              kHpImg[5] = {62340u, 62341u, 62342u, 62303u, 62343u};
+        if (f.connected) {
+            bool grew = false;
+            while (scale_[0] < 2 && f.boost_cpsi > kBoost[scale_[0]] * 100) { ++scale_[0]; grew = true; }
+            while (scale_[1] < 4 && f.torque_Nm > kTq[scale_[1]]) { ++scale_[1]; grew = true; }
+            while (scale_[2] < 4 && f.hp > kHp[scale_[2]]) { ++scale_[2]; grew = true; }
+            if (grew) saveScales();
+        }
+        scaleImage(0u, 80u, kBoostImg[scale_[0]]); scaleImage(1u, 82u, kTqImg[scale_[1]]); scaleImage(2u, 83u, kHpImg[scale_[2]]);
+        const int hiBoost = kBoost[scale_[0]] * 100, hiTq = kTq[scale_[1]], hiHp = kHp[scale_[2]];
         /* boost */
         ok = f.connected && (f.valid & (1u << SP_BOOST));
-        image(0u, kFill0 + (ok ? sport_step_boost(f.boost_cpsi) : 0u));
-        image(4u, kPeak0 + sport_step_boost(f.boost_peak_cpsi));
+        image(0u, kFill0 + (ok ? sport_step_scaled(f.boost_cpsi, hiBoost) : 0u));
+        image(4u, kPeak0 + sport_step_scaled(f.boost_peak_cpsi, hiBoost));
         if (ok) { int v = f.boost_cpsi, a = v < 0 ? -v : v;
                   snprintf(b, sizeof b, "Boost %s%d.%d psi", v < 0 ? "-" : "", a / 100, (a / 10) % 10); }
         else strcpy(b, "Boost --");
@@ -116,14 +148,14 @@ class SportOwl : public bmw::PluginApp {
         text(1u, b);
         /* torque */
         ok = f.connected && (f.valid & (1u << SP_TORQUE));
-        image(2u, kFill0 + (ok ? sport_step_torque(f.torque_Nm) : 0u));
-        image(6u, kPeak0 + sport_step_torque(f.torque_peak_Nm));
+        image(2u, kFill0 + (ok ? sport_step_scaled(f.torque_Nm, hiTq) : 0u));
+        image(6u, kPeak0 + sport_step_scaled(f.torque_peak_Nm, hiTq));
         if (ok) snprintf(b, sizeof b, "Torque %d Nm", f.torque_Nm); else strcpy(b, "Torque --");
         text(2u, b);
         /* power = torque x rpm / 7121 (needs both) */
         ok = f.connected && (f.valid & (1u << SP_TORQUE)) && (f.valid & (1u << SP_RPM));
-        image(3u, kFill0 + (ok ? sport_step_hp(f.hp) : 0u));
-        image(7u, kPeak0 + sport_step_hp(f.hp_peak));
+        image(3u, kFill0 + (ok ? sport_step_scaled(f.hp, hiHp) : 0u));
+        image(7u, kPeak0 + sport_step_scaled(f.hp_peak, hiHp));
         if (ok) snprintf(b, sizeof b, "Power %d hp", f.hp); else strcpy(b, "Power --");
         text(3u, b);
         /* g-meter (up = accelerating) */
@@ -161,7 +193,7 @@ class SportOwl : public bmw::PluginApp {
         bool vis; if (!e.readBool(vis)) return true;
         if (vis == visible_) return true;
         visible_ = vis;
-        if (vis) { if (!active_) { startPoller(); render(); postPoll(); } }
+        if (vis) { if (!active_) { loadScales(); scaleImg_[0] = scaleImg_[1] = scaleImg_[2] = 0; startPoller(); render(); postPoll(); } }
         else stopPoller();
         return true;
     }

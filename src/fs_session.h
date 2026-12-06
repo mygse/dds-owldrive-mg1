@@ -7,7 +7,8 @@
  * iDriveDeck v0.7.19 `surface_session.h` (MIT): same spawn recipe (QNX spawn(), inherited fds, signal reset,
  * read end kept until the child is reaped so a dead renderer cannot raise SIGPIPE inside HmiMain3D).
  * Differences: our frame (fs_state, 1296 bytes) is larger than PIPE_BUF, so a short non-blocking write is
- * finished with a bounded retry; the panel size is fixed (1440x540). Header-only, C++98. */
+ * finished with a bounded retry; the panel size comes from screen.txt beside fsrender (written by the installer:
+ * "1280 480" or "1920 720"), 1440x540 without it. Header-only, C++98. */
 #include "fs_state.h"
 #include <errno.h>
 #include <fcntl.h>
@@ -57,7 +58,13 @@ class FsSession {
                 inh.flags = SPAWN_SETSIGDEF | SPAWN_SETSIGMASK;
                 sigfillset(&inh.sigdefault); sigemptyset(&inh.sigmask);
                 char libs[] = "LD_LIBRARY_PATH=/opt/hmi/lib:/opt/sys/lib:/lib:/usr/lib:/boot/lib";
-                char w[] = "1440", h[] = "540";
+                char w[8] = "1440", h[8] = "540";
+                { char sp[220]; snprintf(sp, sizeof sp, "%s/screen.txt", root);
+                  FILE *fp = fopen(sp, "r");
+                  if (fp) { int a = 0, b = 0;
+                            if (fscanf(fp, "%d %d", &a, &b) == 2 && ((a == 1280 && b == 480) || (a == 1920 && b == 720))) {
+                                snprintf(w, sizeof w, "%d", a); snprintf(h, sizeof h, "%d", b); }
+                            fclose(fp); } }
                 char *env[] = {libs, 0};
                 char *argv[] = {path, w, h, 0};
                 process_ = spawn(path, 3, fds, &inh, argv, env);

@@ -70,13 +70,13 @@ class SportOwlFS : public bmw::PluginApp {
             if (f.valid & (1u << SP_LAT)) v |= 32;
         }
         st.magic = FS_MAGIC; st.app = FS_APP_SPORT; st.focus = 0; st.seq = ++seq_;
-        st.flags = (f.connected ? FS_FLAG_LIVE : 0) | (hsfz_dme_verified() == 0 ? FS_FLAG_UNVERIFIED : 0);
+        st.flags = (f.connected ? FS_FLAG_LIVE : 0) | (hsfz_dme_verified() == 0 ? FS_FLAG_UNVERIFIED : 0) | (hsfz_dme_verified() == 2 ? FS_FLAG_FAMILY : 0);
         st.n[0] = f.boost_cpsi; st.n[1] = f.oilt_C; st.n[2] = f.torque_Nm; st.n[3] = f.hp;
         gLong_ += (f.long_mg - gLong_) * 2 / 5; gLat_ += (f.lat_mg - gLat_) * 2 / 5;    /* ease toward the new value each 60 ms frame */
         st.n[4] = gLong_; st.n[5] = gLat_;
         st.n[6] = f.boost_peak_cpsi; st.n[7] = f.oilt_peak_C; st.n[8] = f.torque_peak_Nm; st.n[9] = f.hp_peak;
         st.n[10] = f.g_peak_mg; st.n[11] = v;
-        { static const int kBoost[3] = {20, 30, 50}, kTq[5] = {400, 600, 800, 1000, 1200}, kHp[5] = {200, 400, 600, 800, 1000};
+        { static const int kBoost[3] = {25, 35, 50}, kTq[5] = {400, 600, 800, 1000, 1200}, kHp[5] = {200, 400, 600, 800, 1000};
           bool grew = false;                         /* a value above the bar: next size, and remember it for this car */
           if (f.connected) {
               while (scale_[0] < 2 && f.boost_cpsi > kBoost[scale_[0]] * 100) { ++scale_[0]; grew = true; }

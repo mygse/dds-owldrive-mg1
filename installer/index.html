@@ -114,7 +114,7 @@ a { color: var(--info); }
 
     <section>
       <h2><b>3</b> OwlDrive apps to install</h2>
-      <p>The pilot line uses BMW's own menu pages. The full-screen line draws the whole screen itself and has not been proven on a car yet; each of its apps falls back to a plain page if the full screen does not appear.</p>
+      <p>The pilot line uses BMW's own menu pages. The full-screen line draws the whole screen itself; each of its apps falls back to a plain page if the full screen does not appear.</p>
       <div class="row"><button class="small" data-pick="pilot">Pilot line</button><button class="small" data-pick="fs">Full-screen line</button><button class="small" data-pick="all">Everything</button><button class="small" data-pick="new">Only what is missing or older</button><button class="small" data-pick="none">Nothing</button><span id="count" style="color:var(--dim)"></span></div>
       <div id="groups"></div>
     </section>
@@ -229,7 +229,7 @@ a { color: var(--info); }
 
   function renderApps() {
     var groups = $("groups"); groups.textContent = "";
-    [["pilot", "Pilot line", "BMW menu pages"], ["fs", "Full-screen line", "second versions, first test at the car"]].forEach(function (g) {
+    [["pilot", "Pilot line", "BMW menu pages"], ["fs", "Full-screen line", "own full-screen pages"]].forEach(function (g) {
       var list = info.apps.filter(function (a) { return a.line === g[0]; });
       if (!list.length) return;
       var box = el("div", "group"), h = el("h3", "", g[1]); h.appendChild(el("span", "", g[2])); box.appendChild(h);

@@ -70,7 +70,7 @@ class TrackOwlFS : public bmw::PluginApp {
         track_frame f = snapshot();
         fs_state st; memset(&st, 0, sizeof st);
         char b[96];
-        st.magic = FS_MAGIC; st.app = FS_APP_TRACK; st.seq = ++seq_; st.flags = (f.connected ? FS_FLAG_LIVE : 0) | (hsfz_dme_verified() == 0 ? FS_FLAG_UNVERIFIED : 0);
+        st.magic = FS_MAGIC; st.app = FS_APP_TRACK; st.seq = ++seq_; st.flags = (f.connected ? FS_FLAG_LIVE : 0) | (hsfz_dme_verified() == 0 ? FS_FLAG_UNVERIFIED : 0) | (hsfz_dme_verified() == 2 ? FS_FLAG_FAMILY : 0);
         for (unsigned i = 0; i < 8u; ++i) {
             unsigned step = 0; char txt[40];
             int ok = trackdial_compute(&f, slot_[i], &step, txt, sizeof txt);

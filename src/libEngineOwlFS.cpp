@@ -47,6 +47,7 @@ class EngineOwlFS : public bmw::PluginApp {
     unsigned generation_, seq_;
     unsigned char slot_[ED_TILES];
     int peak_[8];
+    int ring_;                               /* rev ring size step: 0 = 7000, 1 = 8000, 2 = 9000 (grows with the car, ring.prefs) */
     int page_, focus_, cursor_, colour_, bar_[6], bars_;   /* page: 0 main, 1 configure; bar_[j] = tile index shown by bar j */
     FsSession session_;
     char txt_[3][96];
@@ -70,9 +71,14 @@ class EngineOwlFS : public bmw::PluginApp {
         engine_frame f = snapshot();
         fs_state st; memset(&st, 0, sizeof st);
         char b[96];
-        st.magic = FS_MAGIC; st.app = FS_APP_ENGINE; st.seq = ++seq_; st.flags = (f.connected ? FS_FLAG_LIVE : 0) | (hsfz_dme_verified() == 0 ? FS_FLAG_UNVERIFIED : 0);
+        st.magic = FS_MAGIC; st.app = FS_APP_ENGINE; st.seq = ++seq_; st.flags = (f.connected ? FS_FLAG_LIVE : 0) | (hsfz_dme_verified() == 0 ? FS_FLAG_UNVERIFIED : 0) | (hsfz_dme_verified() == 2 ? FS_FLAG_FAMILY : 0);
         { int live = f.connected && (f.valid & (1u << EG_4000));
           st.n[0] = (int)f.rpm; st.n[1] = f.torque_nm; st.n[2] = live ? 3 : 0;
+          { static const int kRing[3] = {7000, 8000, 9000};
+            bool grew = false;
+            while (live && ring_ < 2 && (int)f.rpm > kRing[ring_] && f.rpm < 12000u) { ++ring_; grew = true; }
+            if (grew) { unsigned char c = (unsigned char)ring_; gauge_prefs_save("/var/opt/hmi/data/ID5/Plugins/EngineOwlFS/ring.prefs", &c, 1u); }
+            st.n[4] = kRing[ring_]; }
           { int hp = f.torque_nm * (int)f.rpm / 7121; st.n[3] = hp < 0 ? 0 : hp; }      /* same formula as Tuning Owl */
           snprintf(b, sizeof b, live ? "RPM %u    Torque %d Nm" : "RPM --", f.rpm, f.torque_nm); text(0u, b); }
         { unsigned j = 0;                                   /* six bars: the chosen tiles except RPM (0) and TORQUE (10) */
@@ -136,6 +142,7 @@ class EngineOwlFS : public bmw::PluginApp {
             gauge_prefs_load(kPilotPrefs, slot_, ED_DEFAULTS, (unsigned)ED_TILES, (unsigned)ED_CAT);   /* pilot's choice */
             memset(peak_, 0, sizeof peak_);
             { unsigned char c = 5, d = 5; gauge_prefs_load("/var/opt/hmi/data/ID5/Plugins/EngineOwlFS/colour.prefs", &c, &d, 1u, 6u); colour_ = c; }
+            { unsigned char c = 0, d = 0; gauge_prefs_load("/var/opt/hmi/data/ID5/Plugins/EngineOwlFS/ring.prefs", &c, &d, 1u, 3u); ring_ = c; }
             if (!active_) { startPoller(); render(); postPoll(); }
         } else { stopPoller(); session_.hide(); }
         return true;
@@ -145,7 +152,7 @@ public:
     EngineOwlFS(bmw::IDispatcher &d, bmw::BasicString<char> name, unsigned maj, unsigned min,
            bmw::RHMIInterfaceVersion vv, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, vv, cfg, res),
-          tid_(0), active_(false), visible_(false), cancel_(1), resetReq_(0), generation_(0), seq_(0), page_(0), focus_(0), cursor_(0), colour_(5), bars_(0) {
+          tid_(0), active_(false), visible_(false), cancel_(1), resetReq_(0), generation_(0), seq_(0), ring_(0), page_(0), focus_(0), cursor_(0), colour_(5), bars_(0) {
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_);
         gauge_slots_reset(slot_, ED_DEFAULTS, (unsigned)ED_TILES);
         memset(peak_, 0, sizeof peak_);

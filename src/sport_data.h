@@ -44,6 +44,7 @@ unsigned sport_step_boost(int cpsi);     /* 0..50 psi   */
 unsigned sport_step_oil(int degC);       /* 50..150 C   */
 unsigned sport_step_torque(int nm);      /* 0..800 Nm   */
 unsigned sport_step_hp(int hp);          /* 0..800 hp   */
+unsigned sport_step_scaled(int v, int hi);  /* 0..hi on any scale (hi > 0) */
 unsigned sport_step_g(int mg);           /* -900..+900 milli-g -> 0..40 (20 = centre) */
 
 #ifdef __cplusplus

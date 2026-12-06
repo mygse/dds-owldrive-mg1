@@ -396,6 +396,10 @@ int hsfz_read_obd(int fd, unsigned ecu, unsigned pid, unsigned char *out, unsign
 /* ---- engine-unit identification (see hsfz_core.h) ---- */
 static volatile unsigned s_dme_index;
 static const unsigned kKnownDme[] = { 0x0F26B4u };   /* DME8FF_R: MG1CS201, B58 Gen2 (the development car). Add proven units here. */
+/* MG1 unit types whose program knows every request the apps send (checked in BMW's software files, not on a car),
+ * with the identification read from their data files and the engine's cylinder count. */
+static const struct { unsigned index; unsigned char cyl; } kFamilyDme[] = {
+    {0x0F2426u, 4}, {0x0F2427u, 4}, {0x0F2428u, 6}, {0x0F242Au, 6}, {0x0F25A0u, 3}, {0x0F25A2u, 4}, {0x0F26B4u, 6}, {0x0F2930u, 6} };
 void hsfz_note_dme(int fd) {
     unsigned char b[8];
     if (s_dme_index) return;
@@ -406,5 +410,11 @@ int hsfz_dme_verified(void) {
     unsigned i;
     if (!s_dme_index) return -1;
     for (i = 0; i < sizeof kKnownDme / sizeof kKnownDme[0]; ++i) if (kKnownDme[i] == s_dme_index) return 1;
+    for (i = 0; i < sizeof kFamilyDme / sizeof kFamilyDme[0]; ++i) if (kFamilyDme[i].index == s_dme_index) return 2;
+    return 0;
+}
+int hsfz_dme_cylinders(void) {
+    unsigned i;
+    for (i = 0; i < sizeof kFamilyDme / sizeof kFamilyDme[0]; ++i) if (kFamilyDme[i].index == s_dme_index) return kFamilyDme[i].cyl;
     return 0;
 }

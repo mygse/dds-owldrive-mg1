@@ -22,6 +22,7 @@ unsigned sport_step_boost(int cpsi) { return clamp_step((cpsi + 62) / 125, 0); }
 unsigned sport_step_oil(int degC)   { return clamp_step(((degC - 50) * 2 + 2) / 5, 0); }  /* 100 C / 40 = 2.5     */
 unsigned sport_step_torque(int nm)  { return clamp_step((nm + 10) / 20, 0); }             /* 800 / 40 = 20        */
 unsigned sport_step_hp(int hp)      { return clamp_step((hp + 10) / 20, 0); }
+unsigned sport_step_scaled(int v, int hi) { if (hi <= 0 || v <= 0) return 0u; return clamp_step((v * SPORT_STEPS + hi / 2) / hi, 0); }
 unsigned sport_step_g(int mg)       { int n = mg + 900; if (n < 0) n = 0; return clamp_step((n + 22) / 45, 0); }  /* 1800/40 = 45 */
 
 int sport_poll_run(const char *host, unsigned port, sport_frame *frame,
