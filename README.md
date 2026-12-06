@@ -23,11 +23,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/car-xdrive.jpg" alt="xDrive Owl on the screen of a BMW G30" width="100%">
+  <img src="docs/img/car-xdrive-driving.jpg" alt="xDrive Owl on the screen of a BMW G30 at 104 km/h: torque to both axles" width="100%">
 </p>
 
 <p align="center">
   <a href="#the-apps">The apps</a> ·
+  <a href="#menu-page-versions">Menu-page versions</a> ·
   <a href="#on-the-car">On the car</a> ·
   <a href="#what-is-proven-and-what-is-not">What is proven</a> ·
   <a href="#theoretical-compatibility">Which cars</a> ·
@@ -48,7 +49,7 @@
   diagnostic link. Start the car, open the app, read the values.
 - **Made for the MG1.** Boost target against actual, rail pressure, ignition timing, knock per cylinder: the values a
   tuned B58 driver wants to watch, taken straight from the engine unit.
-- **Reads only, unless you say otherwise.** Three apps can send a command to the car, and only when you press their
+- **Reads only, unless you say otherwise.** Two apps can send a command to the car, and only when you press their
   button and confirm it. Everything else only reads.
 - **Open.** MIT licence, sources, tests and the installer are all here.
 
@@ -171,31 +172,56 @@ Where the torque goes.
   </tr>
 </table>
 
-### More in the box
+### Launch Owl and Exhaust Owl
 
 | App | What it does |
 |---|---|
 | **Launch Owl** | Times 0-100 and 100-200 km/h and keeps your best run. |
 | **Exhaust Owl** | Factory exhaust flap: automatic, open or closed. |
-| **Headlight Aim** | Workshop helper: moves the headlight levelling briefly. Needs the cable. |
-| **Calibration** | Workshop helper: a ruler for the screen. |
 
-Health, Tuning, Sport, Track and xDrive Owl also come as a second version on BMW's own menu pages, in case you
-prefer the standard iDrive look. Both versions can be installed side by side.
+These two exist only as menu-page apps.
+
+## Menu-page versions
+
+Health, Tuning, Sport, Track and xDrive Owl also come as a second version on BMW's own menu pages, for those who
+prefer the standard iDrive look. They show the same values, and both versions can be installed side by side.
+These are photos from the car.
+
+<img src="docs/img/menu-tuning.jpg" alt="Tuning Owl on BMW's menu page: target, actual, minimum and maximum" width="100%">
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/menu-tuning-knock.jpg" alt="Tuning Owl menu page: knock and misfire per cylinder"></td>
+    <td width="50%"><img src="docs/img/menu-track.jpg" alt="Track Owl menu page: eight values"></td>
+  </tr>
+  <tr>
+    <td align="center">Tuning Owl: knock and misfire per cylinder</td>
+    <td align="center">Track Owl: eight values of your choice</td>
+  </tr>
+</table>
+
+Photos of the menu-page Health Owl, Sport Owl, xDrive Owl, Launch Owl and Exhaust Owl will follow.
 
 ## On the car
 
 <table>
+  <tr>
+    <td width="50%"><img src="docs/img/car-engine.jpg" alt="Engine Owl in the car"></td>
+    <td width="50%"><img src="docs/img/car-tuning.jpg" alt="Tuning Owl in the car"></td>
+  </tr>
   <tr>
     <td width="50%"><img src="docs/img/car-track.jpg" alt="Track Owl in the car"></td>
     <td width="50%"><img src="docs/img/car-sport.jpg" alt="Sport Owl in the car"></td>
   </tr>
 </table>
 
-These photos, and the one at the top, are from the first test on the car: an early build, engine idling, nothing
-plugged into the OBD port. Some values were still missing on that day. The oil values (the dashes) were corrected
-and confirmed on the car afterwards; the correction for the gearbox temperature (the -40) is built but not yet
-confirmed on the car.
+All photos on this page are from the development car, with nothing plugged into the OBD port.
+
+- The photo at the top was taken while driving: 104 km/h in fourth gear, 194 Nm split evenly between the axles.
+- Engine Owl is from the same visit, with oil pressure and air mass reading.
+- Tuning, Track and Sport Owl, and the menu-page photos, are from the first test with an early build and the car
+  standing. The dashes for the oil values on those photos were corrected and confirmed on the car afterwards. The
+  correction for the gearbox temperature (the -40 on the Track Owl photo) is built but not yet confirmed on the car.
 
 ## What is proven, and what is not
 
@@ -216,8 +242,8 @@ identification 0F26B4), ZF 8HP automatic, xDrive.
 - xDrive Owl needs all-wheel drive and the 8-speed automatic. Exhaust Owl needs the factory exhaust flap.
 - Screens: 1440x540 and 1280x480 NBT Evo panels. The older 800x480 and 960x480 panels are refused by the installer.
 
-Apps that can send a command to the car, only when you press their button and confirm: xDrive Owl, Exhaust Owl,
-Headlight Aim. Everything else only reads.
+Apps that can send a command to the car, only when you press their button and confirm: xDrive Owl and Exhaust Owl.
+Everything else only reads.
 
 ## Theoretical compatibility
 

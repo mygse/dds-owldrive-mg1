@@ -59,7 +59,7 @@ def copies():
 code, info = call("/api/info")
 apps = {a["id"]: a for a in info["apps"]}
 before = {(c["session"], c["name"]) for c in copies()}
-check("info lists 15 apps with menu slots", code == 200 and len(apps) == 15 and apps["SportOwl"]["slot"] == "127" and apps["TuningOwl"]["slot"] == "114")
+check("info lists 13 apps with menu slots", code == 200 and len(apps) == 13 and apps["SportOwl"]["slot"] == "127" and apps["TuningOwl"]["slot"] == "114")
 check("demo flagged", info["demo"])
 check("wrong key is refused", call("/api/info", tok="nope")[0] == 403)
 check("unknown action refused", call("/api/run", {"action": "format"})[0] == 400)

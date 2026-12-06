@@ -72,8 +72,8 @@ Good to know
   - To look at the page without a car, start it with --demo (see Start).
   - The page talks only to this computer and to the head unit. Nothing is sent to the internet.
 %(notes)s
-Apps that can send a command to the car (only when you press their button): xDrive Owl, Exhaust Owl,
-Headlight Aim. Everything else only reads.
+Apps that can send a command to the car (only when you press their button): xDrive Owl and Exhaust Owl.
+Everything else only reads.
 """
 START = {
     "windows": "  Double-click OwlDriveInstaller.exe.   Demo without a car: open a command prompt here and run  OwlDriveInstaller.exe --demo",

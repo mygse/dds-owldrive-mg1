@@ -1,20 +1,85 @@
 {
-  "_comment": "What the installer page shows for each app. 'line': pilot = BMW menu pages, fs = full-screen second versions. 'sends': true = the app can send a command to the car when you press its button; everything else only reads.",
-  "apps": [
-    {"id": "HealthOwl",    "title": "Health Owl",     "line": "pilot", "desc": "Fault-code scan of all control units."},
-    {"id": "TuningOwl",    "title": "Tuning Owl",     "line": "pilot", "desc": "Live engine values with target, actual, minimum and maximum."},
-    {"id": "XDriveOwl", "title": "xDrive Owl", "line": "pilot", "desc": "Live torque split picture, plus the RWD / AWD switch.", "sends": true, "note": "The RWD / AWD switch needs the cable and the car in Park."},
-    {"id": "SportOwl",     "title": "Sport Owl",      "line": "pilot", "desc": "Sport display: boost, torque, g-meter."},
-    {"id": "TrackOwl",     "title": "Track Owl",      "line": "pilot", "desc": "Eight round gauges you choose yourself."},
-    {"id": "ExhaustOwl",   "title": "Exhaust Owl",   "line": "pilot", "desc": "Exhaust flap open, closed or automatic.", "sends": true},
-    {"id": "LaunchOwl",    "title": "Launch Owl",     "line": "pilot", "desc": "0-100 and 100-200 km/h timer."},
-    {"id": "Calibration",   "title": "Calibration",    "line": "pilot", "desc": "Screen ruler. A test tool, not needed for daily use.", "tool": true},
-    {"id": "HeadlightAim",  "title": "Headlight Aim",  "line": "pilot", "desc": "Moves the headlight levelling briefly. A test tool.", "sends": true, "tool": true, "note": "Needs the cable."},
-    {"id": "TuningOwlFS",  "title": "Tuning Owl FS",  "line": "fs", "desc": "Full-screen Tuning Owl with Knock, Customise and DID probe pages."},
-    {"id": "HealthOwlFS",  "title": "Health Owl FS",  "line": "fs", "desc": "Full-screen fault grid and vehicle info."},
-    {"id": "XDriveOwlFS",      "title": "xDrive Owl FS",      "line": "fs", "desc": "Full-screen live torque split. Display only."},
-    {"id": "SportOwlFS",   "title": "Sport Owl FS",   "line": "fs", "desc": "Full-screen sport display with g-meter trail."},
-    {"id": "TrackOwlFS",   "title": "Track Owl FS",   "line": "fs", "desc": "Full-screen round gauges with Configure and Colour."},
-    {"id": "EngineOwlFS",  "title": "Engine Owl FS",  "line": "fs", "desc": "Full-screen rev counter with Configure and Colour."}
-  ]
+ "apps": [
+  {
+   "id": "HealthOwl",
+   "title": "Health Owl",
+   "line": "pilot",
+   "desc": "Fault-code scan of all control units."
+  },
+  {
+   "id": "TuningOwl",
+   "title": "Tuning Owl",
+   "line": "pilot",
+   "desc": "Live engine values with target, actual, minimum and maximum."
+  },
+  {
+   "id": "XDriveOwl",
+   "title": "xDrive Owl",
+   "line": "pilot",
+   "desc": "Live torque split picture, plus the RWD / AWD switch.",
+   "sends": true,
+   "note": "The RWD / AWD switch needs the cable and the car in Park."
+  },
+  {
+   "id": "SportOwl",
+   "title": "Sport Owl",
+   "line": "pilot",
+   "desc": "Sport display: boost, torque, g-meter."
+  },
+  {
+   "id": "TrackOwl",
+   "title": "Track Owl",
+   "line": "pilot",
+   "desc": "Eight round gauges you choose yourself."
+  },
+  {
+   "id": "ExhaustOwl",
+   "title": "Exhaust Owl",
+   "line": "pilot",
+   "desc": "Exhaust flap open, closed or automatic.",
+   "sends": true
+  },
+  {
+   "id": "LaunchOwl",
+   "title": "Launch Owl",
+   "line": "pilot",
+   "desc": "0-100 and 100-200 km/h timer."
+  },
+  {
+   "id": "TuningOwlFS",
+   "title": "Tuning Owl FS",
+   "line": "fs",
+   "desc": "Full-screen Tuning Owl with Knock, Customise and DID probe pages."
+  },
+  {
+   "id": "HealthOwlFS",
+   "title": "Health Owl FS",
+   "line": "fs",
+   "desc": "Full-screen fault grid and vehicle info."
+  },
+  {
+   "id": "XDriveOwlFS",
+   "title": "xDrive Owl FS",
+   "line": "fs",
+   "desc": "Full-screen live torque split. Display only."
+  },
+  {
+   "id": "SportOwlFS",
+   "title": "Sport Owl FS",
+   "line": "fs",
+   "desc": "Full-screen sport display with g-meter trail."
+  },
+  {
+   "id": "TrackOwlFS",
+   "title": "Track Owl FS",
+   "line": "fs",
+   "desc": "Full-screen round gauges with Configure and Colour."
+  },
+  {
+   "id": "EngineOwlFS",
+   "title": "Engine Owl FS",
+   "line": "fs",
+   "desc": "Full-screen rev counter with Configure and Colour."
+  }
+ ]
 }

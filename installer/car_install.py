@@ -11,10 +11,10 @@ adapter; WSL's NAT usually can't reach it. Needs paramiko:  py -m pip install pa
 
 Examples (from the repo root, the project folder):
   # dry run - connect, gate-check, list what WOULD install, write nothing:
-  py build\\deploy\\car_install.py --apps HealthOwl,TuningOwl,Calibration --dry-run
+  py build\\deploy\\car_install.py --apps HealthOwl,TuningOwl --dry-run
 
   # install the pilot and remove every other app (zero 42861 contention):
-  py build\\deploy\\car_install.py --apps HealthOwl,TuningOwl,Calibration --park-others
+  py build\\deploy\\car_install.py --apps HealthOwl,TuningOwl --park-others
 
   # install everything staged in a deploy folder:
   py build\\deploy\\car_install.py --apps all --source DEPLOY_2026-11-28
