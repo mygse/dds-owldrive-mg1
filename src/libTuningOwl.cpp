@@ -374,7 +374,7 @@ public:
         a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::onVisMore>; addHandler(101u, 11u, a); addHandler(101u, 1u, a);   /* 11 = shown, 1 = entered */
         memset(&frame_, 0, sizeof frame_);
         resetReq_ = 0;
-        visMask_ = 1u;
+        visMask_ = 0u;          /* reading starts when the page is entered or shown */
         gauge_prefs_load(kPrefsFile, slot_, TR_DEFAULTS, (unsigned)TR_ROWS, (unsigned)TR_CAT);
         memset(nameImg_, 0, sizeof nameImg_);
         memset(colTxt_, 0x7f, sizeof colTxt_);   /* force the first send */
