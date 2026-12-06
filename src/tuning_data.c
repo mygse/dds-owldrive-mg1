@@ -284,7 +284,7 @@ static const char *dbg_nrc(unsigned c) {
 /* probe one channel: obd==0 -> UDS "22 hi lo"; obd==1 -> OBD "01 pid". Append one report line. */
 static void dbg_one(int fd, int obd, unsigned id, const char *label, char *out, unsigned cap, unsigned *pos) {
     unsigned char req[3], pre[3], rep[80];
-    unsigned nrc = 0, rl, pl; int hdr, n, j;
+    unsigned nrc = 0, rl, pl; int hdr, n, j; uint64_t t0 = hsfz_mono_ms();   /* time per request: where a slow page loses it */
     if (obd) { req[0] = 0x01; req[1] = (unsigned char)id;                       rl = 2;
                pre[0] = 0x41; pre[1] = (unsigned char)id;                       pl = 2; hdr = 2;
                hsfz_emit(out, cap, pos, "%-8s 01 %02X ", label, id & 0xFFu); }
@@ -292,12 +292,13 @@ static void dbg_one(int fd, int obd, unsigned id, const char *label, char *out, 
                pre[0] = 0x62; pre[1] = req[1]; pre[2] = req[2];                  pl = 3; hdr = 3;
                hsfz_emit(out, cap, pos, "%-8s 22 %04X ", label, id & 0xFFFFu); }
     n = hsfz_exchange(fd, DME, req, rl, pre, pl, rep, sizeof rep, 1000, &nrc);
-    if (n == -2)      hsfz_emit(out, cap, pos, "NRC %02X %s\n", nrc, dbg_nrc(nrc));
-    else if (n < 0)   hsfz_emit(out, cap, pos, "no reply\n");
-    else if (n < hdr) hsfz_emit(out, cap, pos, "short(%d)\n", n);
-    else { hsfz_emit(out, cap, pos, "OK");
-           for (j = hdr; j < n && j < hdr + 10; ++j) hsfz_emit(out, cap, pos, " %02X", rep[j]);
-           hsfz_emit(out, cap, pos, "\n"); }
+    { unsigned ms = (unsigned)(hsfz_mono_ms() - t0);
+      if (n == -2)      hsfz_emit(out, cap, pos, "NRC %02X %ums\n", nrc, ms);
+      else if (n < 0)   hsfz_emit(out, cap, pos, "no reply %ums\n", ms);
+      else if (n < hdr) hsfz_emit(out, cap, pos, "short(%d)\n", n);
+      else { hsfz_emit(out, cap, pos, "OK");
+             for (j = hdr; j < n && j < hdr + 6; ++j) hsfz_emit(out, cap, pos, " %02X", rep[j]);
+             hsfz_emit(out, cap, pos, " %ums\n", ms); } }
 }
 
 static void dbg_multi(int fd, unsigned cnt, const char *label, char *out, unsigned cap, unsigned *pos) {
@@ -327,7 +328,11 @@ int tuning_debug_report(const char *host, unsigned port, char *out, unsigned cap
     hsfz_emit(out, cap, &pos, "engine unit id %06X %s\n", hsfz_dme_index(), hsfz_dme_verified() == 1 ? "(verified)" : hsfz_dme_verified() == 2 ? "(file-checked)" : hsfz_dme_verified() == 0 ? "(NOT verified)" : "(no answer)");
     dbg_one(fd, 0, 0x4000, "blk-4000", out, cap, &pos);
     dbg_multi(fd, 2, "multi-2", out, cap, &pos);   /* speed mode 3: several identifiers in one request */
-    dbg_multi(fd, 7, "multi-7", out, cap, &pos);   /* rpm/iat/cool/timing/tq/batt/knock block */
+    dbg_multi(fd, 7, "multi-7", out, cap, &pos);
+    dbg_one(fd, 0, 0x5532, "acc-long", out, cap, &pos);   /* Sport Owl: g-meter, longitudinal */
+    dbg_one(fd, 0, 0x4812, "acc-lat", out, cap, &pos);    /* Sport Owl: g-meter, lateral */
+    dbg_one(fd, 1, 0x0D, "speed-obd", out, cap, &pos);    /* Sport / Launch Owl: road speed */
+    dbg_one(fd, 0, 0xF150, "unit-id", out, cap, &pos);   /* rpm/iat/cool/timing/tq/batt/knock block */
     dbg_one(fd, 0, 0x5822, "oilT-5822", out, cap, &pos);  /* oil temp u8 raw-60 */
     dbg_one(fd, 0, 0x4402, "oilT-4402", out, cap, &pos);  /* oil temp u16 *0.75-48 */
     dbg_one(fd, 0, 0x4425, "oilT-sump", out, cap, &pos);  /* sump temp s16 /10 */
