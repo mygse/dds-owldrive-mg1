@@ -155,7 +155,7 @@ public:
     TrackOwl(bmw::IDispatcher &d, bmw::BasicString<char> name, unsigned maj, unsigned min,
               bmw::RHMIInterfaceVersion v, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, v, cfg, res),
-          tid_(0), active_(false), cancel_(1), resetReq_(0), generation_(0), color_(0), visMask_(1u) {
+          tid_(0), active_(false), cancel_(1), resetReq_(0), generation_(0), color_(0), visMask_(0u) {
         memset(&frame_, 0, sizeof frame_);
         gauge_slots_reset(slot_, TD_DEFAULTS, (unsigned)TD_TILES);
         for (unsigned i = 0; i < (unsigned)TD_TILES; ++i) { images_[i] = 0; labels_[i][0] = 0; }
@@ -197,12 +197,11 @@ public:
         for (unsigned k = 0; k < (unsigned)TD_TILES && k < 8u; ++k) { a.m_exec = cycleH[k]; addHandler(50u + k, a); }
         a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::resetSlots>; addHandler(48u, a);
         /* visibility (event 11) on the dials page + the two config sub-pages -> pause polling when off-screen */
-        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisMain>; addHandler(100u, 11u, a);
-        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisCfg>;  addHandler(104u, 11u, a);
-        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisCfg2>; addHandler(105u, 11u, a);
-        visMask_ = 1u;
+        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisMain>; addHandler(100u, 11u, a); addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
+        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisCfg>;  addHandler(104u, 11u, a); addHandler(104u, 1u, a);   /* 11 = shown, 1 = entered */
+        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisCfg2>; addHandler(105u, 11u, a); addHandler(105u, 1u, a);   /* 11 = shown, 1 = entered */
+        visMask_ = 0u;          /* reading starts when the page is entered or shown */
         setColorLabel();
-        startPoller();
         render();
         postPoll();
         return true;

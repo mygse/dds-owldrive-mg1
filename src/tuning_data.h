@@ -64,6 +64,8 @@ typedef struct {
     unsigned valid;               /* bit TS_* set = that read fresh (< STALE_MS) */
     int layout_ok;                /* 1 = batt sane AND |rpm-rpm_obd| small => 0x4000 layout confirmed live */
     int connected;                /* 1 once the HSFZ link is up */
+    unsigned rate_x10;            /* measured rounds per second x 10 */
+    int speed, multi;             /* speed mode in use; identifiers per request in mode 3 (7 / 5 / 3, 0 = singles) */
     unsigned cyl_absent;          /* bit i = cylinder i+1 does not exist on this engine (its misfire counter never answers) */
 
     mm_t mm[MM_N];                /* session lowest/highest per MM_* (actuals; peak-hold, reset on request) */
@@ -72,6 +74,8 @@ typedef struct {
 /* Run the poll loop: connect (42861 lease), read the DME DIDs + OBD, decode, track min/max, publish
  * *frame until *running==0. Reconnects on gateway drop. `reset` is a COUNTER the HMI bumps (++) to clear
  * min/max. Returns 0 on clean stop. */
+/* Speed mode 0..3 (see tuning_data.c) and the page being shown: 0 live, 1 knock, 2 other. Default 1 / 0. */
+void tuning_set_mode(int speed, int page);
 int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
                     volatile sig_atomic_t *running, volatile sig_atomic_t *reset);
 

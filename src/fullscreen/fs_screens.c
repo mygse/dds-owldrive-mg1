@@ -6,7 +6,7 @@
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.16"   /* version of the full-screen line (renderer); bump with versions.json */
+#define VERSION "v2.17"   /* version of the full-screen line (renderer); bump with versions.json */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -116,7 +116,9 @@ static void draw_tuning(fs_buf *b, const fs_state *st) {
     if (st->page == 3) { draw_tuning_probe(b, st); return; }
     if (st->page == 1) { draw_tuning_knock(b, st); return; }
     if (st->page == 2) { draw_tuning_customise(b, st); return; }
-    frame(b, st, "Tuning Owl", "Live");
+    { char pg[40];                                    /* measured refresh rate beside the page name */
+      if (st->n[117] > 0) snprintf(pg, sizeof pg, "Live \267 %d.%d/s", st->n[117] / 10, st->n[117] % 10); else strcpy(pg, "Live");
+      frame(b, st, "Tuning Owl", pg); }
     for (g = 0; g < 2; ++g) {
         int x = g ? 736 : 28;
         fs_text(b, x, 74, g ? "POWER \267 VITALS" : "AIR \267 FUEL \267 SPARK", 17, DIM, FS_LEFT);
@@ -154,7 +156,10 @@ static void draw_tuning(fs_buf *b, const fs_state *st) {
         if (fl & 4) fs_fill(b, PX(r[3]) - 2, y + 22, 4, 18, AMBER);
 #undef PX
     }
-    keys(b, st, K_TUNING, 4);
+    { char sp[24]; const char *kk[5];                 /* fifth key: speed mode (x7 / x5 / x3 = values per request in mode 3) */
+      kk[0] = K_TUNING[0]; kk[1] = K_TUNING[1]; kk[2] = K_TUNING[2]; kk[3] = K_TUNING[3]; kk[4] = sp;
+      if (st->n[116] == 3 && st->n[118] > 0) snprintf(sp, sizeof sp, "SPEED 3 x%d", st->n[118]); else snprintf(sp, sizeof sp, "SPEED %d", clampi(st->n[116], 0, 3));
+      keys(b, st, kk, 5); }
 }
 
 /* ------------------------------------------------ HealthOwl ------------------------------------------------ */

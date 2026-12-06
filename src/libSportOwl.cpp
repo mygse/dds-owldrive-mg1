@@ -202,7 +202,7 @@ public:
     SportOwl(bmw::IDispatcher &d, bmw::BasicString<char> name, unsigned maj, unsigned min,
               bmw::RHMIInterfaceVersion vv, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, vv, cfg, res),
-          tid_(0), active_(false), cancel_(1), resetReq_(0), generation_(0), visible_(true), cdsSub_(false) {
+          tid_(0), active_(false), cancel_(1), resetReq_(0), generation_(0), visible_(false), cdsSub_(false) {
         memset(&frame_, 0, sizeof frame_);
         memset(img_, 0, sizeof img_); memset(txt_, 0, sizeof txt_); cdsRaw_[0] = 0;
     }
@@ -214,14 +214,12 @@ public:
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;
         a.m_exec = &Action::execImpl<SportOwl, &SportOwl::onReset>; addHandler(23u, a);
-        a.m_exec = &Action::execImpl<SportOwl, &SportOwl::onVis>;   addHandler(100u, 11u, a);
+        a.m_exec = &Action::execImpl<SportOwl, &SportOwl::onVis>;   addHandler(100u, 11u, a); addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
         memset(&frame_, 0, sizeof frame_);
         memset(img_, 0, sizeof img_); memset(txt_, 0, sizeof txt_); cdsRaw_[0] = 0;
-        resetReq_ = 0; visible_ = true;
+        resetReq_ = 0; visible_ = false;
         cdsSubscribe();
-        startPoller();
-        render();
-        postPoll();
+        render();           /* reading starts when the page is entered or shown, not at iDrive start */
         return true;
     }
 

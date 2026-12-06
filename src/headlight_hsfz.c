@@ -90,7 +90,7 @@ int headlight_hsfz_run(const char *host, unsigned port, const char *ecu_s, const
     if (out && outcap) out[0] = 0;
     hsfz_set_cancel(running);
     if (!host) { hsfz_emit(out, outcap, &pos, "No gateway host.\n"); return -1; }
-    int fd = hsfz_connect(host, port);
+    int fd = hsfz_connect_cable(host, port);
     if (fd < 0) { hsfz_emit(out, outcap, &pos, "Diagnostic gateway unavailable.\n"); return -1; }
     unsigned ecu = pick(ecu_s), both[2] = {FLM2_LEFT, FLM2_RIGHT}, k;
     for (k = 0; k < 2; ++k) {

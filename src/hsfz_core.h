@@ -24,6 +24,8 @@ uint64_t hsfz_mono_ms(void);                             /* CLOCK_MONOTONIC ms (
  * hardcoded-IP fragility: link-local gateway addresses vary per car, so "auto" lets each app find the
  * gateway itself. The connect waits up to ~5s for the link-local TCP to establish (it can take >1s). */
 int hsfz_connect(const char *host, unsigned port);
+/* Same, but the cable port first: for requests the cable-free link does not carry (writes to units other than the engine). */
+int hsfz_connect_cable(const char *host, unsigned port);
 
 /* Cable-free fallback (the project notes). When direct HSFZ cannot connect on the vehicle port, hsfz_connect()
  * falls back to the `diagbridge` worker: a separate process that tunnels UDS through the head unit's own

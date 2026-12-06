@@ -191,7 +191,7 @@ public:
     LaunchOwl(bmw::IDispatcher &d, bmw::BasicString<char> name, unsigned maj, unsigned min,
                bmw::RHMIInterfaceVersion vv, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, vv, cfg, res),
-          tid_(0), active_(false), cancel_(1), mode_(LT_0_100), clear_(0), generation_(0), visMask_(1u) {
+          tid_(0), active_(false), cancel_(1), mode_(LT_0_100), clear_(0), generation_(0), visMask_(0u) {
         memset(&frame_, 0, sizeof frame_);
     }
     virtual ~LaunchOwl() { stopPoller(); }
@@ -213,10 +213,9 @@ public:
         a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::doMode060>;    addHandler(43u, a);
         a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::doMode60130>;  addHandler(44u, a);
         a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::doClear>;      addHandler(45u, a);
-        a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::onVis>;        addHandler(100u, 11u, a);
+        a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::onVis>;        addHandler(100u, 11u, a); addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
 
-        visMask_ = 1u;
-        startPoller();
+        visMask_ = 0u;          /* reading starts when the page is entered or shown */
         render();
         postPoll();
         return true;

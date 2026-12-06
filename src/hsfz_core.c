@@ -320,6 +320,7 @@ static int bridge_connect(void) {
 /* Dispatcher. Direct HSFZ first (full speed, every ECU, when a cable or pin-8 hold-up is present); when
  * that fails on the vehicle port, the cable-free tunnel. After a tunnel success it is tried first for
  * HSFZ_TUNNEL_STICKY_MS so a cable-free drive does not pay the HSFZ connect timeout on every reconnect. */
+static int s_cable_first;      /* set by hsfz_connect_cable for one connect */
 int hsfz_connect(const char *host, unsigned port) {
     int fd, tunnel_ok, tunnel_first;
 #ifndef __QNX__
@@ -330,19 +331,21 @@ int hsfz_connect(const char *host, unsigned port) {
     }
 #endif
     tunnel_ok = s_bridge_on && port == 6801 && strcmp(host, "127.0.0.1") != 0;
-    tunnel_first = tunnel_ok && s_prefer_tunnel && hsfz_mono_ms() < s_hsfz_retry_at;
-    if (tunnel_first) { fd = bridge_connect(); if (fd >= 0) return fd; }
-    /* Full connect window normally; while the tunnel is the working transport, only a short HSFZ re-probe. */
-    s_connect_ms = tunnel_ok && s_prefer_tunnel ? HSFZ_REPROBE_CONNECT_MS : HSFZ_CONNECT_MS;
-    fd = hsfz_connect_direct(host, port);
-    s_connect_ms = HSFZ_CONNECT_MS;
-    if (fd >= 0) { s_prefer_tunnel = 0; if (fd == s_bridge_fd) s_bridge_fd = -1; return fd; }
-    if (tunnel_ok && !tunnel_first && hsfz_run_ok()) {
+    (void)tunnel_first; (void)s_prefer_tunnel; (void)s_hsfz_retry_at;
+    /* Cable-free first (user 2026-12-06: the purpose is reading without a cable). The cable port is tried only when
+     * the internal link is not there, or first when the caller asked for the cable (hsfz_connect_cable). */
+    if (tunnel_ok && !s_cable_first) {
         fd = bridge_connect();
-        if (fd >= 0) { s_prefer_tunnel = 1; s_hsfz_retry_at = hsfz_mono_ms() + HSFZ_TUNNEL_STICKY_MS; return fd; }
-        s_prefer_tunnel = 0;              /* neither transport: next attempt gives HSFZ its full window again */
+        if (fd >= 0) return fd;
+        if (!hsfz_run_ok()) return -1;
     }
+    fd = hsfz_connect_direct(host, port);
+    if (fd >= 0) { if (fd == s_bridge_fd) s_bridge_fd = -1; return fd; }
+    if (tunnel_ok && s_cable_first && hsfz_run_ok()) { fd = bridge_connect(); if (fd >= 0) return fd; }
     return -1;
+}
+int hsfz_connect_cable(const char *host, unsigned port) {
+    int fd; s_cable_first = 1; fd = hsfz_connect(host, port); s_cable_first = 0; return fd;
 }
 int hsfz_exchange(int fd, unsigned ecu, const unsigned char *uds, unsigned uds_size,
                   const unsigned char *prefix, unsigned prefix_size,

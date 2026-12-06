@@ -345,7 +345,7 @@ public:
                bmw::RHMIInterfaceVersion vv, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, vv, cfg, res),
           tid_(0), active_(false), cancel_(1), resetReq_(0), generation_(0), cursor_(0u),
-          visMask_(1u), cdsCoolC_(0), cdsOilC_(0), cdsGot_(0), cdsSub_(false),
+          visMask_(0u), cdsCoolC_(0), cdsOilC_(0), cdsGot_(0), cdsSub_(false),
           dtid_(0), dactive_(false), dpipe_(-1), dgen_(0), dcancel_(1), dused_(0), dpage_(0) {
         memset(&frame_, 0, sizeof frame_);   /* visMask_=1: Tuning page visible at launch */
         memset(nameImg_, 0, sizeof nameImg_);
@@ -370,8 +370,8 @@ public:
         a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::cfgDown>;       addHandler(64u, a);
         a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::cfgReset>;      addHandler(65u, a);
         /* visibility (event 11) on the Tuning page + the Knock sub-page -> pause polling when off-screen */
-        a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::onVisMain>; addHandler(100u, 11u, a);
-        a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::onVisMore>; addHandler(101u, 11u, a);
+        a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::onVisMain>; addHandler(100u, 11u, a); addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
+        a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::onVisMore>; addHandler(101u, 11u, a); addHandler(101u, 1u, a);   /* 11 = shown, 1 = entered */
         memset(&frame_, 0, sizeof frame_);
         resetReq_ = 0;
         visMask_ = 1u;
@@ -383,9 +383,7 @@ public:
         showCfg("Pick a row, then change its value or move it.");
         set(95u, "Press Probe to read every channel once (read-only).");
         cdsSubscribe();     /* cable-free coolant/oil fallback (engine.temperature push) */
-        startPoller();
-        render();
-        postPoll();
+        render();           /* reading starts when the page is entered or shown, not at iDrive start */
         return true;
     }
 

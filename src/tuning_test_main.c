@@ -16,16 +16,18 @@ static char HOST[64]; static unsigned PORT;
 static void *th(void *a) { (void)a; tuning_poll_run(HOST, PORT, &F, &run, &reset); return 0; }
 
 int main(int argc, char **argv) {
-    const char *host = "127.0.0.1"; unsigned port = 0, secs = 4, reset_at = 0; int i, probe = 0;
+    const char *host = "127.0.0.1"; unsigned port = 0, secs = 4, reset_at = 0; int i, probe = 0, speed = 0;
     for (i = 1; i < argc; ++i) {
         if      (!strcmp(argv[i], "--host") && i + 1 < argc) host = argv[++i];
         else if (!strcmp(argv[i], "--port") && i + 1 < argc) port = (unsigned)atoi(argv[++i]);
         else if (!strcmp(argv[i], "--secs") && i + 1 < argc) secs = (unsigned)atoi(argv[++i]);
         else if (!strcmp(argv[i], "--reset-at") && i + 1 < argc) reset_at = (unsigned)atoi(argv[++i]);
         else if (!strcmp(argv[i], "--probe")) probe = 1;
+        else if (!strcmp(argv[i], "--speed") && i + 1 < argc) speed = atoi(argv[++i]);
     }
     strncpy(HOST, host, sizeof HOST - 1); PORT = port;
     memset(&F, 0, sizeof F);
+    tuning_set_mode(speed, 0);
     if (probe) {   /* one-shot DID-probe smoke test (the at-car debug readout) against the mock gateway */
         char buf[4096]; buf[0] = 0;
         tuning_debug_report(HOST, PORT, buf, sizeof buf, &run);
@@ -59,5 +61,6 @@ int main(int argc, char **argv) {
            F.mm[MM_KN1].lo, F.mm[MM_KN1].hi, F.mm[MM_KN1].seen, F.mm[MM_MIS1].lo, F.mm[MM_MIS1].hi,
            F.mm[MM_HP].lo, F.mm[MM_HP].hi);
     printf("cyl cyl_absent=%u\n", F.cyl_absent);
+    printf("speed speed=%d multi=%d rate_x10=%u\n", F.speed, F.multi, F.rate_x10);
     return 0;
 }

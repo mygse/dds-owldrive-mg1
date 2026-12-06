@@ -47,6 +47,7 @@ put16(pf075, 5, 3831)     # OEL_TEMP deci-K      -> (3831-2731)/10 = 110 C
 
 MIS_DID = [0x4B23, 0x4B24, 0x4B25, 0x4B30, 0x4B31, 0x4B32]
 CYLINDERS = 6                                      # scenario D sets 4
+MULTI_OK = True                                    # scenario G: the unit refuses several identifiers in one request
 UNIT_ID = None                                     # scenario E: a four-cylinder unit type that answers all six counters
 
 # static single-DID raws (u16 big-endian unless the decode is s8/s16)
@@ -110,7 +111,7 @@ def exact(c, n):
     return o
 
 
-def run_once(secs=4, reset_at=0, ramp=False, trace=None):
+def run_once(secs=4, reset_at=0, ramp=False, trace=None, speed=0):
     srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(1); srv.settimeout(20)
     port = srv.getsockname()[1]
 
@@ -133,9 +134,19 @@ def run_once(secs=4, reset_at=0, ramp=False, trace=None):
                         if trace is not None and did == 0x4205:
                             raw = 12800 if (ramp and el >= 2.0) else 25600
                             trace.append((round(el, 2), raw * 20 // 256))
-                        data = did_bytes(did, el, ramp)
-                        if data is not None:
-                            rep = bytes([0x62, uds[1], uds[2]]) + data
+                        if len(uds) > 3:                           # several identifiers in one request
+                            parts = []
+                            for k in range(1, len(uds) - 1, 2):
+                                dk = did_bytes((uds[k] << 8) | uds[k + 1], el, ramp)
+                                parts.append(None if dk is None else bytes([uds[k], uds[k + 1]]) + dk)
+                            if MULTI_OK and all(x is not None for x in parts):
+                                rep = bytes([0x62]) + b"".join(parts)
+                            else:
+                                rep = bytes([0x7F, 0x22, 0x13])
+                        else:
+                            data = did_bytes(did, el, ramp)
+                            if data is not None:
+                                rep = bytes([0x62, uds[1], uds[2]]) + data
                     elif uds[0] == 0x01 and len(uds) >= 2:
                         pid = uds[1]
                         if pid == 0x33:
@@ -152,6 +163,8 @@ def run_once(secs=4, reset_at=0, ramp=False, trace=None):
     args = [BIN, "--host", "127.0.0.1", "--port", str(port), "--secs", str(secs)]
     if reset_at:
         args += ["--reset-at", str(reset_at)]
+    if speed:
+        args += ["--speed", str(speed)]
     r = subprocess.run(args, capture_output=True, text=True, timeout=secs + 16)
     srv.close()
     kv = {}
@@ -255,6 +268,32 @@ def main():
     checks += [
         ("E four cylinders from the identification: 5 and 6 marked absent", g(e, "cyl_absent") == 0x30),
         ("E misfire 6 is answered by the unit all the same", g(e, "m6") == 6),
+    ]
+
+    print("== scenarios F-I: speed modes ==")
+    global MULTI_OK
+    f1 = run_once(secs=5, speed=1)
+    f2 = run_once(secs=5, speed=2)
+    f3 = run_once(secs=5, speed=3)
+    MULTI_OK = False
+    f4 = run_once(secs=6, speed=3)
+    MULTI_OK = True
+    for name, f in (("F speed 1", f1), ("G speed 2", f2), ("H speed 3", f3), ("I speed 3, refused", f4)):
+        checks += [
+            (name + ": boost, AFR, rail, retard, torque as in mode 0",
+             g(f, "boost_act_hpa") == g(a, "boost_act_hpa") and g(f, "afr_act_x100") == g(a, "afr_act_x100") and
+             g(f, "rail_act_dbar") == g(a, "rail_act_dbar") and g(f, "retard_ddeg") == g(a, "retard_ddeg") and
+             g(f, "torque_act_dNm") == g(a, "torque_act_dNm")),
+            (name + ": targets as in mode 0",
+             g(f, "boost_tgt_hpa") == g(a, "boost_tgt_hpa") and g(f, "rail_tgt_dbar") == g(a, "rail_tgt_dbar") and
+             g(f, "afr_tgt_x100") == g(a, "afr_tgt_x100") and g(f, "timing_tgt_ddeg") == g(a, "timing_tgt_ddeg")),
+            (name + ": oil and coolant target still read", g(f, "oilt_C") == 110 and g(f, "oilp_act_cbar") == 300 and g(f, "cool_tgt_dC") == g(a, "cool_tgt_dC")),
+            (name + ": rate measured", g(f, "rate_x10") > 0),
+        ]
+    checks += [
+        ("F speed 1: misfire counters still read on the live page", g(f1, "m1") == 1 and g(f1, "m6") == 6),
+        ("H speed 3: seven values per request in use", g(f3, "multi") == 7),
+        ("I speed 3 refused: fell back to single requests", g(f4, "multi") == 0),
     ]
 
     fails = [n for n, ok in checks if not ok]

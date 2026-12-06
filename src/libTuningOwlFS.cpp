@@ -53,6 +53,7 @@ class TuningOwlFS : public bmw::PluginApp {
     char txt_[3][96];
     unsigned char slot_[TR_ROWS];
     int page_, focus_, cursor_;          /* page: 0 main, 1 knock, 2 customise, 3 DID probe */
+    int speed_;                          /* Tuning Owl speed mode 0..3 (speed.prefs), SPEED key on the live page */
     pthread_t ptid_; bool pactive_; volatile sig_atomic_t pcancel_; volatile int pdone_;
     char prep_[4096]; int ppage_, pstate_;
 
@@ -83,6 +84,8 @@ class TuningOwlFS : public bmw::PluginApp {
             if (f.cyl_absent & (1u << i)) { st.n[100 + i] = -2; st.n[106 + i] = -2; }      /* -2 = the engine has no such cylinder */
         }
         st.n[112] = cursor_;
+        tuning_set_mode(speed_, page_ == 0 ? 0 : page_ == 1 ? 1 : 2);
+        st.n[116] = speed_; st.n[117] = (int)f.rate_x10; st.n[118] = f.multi;
         if (pactive_ && pdone_) {                                 /* probe finished: resume live polling */
             pthread_join(ptid_, 0); pactive_ = false; pstate_ = 2;
             if (visible_ && !active_) startPoller();
@@ -139,7 +142,9 @@ class TuningOwlFS : public bmw::PluginApp {
     void saveRows() { gauge_prefs_save(kPilotPrefs, slot_, (unsigned)TR_ROWS); }
     /* key k (0..4) pressed: meaning depends on the page (same order as the labels in fs_screens.c) */
     void key(int k) {
-        if (page_ == 0) { if (k == 0) ++resetReq_; else if (k == 1) page_ = 1; else if (k == 2) { page_ = 2; cursor_ = 0; } else if (k == 3) page_ = 3; }
+        if (page_ == 0) { if (k == 0) ++resetReq_; else if (k == 1) page_ = 1; else if (k == 2) { page_ = 2; cursor_ = 0; } else if (k == 3) page_ = 3;
+                          else if (k == 4) { speed_ = speed_ >= 3 ? 0 : speed_ + 1;      /* SPEED key: 0..3, remembered */
+                                             unsigned char c = (unsigned char)speed_; gauge_prefs_save("/var/opt/hmi/data/ID5/Plugins/TuningOwlFS/speed.prefs", &c, 1u); } }
         else if (page_ == 3) {
             if (k == 0 && !pactive_) {                            /* PROBE: free the gateway, read every channel once */
                 stopPoller();
@@ -172,6 +177,7 @@ class TuningOwlFS : public bmw::PluginApp {
         visible_ = vis;
         if (vis) {
             gauge_prefs_load(kPilotPrefs, slot_, TR_DEFAULTS, (unsigned)TR_ROWS, (unsigned)TR_CAT);   /* pilot's rows */
+            { unsigned char c = 3, d = 3; gauge_prefs_load("/var/opt/hmi/data/ID5/Plugins/TuningOwlFS/speed.prefs", &c, &d, 1u, 4u); speed_ = c; }
             if (!active_) { startPoller(); render(); postPoll(); }
         }
         else { stopPoller(); session_.hide(); }
@@ -182,7 +188,7 @@ public:
     TuningOwlFS(bmw::IDispatcher &d, bmw::BasicString<char> name, unsigned maj, unsigned min,
                 bmw::RHMIInterfaceVersion vv, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, vv, cfg, res),
-          tid_(0), active_(false), visible_(false), cancel_(1), resetReq_(0), generation_(0), seq_(0), page_(0), focus_(0), cursor_(0), ptid_(0), pactive_(false), pcancel_(1), pdone_(0), ppage_(0), pstate_(0) {
+          tid_(0), active_(false), visible_(false), cancel_(1), resetReq_(0), generation_(0), seq_(0), page_(0), focus_(0), cursor_(0), speed_(3), ptid_(0), pactive_(false), pcancel_(1), pdone_(0), ppage_(0), pstate_(0) {
         memset(prep_, 0, sizeof prep_);
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_);
         gauge_slots_reset(slot_, TR_DEFAULTS, (unsigned)TR_ROWS);
