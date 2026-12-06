@@ -300,11 +300,31 @@ python -m pip install paramiko==2.8.1 cryptography==41.0.2 six
 python deck_installer.py
 ```
 
-A page opens in your browser. It checks the head unit first and refuses one that does not match. It lists every
-app that is already on it, from any installer, and saves a copy before it replaces or removes someone else's app.
-Every file is read back and compared after it is sent. Nothing changes until you confirm.
+A page opens in your browser and leads through the install in numbered steps. The pictures below are from the
+installer's demo mode, which simulates a head unit so you can try the page without a car:
+`python deck_installer.py --demo`
 
-To look at the page without a car: `python deck_installer.py --demo`
+<img src="docs/img/installer-overview.png" alt="OwlDrive Installer: check the car and see what is on the head unit" width="100%">
+
+**1. Check the car.** The check only reads. It identifies the head unit's firmware, framework and screen, and
+refuses a head unit that does not match these apps. The log on the right shows every step.
+
+**2. See what is on the head unit.** Every app folder is listed, from this installer or any other. You choose Keep
+or Remove for each one, and a copy is saved on your computer before someone else's app is removed or replaced.
+
+<img src="docs/img/installer-apps.png" alt="OwlDrive Installer: choose the apps" width="100%">
+
+**3. Choose the apps.** Tick what you want. Each app shows its menu slot, whether it is already on the car, and
+whether it can send commands. Two apps that want the same menu slot are reported before anything is installed, and
+the slot of an OwlDrive app can be changed here.
+
+<img src="docs/img/installer-confirm.png" alt="OwlDrive Installer: confirm the changes" width="100%">
+
+**4. Confirm.** The page shows exactly what will be installed, removed and kept. Nothing changes until you press
+"Yes, do it". Every file is then read back from the head unit and compared.
+
+After the install, restart iDrive. The apps appear under My Vehicle. The page also has a read-only test of the
+cable-free link and can fetch the logs.
 
 ## Help us add your car
 
