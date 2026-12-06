@@ -30,6 +30,7 @@
   <a href="#the-apps">The apps</a> ·
   <a href="#on-the-car">On the car</a> ·
   <a href="#what-is-proven-and-what-is-not">What is proven</a> ·
+  <a href="#theoretical-compatibility">Which cars</a> ·
   <a href="#install">Install</a> ·
   <a href="#help-us-add-your-car">Help us add your car</a>
 </p>
@@ -217,6 +218,51 @@ identification 0F26B4), ZF 8HP automatic, xDrive.
 
 Apps that can send a command to the car, only when you press their button and confirm: xDrive Owl, Exhaust Owl,
 Headlight Aim. Everything else only reads.
+
+## Theoretical compatibility
+
+**This list is theory, not test results.** Only the first car in "What is proven" has been driven with these apps.
+
+A car is on the list when two things hold:
+
+1. **Engine unit:** its engine control unit is a Bosch MG1 whose program knows every read request our apps send.
+   We checked this in BMW's own software files: the table of readable requests inside each MG1 program, across all
+   versions we have, holds all 32 requests the apps use, with the same answer length as on the proven car.
+2. **Screen:** it can have the NBT Evo head unit with the wide 1440x540 screen (the 10.25 inch one). The full-screen
+   apps are drawn for that size.
+
+| Model | Code | Engines | Model names |
+|---|---|---|---|
+| 5 Series Sedan, Touring | G30, G31 | B48, B46, B58 | 520i, 528i, 530i, 530e, 535i, 540i |
+| 5 Series long wheelbase | G38 | B48, B58 | 520Li, 525Li, 530Li, 540Li |
+| 6 Series Gran Turismo | G32 | B48, B58 | 630i, 640i |
+| 7 Series | G11, G12 | B48, B58 | 730i, 730Li, 740i, 740Li, 740e |
+| X3 | G01 | B48, B46, B58 | X3 sDrive20i, xDrive20i, sDrive30i, xDrive30i, M40i |
+| X3 long wheelbase | G08 | B48 | X3 xDrive25i, xDrive28i, xDrive30i |
+| X4 | G02 | B48, B46, B58 | X4 xDrive20i, xDrive30i, M40i |
+| X3 M, X4 M | F97, F98 | S58 | X3 M, X4 M |
+
+Rear-wheel drive and xDrive versions of these models are both included.
+
+What this list does not promise:
+
+- **Only cars with iDrive 5 or 6.** The same models built later with iDrive 7 have a different head unit.
+- **Only the wide screen.** On the smaller 1280x480 screen the full-screen apps do not fit yet.
+- **The numbers on screen.** "Knows the request" is checked; that every value is scaled the same on every engine
+  is not. Until an engine unit is confirmed the apps show **ENGINE UNIT NOT VERIFIED**.
+- **Four-cylinder engines** will probably show knock and misfire rows for six cylinders.
+- **Tuned engine software** can differ from BMW's files.
+- **xDrive Owl** needs xDrive and the 8-speed automatic. Exhaust Owl needs the factory exhaust flap.
+
+Not on the list:
+
+- **1, 2, 3 and 4 Series of the F generation** (F20 to F36): the engine unit matches in theory, the screen does not.
+  [ID6 Apps](https://github.com/inotbarnacle/ID6_apps_prerelease) is the project to look at for these cars.
+- **Diesel engines** (B37, B47, B57): a different engine unit family. Most of our requests do not exist there.
+- **V8 and V12 engines:** not looked at closely yet.
+- **Front-wheel drive models and Mini:** undecided; their screen sizes are not known to us.
+
+The installer checks the head unit and the screen on every car before it writes anything, whatever this list says.
 
 ## Install
 
