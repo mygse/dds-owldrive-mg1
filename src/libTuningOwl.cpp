@@ -14,6 +14,7 @@
  *   62 change value · 63 move up · 64 move down · 65 defaults. (24/27/30 are page jumps in the XML.)
  * All values SGBD-authoritative but car-UNVERIFIED until model 50 reports "verified". Integer/fixed-point. */
 #include "plugin_factory.h"
+#include "hsfz_core.h"
 #include "report_pager.h"
 #include "gw_resolve.h"
 #include "gw_lease.h"            /* 42861 gateway lease for the one-shot DID probe (coexist with other apps) */
@@ -356,6 +357,7 @@ public:
     virtual bool onFinalize() { stopDbg(); stopPoller(); cdsUnsubscribe(); return true; }
 
     virtual bool onInit() {
+        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
         stopPoller(); stopDbg();
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;

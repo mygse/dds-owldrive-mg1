@@ -6,7 +6,7 @@
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.17"   /* version of the full-screen line (renderer); bump with versions.json */
+#define VERSION "v2.18"   /* version of the full-screen line (renderer); bump with versions.json */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -318,7 +318,7 @@ static void sbar(fs_buf *b, int x0, int y, int lo, int hi, int step, const char 
     fs_text(b, x0 + w + sk, y - 14, ok ? show : "--", 52, INK, FS_RIGHT);
     fs_slant(b, x0, y, w, h, sk, TRACK);
     if (ok) fs_slant(b, x0, y, PX(val) - x0, h, sk, AMBER);
-    fs_fill(b, PX(pk) + sk - 2, y - 9, 4, 9, RED);
+    fs_fill(b, PX(pk) + sk - 2, y - 9, 4, 9, ok ? RED : FAINT);      /* a remembered peak beside "--" is drawn dim */
     fs_fill(b, x0, y + h + 6, w, 2, DIM);
     for (t = lo; t <= hi; t += step) { fs_fill(b, PX(t) - 1, y + h + 6, 2, 8, DIM); snprintf(u, sizeof u, "%d", t); fs_text(b, PX(t), y + h + 38, u, 19, DIM, FS_CENTER); }
     fs_text(b, x0 + w + 22, y + h + 38, unit, 19, DIM, FS_LEFT);

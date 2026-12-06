@@ -6,6 +6,7 @@
  * call (+shift_rpm) and trackdial_render/tables. slot selection + persistence = gauge_prefs.c (host-tested).
  * Graphical API (updateModel(ImageID)/ImageID) is symbol-verified on our K17052I framework. */
 #include "plugin_factory.h"
+#include "hsfz_core.h"
 #include "diagnostic_gateway.h"
 #include "trackdeck_data.h"
 #include "trackdial_render.h"
@@ -164,6 +165,7 @@ public:
     virtual bool onFinalize() { stopPoller(); return true; }
 
     virtual bool onInit() {
+        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
         stopPoller();
         memset(&frame_, 0, sizeof frame_);
         gauge_prefs_load(kPrefsFile, slot_, TD_DEFAULTS, (unsigned)TD_TILES, (unsigned)TD_CAT);

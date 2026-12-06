@@ -219,6 +219,7 @@ public:
     virtual bool onFinalize() { stopWorker(); stopLive(); return true; }
 
     virtual bool onInit() {
+        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
         stopWorker(); stopLive();
         typedef bmw::Delegate<bool, const bmw::Parcel&> Action;
         Action a; a.m_obj = this;

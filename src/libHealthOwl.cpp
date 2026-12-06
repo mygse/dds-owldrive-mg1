@@ -3,6 +3,7 @@
  * No writes, no clear (clearing codes is a gated write — not in this app). Reuses the HeadlightAim
  * thread/pipe/poll structure. */
 #include "plugin_factory.h"
+#include "hsfz_core.h"
 #include "diagnostic_gateway.h"
 #include "health_data.h"
 #include "gw_lease.h"            /* 42861 gateway lease: coexist with the inotbarnacle apps */
@@ -151,6 +152,7 @@ public:
     virtual bool onFinalize() { stopWorker(); return true; }
 
     virtual bool onInit() {
+        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
         stopWorker();
         health_dtc_dir("/var/opt/hmi/data/ID5/Plugins/HealthOwl");
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;

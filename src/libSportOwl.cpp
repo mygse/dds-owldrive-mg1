@@ -11,6 +11,7 @@
  * them, but its payload format is NOT verified, so it is only SHOWN RAW in the status line (model 55) for a
  * photo at the car — it does not drive the dot yet. */
 #include "plugin_factory.h"
+#include "hsfz_core.h"
 #include "gw_resolve.h"
 #include "sport_data.h"
 #include "cds_ext.h"
@@ -210,6 +211,7 @@ public:
     virtual bool onFinalize() { stopPoller(); cdsUnsubscribe(); return true; }
 
     virtual bool onInit() {
+        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
         stopPoller();
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;

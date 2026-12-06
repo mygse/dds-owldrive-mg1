@@ -160,6 +160,7 @@ public:
     virtual ~EngineOwlFS() { stopPoller(); session_.hide(); }
     virtual bool onFinalize() { stopPoller(); session_.hide(); return true; }
     virtual bool onInit() {
+        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
         stopPoller();
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;

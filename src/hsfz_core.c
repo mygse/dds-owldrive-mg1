@@ -27,6 +27,7 @@
 #include <signal.h>
 #include <dirent.h>
 #include <spawn.h>
+#include <pthread.h>
 #include <sys/stat.h>
 
 static volatile sig_atomic_t *s_run;          /* cancel flag; NULL => always run */
@@ -239,11 +240,12 @@ static int bridge_spawn(void) {
     /* /opt/sys/lib holds the DSI library the bridge opens for the tunnel. */
     char library_path[] = "LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib:/opt/car/lib";
     char *environment[] = {library_path, 0};
-    char *args[4];
+    char *args[6];
+    char idle_text[] = "3600";              /* stay for an hour without clients: the next app only attaches */
     if (!bridge_locate(path, sizeof path)) return 0;
     chmod(path, 0755);                    /* files staged over ssh `cat` arrive without the exec bit */
     snprintf(port_text, sizeof port_text, "%u", s_bridge_port);
-    args[0] = path; args[1] = (char *)"--port"; args[2] = port_text; args[3] = 0;
+    args[0] = path; args[1] = (char *)"--port"; args[2] = port_text; args[3] = (char *)"--idle"; args[4] = idle_text; args[5] = 0;
 #ifdef __QNX__
     {
         int null = open("/dev/null", O_RDWR), child;
@@ -292,6 +294,40 @@ static int bridge_dial(void) {
     if (connect(fd, (struct sockaddr *)&a, sizeof a) < 0 && errno != EINPROGRESS) { close(fd); return -1; }
     if (hsfz_wait_connected(fd, hsfz_mono_ms() + 400)) return fd;
     close(fd); return -1;
+}
+
+/* ---- open the link once at iDrive start (user 2026-12-06: an app must show data within a couple of seconds) ----
+ * Every app calls hsfz_bridge_prewarm() from onInit. All apps live in one process, so the first one that binds a small
+ * local port does the work and the others return at once. After 12 s (the head unit's own diagnostic service needs to
+ * be up) it starts the bridge unless one is serving, and tries twice more at 20 s intervals. No requests are sent. */
+static void *prewarm_main(void *arg) {
+    struct sockaddr_in a; int lock, tries;
+    (void)arg;
+    lock = socket(AF_INET, SOCK_DGRAM, 0);
+    if (lock < 0) return 0;
+    memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_port = htons(42881); a.sin_addr.s_addr = htonl(0x7f000001u);
+    if (bind(lock, (struct sockaddr *)&a, sizeof a) < 0) { close(lock); return 0; }     /* another app does it */
+    poll(0, 0, 12000);
+    for (tries = 0; tries < 3; ++tries) {
+        int fd = bridge_dial(), child, w;
+        if (fd >= 0) { close(fd); break; }
+        child = s_bridge_on ? bridge_spawn() : 0;
+        for (w = 0; child > 0 && w < 60 && fd < 0; ++w) {
+            poll(0, 0, 150);
+            fd = bridge_dial();
+            if (fd < 0 && kill(child, 0) != 0) break;       /* it left (no internal link yet): try again later */
+        }
+        if (fd >= 0) { close(fd); break; }
+        poll(0, 0, 20000);
+    }
+    return 0;                                               /* the lock stays held for the life of the process */
+}
+void hsfz_bridge_prewarm(void) {
+    pthread_t t; pthread_attr_t at;
+    if (pthread_attr_init(&at) != 0) return;
+    pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED);
+    pthread_create(&t, &at, prewarm_main, 0);
+    pthread_attr_destroy(&at);
 }
 
 /* Connect to a serving bridge; if none is serving, start one (rate-limited) and wait for its tunnel. */

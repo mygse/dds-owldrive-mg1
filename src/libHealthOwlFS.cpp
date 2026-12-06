@@ -5,6 +5,7 @@
  * scan). On page 1 the keys are SCAN | BACK (the third key is also BACK). The renderer `fsrender` draws the grid + the selected unit's codes; the RHMI page under it
  * is a plain text fallback (models 50-52). */
 #include "plugin_factory.h"
+#include "hsfz_core.h"
 #include "gw_resolve.h"
 #include "gw_lease.h"
 #include "health_data.h"
@@ -167,6 +168,7 @@ public:
     virtual ~HealthOwlFS() { stopScan(); session_.hide(); }
     virtual bool onFinalize() { stopScan(); session_.hide(); return true; }
     virtual bool onInit() {
+        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
         health_dtc_dir(kRoot);
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;

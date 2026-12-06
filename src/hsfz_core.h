@@ -34,6 +34,8 @@ int hsfz_connect_cable(const char *host, unsigned port);
  * hsfz_bridge_cfg() is for host tests and special cases: enabled=0 disables the fallback, port!=0 overrides
  * the loopback port, path!=NULL pins the launcher path. Apps do not need to call it. */
 int  hsfz_on_tunnel(int fd);
+/* Open the cable-free link in the background once per iDrive start (call from every app's onInit; it sends nothing). */
+void hsfz_bridge_prewarm(void);
 void hsfz_bridge_cfg(int enabled, unsigned port, const char *path);
 
 /* The discovery fallback gateway address (dotted-quad). Exposed so host tests pin the value. */

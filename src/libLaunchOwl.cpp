@@ -14,6 +14,7 @@
  * GPS Draggy slightly — great for A/B consistency, not a GPS-exact figure. Precision is bounded by the
  * 1 km/h quantization, mitigated by the crossing interpolation. Integer-only; no __aeabi/soft-FP libcalls. */
 #include "plugin_factory.h"
+#include "hsfz_core.h"
 #include "gw_resolve.h"
 #include "launch_data.h"
 #include <pthread.h>
@@ -198,6 +199,7 @@ public:
     virtual bool onFinalize() { stopPoller(); return true; }
 
     virtual bool onInit() {
+        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
         stopPoller();
         int sm = LT_0_100;
         launch_records tmp[LT_MODE_COUNT];
