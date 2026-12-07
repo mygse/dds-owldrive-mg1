@@ -14,6 +14,7 @@
       <raAction id="21" />   <!-- scan -->
       <raAction id="22" />   <!-- prev page -->
       <raAction id="23" />   <!-- next page -->
+      <raAction id="24" />   <!-- full scan -->
     </actions>
     <models>
       <imageIdModel id="995" imageId="59990" />     <!-- DDS Performance wordmark (build/brand_pilot.py) -->
@@ -22,28 +23,28 @@
     <hmiStates>
       <hmiState id="100" text="Health Owl">
         <components>
-          <label id="200" text="Fault scan">
+          <button id="201" text="Primary scan" action="21">
             <properties>
-              <property id="20" value="185" /><property id="21" value="8" />
-              <property id="9" value="335" /><property id="10" value="50" />
+              <property id="20" value="320" /><property id="21" value="4" />
+              <property id="9" value="270" /><property id="10" value="56" />
             </properties>
-          </label>
-          <button id="201" text="Scan" action="21">
+          </button>
+          <button id="212" text="Full scan" action="24">
             <properties>
-              <property id="20" value="540" /><property id="21" value="4" />
-              <property id="9" value="220" /><property id="10" value="56" />
+              <property id="20" value="600" /><property id="21" value="4" />
+              <property id="9" value="210" /><property id="10" value="56" />
             </properties>
           </button>
           <button id="210" text="Prev page" action="22">
             <properties>
-              <property id="20" value="780" /><property id="21" value="4" />
-              <property id="9" value="220" /><property id="10" value="56" />
+              <property id="20" value="820" /><property id="21" value="4" />
+              <property id="9" value="205" /><property id="10" value="56" />
             </properties>
           </button>
           <button id="211" text="Next page" action="23">
             <properties>
-              <property id="20" value="1020" /><property id="21" value="4" />
-              <property id="9" value="220" /><property id="10" value="56" />
+              <property id="20" value="1035" /><property id="21" value="4" />
+              <property id="9" value="205" /><property id="10" value="56" />
             </properties>
           </button>
           <label id="202" model="50">

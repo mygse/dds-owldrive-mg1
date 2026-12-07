@@ -31,7 +31,7 @@ struct ScanCtx {
     unsigned port;
     int writefd;
     volatile sig_atomic_t *cancel;
-};
+ int full; };
 
 extern "C" void *health_thread(void *arg) {
     ScanCtx *c = static_cast<ScanCtx *>(arg);
@@ -40,6 +40,7 @@ extern "C" void *health_thread(void *arg) {
     if (lock < 0) {
         strncpy(buf, "Diagnostics busy. Try again.", sizeof buf - 1);
     } else {
+        health_scan_mode(c->full);
         health_scan_run(c->host, c->port, buf, sizeof buf, c->cancel);
         close(lock);                         /* release the gateway lease */
     }
@@ -122,7 +123,9 @@ class HealthOwl : public bmw::PluginApp {
         post(bmw::Message(kDataUpdateMessage, d), 150u);
     }
 
-    bool doScan(const bmw::Parcel &) {
+    bool doScan(const bmw::Parcel &) { return startScan(0); }      /* Primary scan */
+    bool doFull(const bmw::Parcel &) { return startScan(1); }      /* Full scan */
+    bool startScan(int full) {
         if (active_ || pipe_ >= 0) return true;              /* one scan at a time */
         ++generation_;
         int channel[2];
@@ -132,6 +135,7 @@ class HealthOwl : public bmw::PluginApp {
         }
         const DiagnosticGateway gw(kGatewayFile);
         ScanCtx *c = new ScanCtx; memset(c, 0, sizeof *c);
+        c->full = full;
         strncpy(c->host, gw.host(), sizeof c->host - 1);
         c->port = kGatewayPort; c->writefd = channel[1]; cancel_ = 1; c->cancel = &cancel_;
         if (pthread_create(&tid_, 0, health_thread, c) != 0) {
@@ -158,6 +162,7 @@ public:
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;
         a.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::doScan>; addHandler(21u, a);
+        { Action f; f.m_obj = this; f.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::doFull>; addHandler(24u, f); }
         { Action p; p.m_obj = this; p.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::doPrev>; addHandler(22u, p); }
         { Action nx; nx.m_obj = this; nx.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::doNext>; addHandler(23u, nx); }
         status("Press Scan to read fault codes (read-only).");

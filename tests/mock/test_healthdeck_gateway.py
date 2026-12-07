@@ -45,7 +45,10 @@ def exact(c, n):
     return o
 
 
-def main():
+ASKED = set()        # addresses that got a fault-memory request in the current run
+
+
+def run(extra):
     srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(1); srv.settimeout(15)
     port = srv.getsockname()[1]
 
@@ -61,6 +64,8 @@ def main():
                     req = exact(conn, length)
                     ecu, uds = req[1], req[2:]
                     rep = None
+                    if uds[:2] == bytes([0x19, 0x02]):
+                        ASKED.add(ecu)
                     if uds[:3] == bytes([0x19, 0x02, 0xAF]) and ecu in REPLY:
                         rep = REPLY[ecu]
                     elif ecu == 0x12 and uds[:2] == bytes([0x01, 0x01]):
@@ -82,11 +87,20 @@ def main():
         except Exception:
             pass
 
+    ASKED.clear()
     threading.Thread(target=gw, daemon=True).start()
-    r = subprocess.run([BIN, "--host", "127.0.0.1", "--port", str(port)],
+    r = subprocess.run([BIN, "--host", "127.0.0.1", "--port", str(port)] + extra,
                        capture_output=True, text=True, timeout=20)
     out = r.stdout or ""
     srv.close()
+    return out, set(ASKED)
+
+
+def main():
+    import os
+    if os.path.exists("units.prefs"):
+        os.remove("units.prefs")
+    out, asked_full = run([])
     print("---- report ----\n" + out.strip() + "\n----------------")
 
     checks = [
@@ -110,6 +124,18 @@ def main():
         ("DME P/N + SW",   "# Engine (DME): P/N=8692339 SW=0074" in out),
         ("silent ident hidden", "P/N=? SW=?" not in out),
         ("brake pads",     "Brake pads: front OK, rear WORN" in out),
+    ]
+    PRIMARY = {0x12, 0x13, 0x18, 0x29, 0x40, 0x01, 0x30, 0x19, 0x60, 0x10, 0x5E, 0x07}
+    if os.path.exists("units.prefs"):
+        os.remove("units.prefs")
+    pout, asked_primary = run(["--primary"])
+    print("primary scan asked:", " ".join("%02X" % x for x in sorted(asked_primary)))
+    checks += [
+        ("full scan line", "Full scan" in out),
+        ("full scan asks more than the primary units", len(asked_full) > 40),
+        ("primary scan line", "Primary scan" in pout),
+        ("primary scan asks exactly the twelve primary units", asked_primary == PRIMARY),
+        ("primary scan still finds the engine faults", "# Engine (DME): 2 codes" in pout),
     ]
     fails = [n for n, ok in checks if not ok]
     for n, ok in checks:

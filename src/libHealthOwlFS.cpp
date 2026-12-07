@@ -1,5 +1,6 @@
 /* Health Owl FS - V2 full-screen version of HealthOwl (the project notes, approved design 2026-12-02).
- * READ-ONLY fault scan of all 23 control units (health_scan_struct: UDS 19 02 per unit; nothing is cleared).
+ * READ-ONLY fault scan (health_scan_struct: UDS 19 02 per unit; nothing is cleared). PRIMARY SCAN asks the twelve main
+ * control units, FULL SCAN every unit the car can have (76 candidates, the fitted ones are remembered).
  * Keys: SCAN (action 21) starts a scan on a worker thread; NEXT UNIT (action 22) moves the selection to the next
  * unit that has faults; VEHICLE INFO (action 23) opens page 1 (VIN, readiness, brake pads, read at the end of the
  * scan). On page 1 the keys are SCAN | BACK (the third key is also BACK). The renderer `fsrender` draws the grid + the selected unit's codes; the RHMI page under it
@@ -23,12 +24,12 @@ const unsigned kGatewayPort = 6801u;
 const unsigned kUiPeriodMs = 150u;
 const char kRoot[] = "/var/opt/hmi/data/ID5/Plugins/HealthOwlFS";
 const char kGatewayFile[] = "/var/opt/hmi/data/ID5/Plugins/HealthOwlFS/gateway-ip.txt";
-struct ScanCtx { char host[16]; unsigned port; health_result *res; volatile sig_atomic_t *cancel; };
+struct ScanCtx { char host[16]; unsigned port; health_result *res; volatile sig_atomic_t *cancel; int full; };
 extern "C" void *healthfs_thread(void *arg) {
     ScanCtx *c = static_cast<ScanCtx *>(arg);
     int lock = gw_reserve();                         /* one diagnostic client at a time */
     if (lock < 0) { c->res->done = 1; }
-    else { health_scan_struct(c->host, c->port, c->res, c->cancel); close(lock); }
+    else { health_scan_mode(c->full); health_scan_struct(c->host, c->port, c->res, c->cancel); close(lock); }
     delete c;
     return 0;
 }
@@ -41,6 +42,7 @@ class HealthOwlFS : public bmw::PluginApp {
     health_result res_;
     unsigned generation_, seq_;
     int sel_, focus_, page_, off_;   /* off_: first fault shown of the selected unit (4 per view) */
+    signed char present_[HS_ECUS];   /* which units this car has (units.prefs): 1 yes, 0 no, -1 not known */
     FsSession session_;
     char txt_[3][96];
 
@@ -54,7 +56,7 @@ class HealthOwlFS : public bmw::PluginApp {
         bmw::Parcel d; d.writeUInt32(kPoll); d.writeUInt32(generation_);
         post(bmw::Message(kDataUpdateMessage, d), kUiPeriodMs);
     }
-    void joinScan() { if (active_ && res_.done) { pthread_join(tid_, 0); active_ = false; } }
+    void joinScan() { if (active_ && res_.done) { pthread_join(tid_, 0); active_ = false; health_units_load(present_); } }
     void stopScan() { cancel_ = 0; if (active_) { pthread_join(tid_, 0); active_ = false; } }
 
     void render() {
@@ -66,6 +68,7 @@ class HealthOwlFS : public bmw::PluginApp {
         for (i = 0; i < HS_ECUS; ++i) {               /* one tile per unit that is fitted or not yet known (at most 42) */
             int c = res_.count[i];
             if (c == -3) continue;
+            if (c == -2 && i >= (int)HU_PRIMARY_N && present_[i] != 1) continue;   /* never asked and not known to be fitted: no tile until a full scan */
             if (c != -2) ++scanned;
             if (c > 0) ++faults; else if (c == 0) ++clean; else if (c == -1) ++silent;
             if (cells < 42) { st.n[8 + cells] = c; st.n[70 + cells] = i; ++cells; }
@@ -74,7 +77,7 @@ class HealthOwlFS : public bmw::PluginApp {
         if (sel_ < 0 || sel_ >= HS_ECUS || res_.count[sel_] <= 0)            /* keep the selection on a unit with faults */
             for (i = 0; i < HS_ECUS; ++i) if (res_.count[i] > 0) { sel_ = i; break; }
         if (sel_ < 0 || sel_ >= HS_ECUS) sel_ = 0;
-        st.magic = FS_MAGIC; st.app = FS_APP_HEALTH; st.focus = (short)(page_ == 1 && focus_ > 1 ? 1 : focus_); st.page = (unsigned short)page_; st.seq = ++seq_;
+        st.magic = FS_MAGIC; st.app = FS_APP_HEALTH; st.focus = (short)(page_ == 1 && focus_ > 2 ? 2 : focus_); st.page = (unsigned short)page_; st.seq = ++seq_;
         st.flags = res_.connected ? FS_FLAG_LIVE : (!started_ ? FS_FLAG_IDLE : 0);
         st.n[0] = scanned; st.n[1] = faults; st.n[2] = clean; st.n[3] = silent; st.n[4] = 0;
         st.n[5] = active_ ? 1 : (started_ ? 2 : 0);
@@ -121,14 +124,16 @@ class HealthOwlFS : public bmw::PluginApp {
         } else { text(1u, faults ? "" : (active_ ? "" : "No fault codes stored.")); text(2u, ""); }
     }
 
-    bool doScan(const bmw::Parcel &) {
+    bool doScan(const bmw::Parcel &) { return startScan(0); }      /* PRIMARY SCAN */
+    bool doFull(const bmw::Parcel &) { return startScan(1); }      /* FULL SCAN */
+    bool startScan(int full) {
         joinScan();
         if (active_) return true;                    /* one scan at a time */
         ScanCtx *c = new ScanCtx; memset(c, 0, sizeof *c);
         gw_resolve(kGatewayFile, c->host);
-        c->port = kGatewayPort; c->res = &res_; c->cancel = &cancel_;
+        c->port = kGatewayPort; c->res = &res_; c->cancel = &cancel_; c->full = full;
         memset(&res_, 0, sizeof res_);
-        { signed char pr[HS_ECUS]; health_units_load(pr); for (int i = 0; i < HS_ECUS; ++i) res_.count[i] = pr[i] == 0 ? -3 : -2; }
+        health_units_load(present_); for (int i = 0; i < HS_ECUS; ++i) res_.count[i] = present_[i] == 0 ? -3 : -2;
         cancel_ = 1; sel_ = -1; off_ = 0; started_ = true;
         if (pthread_create(&tid_, 0, healthfs_thread, c) != 0) { delete c; res_.done = 1; return true; }
         active_ = true;
@@ -145,9 +150,10 @@ class HealthOwlFS : public bmw::PluginApp {
         return true;
     }
     bool doInfo(const bmw::Parcel &) { page_ = page_ == 1 ? 0 : 1; return true; }   /* VEHICLE INFO / BACK */
-    bool focusInfo(const bmw::Parcel &) { focus_ = 2; return true; }
+    bool focusInfo(const bmw::Parcel &) { focus_ = 3; return true; }
     bool focusScan(const bmw::Parcel &) { focus_ = 0; return true; }
-    bool focusNext(const bmw::Parcel &) { focus_ = 1; return true; }
+    bool focusFull(const bmw::Parcel &) { focus_ = 1; return true; }
+    bool focusNext(const bmw::Parcel &) { focus_ = 2; return true; }
     bool onVis(const bmw::Parcel &e) {
         bool vis; if (!e.readBool(vis)) return true;
         if (vis == visible_) return true;
@@ -162,8 +168,9 @@ public:
                  bmw::RHMIInterfaceVersion vv, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, vv, cfg, res),
           tid_(0), active_(false), visible_(false), started_(false), cancel_(1), generation_(0), seq_(0), sel_(-1), focus_(0), page_(0), off_(0) {
+        memset(present_, -1, sizeof present_);
         memset(&res_, 0, sizeof res_); memset(txt_, 0, sizeof txt_);
-        { signed char pr[HS_ECUS]; health_units_load(pr); for (int i = 0; i < HS_ECUS; ++i) res_.count[i] = pr[i] == 0 ? -3 : -2; }
+        health_units_load(present_); for (int i = 0; i < HS_ECUS; ++i) res_.count[i] = present_[i] == 0 ? -3 : -2;
     }
     virtual ~HealthOwlFS() { stopScan(); session_.hide(); }
     virtual bool onFinalize() { stopScan(); session_.hide(); return true; }
@@ -173,6 +180,8 @@ public:
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;
         a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::doScan>;    addHandler(21u, a);
+        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::doFull>;    addHandler(24u, a);
+        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::focusFull>; addHandler(6024u, a);
         a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::doNext>;    addHandler(22u, a);
         a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::focusScan>; addHandler(6021u, a);
         a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::focusNext>; addHandler(6022u, a);

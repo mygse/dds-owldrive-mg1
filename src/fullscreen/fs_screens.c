@@ -6,7 +6,7 @@
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.19"   /* version of the full-screen line (renderer); bump with versions.json */
+#define VERSION "v2.20"   /* version of the full-screen line (renderer); bump with versions.json */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -164,9 +164,9 @@ static void draw_tuning(fs_buf *b, const fs_state *st) {
 
 /* ------------------------------------------------ HealthOwl ------------------------------------------------ */
 #include "../health_units.h"   /* HU_SHORT: the candidate control units */
-static const char *const K_HEALTH[] = {"SCAN", "NEXT", "VEHICLE INFO"};
+static const char *const K_HEALTH[] = {"PRIMARY SCAN", "FULL SCAN", "NEXT", "VEHICLE INFO"};
 
-static const char *const K_HEALTH_INFO[] = {"SCAN", "BACK"};
+static const char *const K_HEALTH_INFO[] = {"PRIMARY SCAN", "FULL SCAN", "BACK"};
 static void info_row(fs_buf *b, int y, const char *label, const char *value, unsigned colour) {
     fs_fill(b, 28, y - 44, 1384, 1, LINE);
     fs_text(b, 28, y, label, 19, DIM, FS_LEFT);
@@ -177,8 +177,8 @@ static void draw_health_info(fs_buf *b, const fs_state *st) {
     char t[64]; const int *n = st->n;
     frame(b, st, "Health Owl", "Vehicle info");
     if (!n[60]) {
-        fs_text(b, 28, 100, n[5] == 1 ? "Scanning... the vehicle info is read at the end of the scan." : "Press SCAN: the vehicle info is read together with the fault memories.", 22, DIM, FS_LEFT);
-        keys(b, st, K_HEALTH_INFO, 2); return;
+        fs_text(b, 28, 100, n[5] == 1 ? "Scanning... the vehicle info is read at the end of the scan." : "Press a scan key: the vehicle info is read together with the fault memories.", 22, DIM, FS_LEFT);
+        keys(b, st, K_HEALTH_INFO, 3); return;
     }
     info_row(b, 112, "VEHICLE NUMBER (VIN)", st->s[5][0] ? st->s[5] : "NO ANSWER", st->s[5][0] ? INK : DIM);
     info_row(b, 182, "ENGINE WARNING LAMP", n[61] < 0 ? "NO ANSWER" : n[61] ? "ON" : "OFF", n[61] < 0 ? DIM : n[61] ? RED : INK);
@@ -188,7 +188,7 @@ static void draw_health_info(fs_buf *b, const fs_state *st) {
     info_row(b, 322, "EMISSION SELF-TESTS", t, n[64] < 0 ? DIM : n[63] < n[64] ? AMBER : INK);
     info_row(b, 392, "BRAKE PADS FRONT", pad[clampi(n[65], -1, 2) + 1], n[65] == 1 ? RED : n[65] == 0 ? INK : DIM);
     info_row(b, 462, "BRAKE PADS REAR", pad[clampi(n[66], -1, 2) + 1], n[66] == 1 ? RED : n[66] == 0 ? INK : DIM);
-    keys(b, st, K_HEALTH_INFO, 2);
+    keys(b, st, K_HEALTH_INFO, 3);
 }
 static void draw_health(fs_buf *b, const fs_state *st) {
     char t[64]; int i, x, cells = clampi(st->n[69], 0, 42), sel = clampi(st->n[4], 0, 41), selu = clampi(st->n[70 + sel], 0, HU_N - 1);
@@ -211,7 +211,7 @@ static void draw_health(fs_buf *b, const fs_state *st) {
         else fs_text(b, cx + 9, cy + 46, c == -1 ? "no answer" : c == 0 ? "clean" : "not scanned", 15, DIM, FS_LEFT);
     }
     fs_fill(b, 912, 56, 1, 420, LINE);
-    if (st->n[5] != 2) fs_text(b, 936, 88, st->n[5] == 1 ? "Scanning all control units..." : "Press SCAN to read the fault memories.", 22, DIM, FS_LEFT);
+    if (st->n[5] != 2) fs_text(b, 936, 88, st->n[5] == 1 ? "Scanning..." : "PRIMARY SCAN: the main units. FULL SCAN: all.", 22, DIM, FS_LEFT);
     else if (st->n[8 + sel] > 0 && cells > 0) {
         x = 936 + fs_text(b, 936, 88, HU_SHORT[selu], 30, INK, FS_LEFT) + 16;
         snprintf(t, sizeof t, "%s \267 %d CODE%s", st->s[4], st->n[6], st->n[6] == 1 ? "" : "S"); fs_text(b, x, 88, t, 17, DIM, FS_LEFT);
@@ -237,7 +237,7 @@ static void draw_health(fs_buf *b, const fs_state *st) {
                               snprintf(t, sizeof t, "%d-%d OF %d   NEXT SHOWS %s", a, z, st->n[6], z < st->n[124] ? "MORE" : "THE NEXT UNIT");
                               fs_text(b, 936, 468, t, 17, DIM, FS_LEFT); }
     } else fs_text(b, 936, 88, st->n[1] ? "Press NEXT UNIT to pick a unit with faults." : "No fault codes stored.", 22, DIM, FS_LEFT);
-    keys(b, st, K_HEALTH, 3);
+    keys(b, st, K_HEALTH, 4);
 }
 
 /* -------------------------------------------------- xDrive -------------------------------------------------- */

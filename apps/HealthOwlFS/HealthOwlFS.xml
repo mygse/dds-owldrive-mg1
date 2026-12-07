@@ -16,6 +16,8 @@
       <raAction id="6022" />
       <raAction id="23" />
       <raAction id="6023" />
+      <raAction id="24" />
+      <raAction id="6024" />
     </actions>
     <models>
       <raDataModel id="50" modelType="Richtext" />
@@ -34,14 +36,17 @@
           <label id="202" model="52">
             <properties><property id="20" value="40" /><property id="21" value="160" /><property id="9" value="1200" /><property id="10" value="50" /></properties>
           </label>
-          <button id="700" text="Scan" action="21" selectAction="6021">
-            <properties><property id="20" value="40" /><property id="21" value="380" /><property id="9" value="380" /><property id="10" value="50" /></properties>
+          <button id="700" text="Primary scan" action="21" selectAction="6021">
+            <properties><property id="20" value="40" /><property id="21" value="380" /><property id="9" value="290" /><property id="10" value="50" /></properties>
           </button>
-          <button id="701" text="Next unit / Back" action="22" selectAction="6022">
-            <properties><property id="20" value="440" /><property id="21" value="380" /><property id="9" value="380" /><property id="10" value="50" /></properties>
+          <button id="703" text="Full scan" action="24" selectAction="6024">
+            <properties><property id="20" value="340" /><property id="21" value="380" /><property id="9" value="290" /><property id="10" value="50" /></properties>
           </button>
-          <button id="702" text="Vehicle info / Back" action="23" selectAction="6023">
-            <properties><property id="20" value="840" /><property id="21" value="380" /><property id="9" value="380" /><property id="10" value="50" /></properties>
+          <button id="701" text="Next / Back" action="22" selectAction="6022">
+            <properties><property id="20" value="640" /><property id="21" value="380" /><property id="9" value="290" /><property id="10" value="50" /></properties>
+          </button>
+          <button id="702" text="Info / Back" action="23" selectAction="6023">
+            <properties><property id="20" value="940" /><property id="21" value="380" /><property id="9" value="290" /><property id="10" value="50" /></properties>
           </button>
         </components>
       </hmiState>

@@ -9,6 +9,8 @@ extern "C" {
  * out (NUL-terminated, <= cap). READ-ONLY — no clear (that is a gated write). Returns 0 on completion
  * (per-ECU errors are reported in the text), <0 on connect failure. *running gates/cancels the I/O. */
 int health_scan_run(const char *host, unsigned port, char *out, unsigned cap, volatile sig_atomic_t *running);
+/* Which units the next scan asks: 0 = the primary ones (the first HU_PRIMARY_N), 1 = every candidate. Default 1. */
+void health_scan_mode(int full);
 /* Structured scan (Health Owl FS). count[e]: -3 not fitted to this car (skipped), -2 not scanned yet, -1 no answer,
  * 0 clean, >0 number of fault codes;
  * the first HS_CODES codes (3 bytes each) and their status bytes are kept per ECU. Fields are written one ECU at a

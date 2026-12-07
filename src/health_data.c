@@ -18,7 +18,7 @@ static const char *dtc_dir_override;
 void health_dtc_dir(const char *dir) { dtc_dir_override = dir; }
 static int hexval(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F' ? c - 'A' + 10 : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; }
 /* ---- which units does this car have? units.prefs in the app's folder: one character per candidate, in the order
- * of HU_ADDR ('1' fitted, '0' not fitted, '?' not known), preceded by "U1 <count> ". A unit moves from unknown to
+ * of HU_ADDR ('1' fitted, '0' not fitted, '?' not known), preceded by "U2 <count> " (U1 = the 39-unit list). A unit moves from unknown to
  * fitted when it answers, and to not fitted when it stays silent in a scan in which at least five other units
  * answered (so a dead link never marks the whole car as empty). A fitted unit that is silent later stays fitted and
  * shows "no answer". Reinstalling the app removes the file, and the next scan asks every candidate again. ---- */
@@ -32,7 +32,7 @@ void health_units_load(signed char present[HS_ECUS]) {
     f = fopen(path, "r");
     if (!f) return;
     n = (unsigned)fread(buf, 1, sizeof buf - 1, f); fclose(f); buf[n] = 0;
-    if (n < 6 || buf[0] != 'U' || buf[1] != '1' || buf[2] != ' ') return;
+    if (n < 6 || buf[0] != 'U' || buf[1] != '2' || buf[2] != ' ') return;
     { unsigned cnt = 0; at = 3; while (buf[at] >= '0' && buf[at] <= '9') { cnt = cnt * 10u + (unsigned)(buf[at] - '0'); ++at; }
       if (cnt != (unsigned)HS_ECUS || buf[at] != ' ') return;       /* written for another candidate list: start over */
       ++at; }
@@ -43,7 +43,7 @@ static void units_save(const signed char present[HS_ECUS]) {
     units_path(path, sizeof path);
     f = fopen(path, "w");
     if (!f) return;
-    fprintf(f, "U1 %d ", (int)HS_ECUS);
+    fprintf(f, "U2 %d ", (int)HS_ECUS);
     for (e = 0; e < HS_ECUS; ++e) fputc(present[e] == 1 ? '1' : present[e] == 0 ? '0' : '?', f);
     fputc('\n', f);
     fclose(f);
@@ -129,7 +129,7 @@ static void scan_freezeframe(int fd, char *out, unsigned cap, unsigned *pos) {
       if (ff_pid(fd, 0x0C, b, 2) >= 2) hsfz_emit(out, cap, pos, "  RPM %u\n", (unsigned)(((b[0] << 8) | b[1]) / 4));
       if (ff_pid(fd, 0x0D, b, 1) >= 1) hsfz_emit(out, cap, pos, "  Speed %u km/h\n", (unsigned)b[0]);
       if (ff_pid(fd, 0x05, b, 1) >= 1) hsfz_emit(out, cap, pos, "  Coolant %d C\n", (int)b[0] - 40);
-      if (ff_pid(fd, 0x04, b, 1) >= 1) hsfz_emit(out, cap, pos, "  Load %u %%\n", (unsigned)b[0] * 100u / 255u);
+      if (ff_pid(fd, 0x04, b, 1) >= 1) hsfz_emit(out, cap, pos, "  Load %u %%\n", ((unsigned)b[0] * 25700u + 32768u) >> 16);   /* = b * 100 / 255 without a divide call (the compiler emitted __aeabi_uidiv for / 255) */
     }
 }
 
@@ -203,15 +203,19 @@ static void put2(char *out, unsigned cap, unsigned at, unsigned v) {
     if (!out || at + 1 >= cap) return;
     unsigned tens = 0;
     if (v > 99u) v = 99u;
-    while (v >= 10u) { v -= 10u; ++tens; }      /* no division: the car libc has no __aeabi_uidiv */
+    tens = (v * 205u) >> 11; v -= tens * 10u;   /* v / 10 for v <= 99 without a division: the car libc has no __aeabi_uidiv
+                                                   (a subtract loop is turned back into a division by the compiler - seen 2026-12-07) */
     out[at] = tens ? (char)('0' + tens) : ' ';
     out[at + 1] = (char)('0' + v);
 }
 
+static volatile int g_full = 1;
+void health_scan_mode(int full) { g_full = full ? 1 : 0; }
+
 int health_scan_run(const char *host, unsigned port, char *out, unsigned cap, volatile sig_atomic_t *running) {
     /* full-vehicle scan: every candidate unit this car is known to have, or all of them the first time */
     signed char present[HS_ECUS], answered[HS_ECUS];
-    static const unsigned nident = 4;   /* identity read for the first 4 (DME/EGS/DSC/KOMBI) */
+    const unsigned scan_n = g_full ? (unsigned)HS_ECUS : (unsigned)HU_PRIMARY_N;      /* primary scan: the first HU_PRIMARY_N */
     unsigned pos = 0, i, sum_at, nfault = 0, nclean = 0, nsilent = 0, nscanned = 0, first = 0;
     int fd;
     hsfz_set_cancel(running);
@@ -221,9 +225,10 @@ int health_scan_run(const char *host, unsigned port, char *out, unsigned cap, vo
     /* summary line first; its four 2-digit slots are filled in after the scan (offsets are fixed) */
     sum_at = pos;
     hsfz_emit(out, cap, &pos, "Scanned 00 ECUs: 00 with faults, 00 clean, 00 no answer\n");
+    hsfz_emit(out, cap, &pos, g_full ? "Full scan (every unit this car has)\n" : "Primary scan (the main control units)\n");
     health_units_load(present);
-    for (i = 0; i < (unsigned)HS_ECUS; ++i) { answered[i] = -1; if (present[i] == -1) first = 1; }
-    for (i = 0; i < (unsigned)HS_ECUS && hsfz_run_ok(); ++i) {
+    for (i = 0; i < (unsigned)HS_ECUS; ++i) { answered[i] = -1; if (present[i] == -1 && i < scan_n) first = 1; }
+    for (i = 0; i < scan_n && hsfz_run_ok(); ++i) {
         int r;
         if (present[i] == 0) continue;                     /* this car does not have it */
         r = scan_ecu(fd, HU_ADDR[i], HU_REPORT[i], out, cap, &pos);
@@ -239,7 +244,9 @@ int health_scan_run(const char *host, unsigned port, char *out, unsigned cap, vo
     if (!nfault) hsfz_emit(out, cap, &pos, "No fault codes stored.\n");
     if (hsfz_run_ok()) {
         hsfz_emit(out, cap, &pos, "\nECU identity (P/N . SW):\n");
-        for (i = 0; i < nident && hsfz_run_ok(); ++i) if (answered[i] == 1) scan_ident(fd, HU_ADDR[i], HU_REPORT[i], out, cap, &pos);
+        for (i = 0; i < scan_n && hsfz_run_ok(); ++i)        /* identity of engine, gearbox, stability control, cluster */
+            if (answered[i] == 1 && (HU_ADDR[i] == 0x12 || HU_ADDR[i] == 0x18 || HU_ADDR[i] == 0x29 || HU_ADDR[i] == 0x60))
+                scan_ident(fd, HU_ADDR[i], HU_REPORT[i], out, cap, &pos);
     }
     if (hsfz_run_ok()) {
         hsfz_emit(out, cap, &pos, "\nEmissions / identity (DME):\n");
@@ -267,7 +274,7 @@ int health_scan_struct(const char *host, unsigned port, health_result *out, vola
     fd = hsfz_connect(host, port);
     if (fd < 0) { out->done = 1; return -1; }
     out->connected = 1;
-    for (e = 0; e < HS_ECUS && hsfz_run_ok(); ++e) {
+    for (e = 0; e < (g_full ? HS_ECUS : (int)HU_PRIMARY_N) && hsfz_run_ok(); ++e) {
         int n, count = 0;
         if (present[e] == 0) continue;                     /* this car does not have it */
         n = hsfz_exchange(fd, addr[e], r, 3, a, 2, rep, sizeof rep, 1800, &nrc);
