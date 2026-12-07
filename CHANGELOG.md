@@ -6,6 +6,11 @@ their own (v1.xx). Newest first.
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests and the HMI emulator only.
 
+## v2.23 — 2026-12-07 · not yet tested on the car
+
+- Touch in the full-screen apps: the keys at the bottom can be tapped. The key row is now centred and every key keeps
+  its place and width on all pages of an app. The controller works as before.
+
 ## v2.22 — 2026-12-07 · not yet tested on the car
 
 - One Tuning Owl for three, four, six and eight cylinders. The knock page shows the cylinders in two columns, half

@@ -6,7 +6,7 @@
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.22"   /* version of the full-screen line (renderer); bump with versions.json */
+#define VERSION "v2.23"   /* version of the full-screen line (renderer); bump with versions.json */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -37,10 +37,24 @@ static void frame(fs_buf *b, const fs_state *st, const char *name, const char *p
     else if (st->flags & FS_FLAG_FAMILY) fs_text(b, 1240, 29, "ENGINE UNIT CHECKED IN FILES ONLY \267 NOT YET DRIVEN", 15, DIM, FS_RIGHT);
     fs_fill(b, 0, 44, 1440, 1, LINE);
 }
+/* The key row. Every app has ONE fixed row of slots, shared by the drawn keys and by the invisible BMW buttons under
+ * the picture (build/carfix_18.py): a touch on a drawn key lands on its own button. Slot i = key i on every page; a
+ * page with fewer keys leaves the right slots empty. The row is centred (x 316..1124): BMW's frame is left of x 180,
+ * and in the emulator taps right of about x 1140 reached no button. */
+static int key_slots(const fs_state *st) {
+    switch (st->app) {
+    case FS_APP_TUNING: return 5;
+    case FS_APP_HEALTH: return 4;
+    case FS_APP_XDRIVE: return 2;
+    case FS_APP_SPORT:  return 1;
+    default:            return 3;     /* Track Owl, Engine Owl */
+    }
+}
 static void keys(fs_buf *b, const fs_state *st, const char *const *list, int count) {
-    int i, w = count == 1 ? 372 : 1384 / count, x00 = count == 1 ? (1440 - 360) / 2 : 28;   /* a single key is centred, not screen-wide */
+    const int slots = key_slots(st);
+    int i, w = slots == 1 ? 372 : 808 / slots, x00 = slots == 1 ? (1440 - 360) / 2 : 316;   /* a single key is centred */
     fs_fill(b, 0, 484, 1440, 1, LINE);
-    for (i = 0; i < count; ++i) {
+    for (i = 0; i < count && i < slots; ++i) {
         int x = x00 + i * w;
         if (i == st->focus) fs_frame(b, x, 494, w - 12, 36, 2, AMBER);
         fs_text(b, x + (w - 12) / 2, 519, list[i], 19, i == st->focus ? INK : DIM, FS_CENTER);

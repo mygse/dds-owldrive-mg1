@@ -30,8 +30,8 @@
           <label id="202" model="52">
             <properties><property id="20" value="40" /><property id="21" value="160" /><property id="9" value="1200" /><property id="10" value="50" /></properties>
           </label>
-          <button id="700" text="Reset peaks" action="23" selectAction="6023">
-            <properties><property id="20" value="40" /><property id="21" value="380" /><property id="9" value="400" /><property id="10" value="50" /></properties>
+          <button id="700" text="Reset peaks&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="23" selectAction="6023">
+            <properties><property id="20" value="360" /><property id="21" value="410" /><property id="9" value="372" /><property id="10" value="60" /></properties>
           </button>
         </components>
       </hmiState>

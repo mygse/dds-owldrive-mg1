@@ -30,14 +30,14 @@
           <label id="202" model="52">
             <properties><property id="20" value="40" /><property id="21" value="160" /><property id="9" value="1200" /><property id="10" value="50" /></properties>
           </label>
-          <button id="700" text="Configure/Next" action="31" selectAction="6031">
-            <properties><property id="20" value="40" /><property id="21" value="380" /><property id="9" value="380" /><property id="10" value="50" /></properties>
+          <button id="700" text="Configure&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="31" selectAction="6031">
+            <properties><property id="20" value="136" /><property id="21" value="410" /><property id="9" value="269" /><property id="10" value="60" /></properties>
           </button>
-          <button id="701" text="Colour/Change" action="32" selectAction="6032">
-            <properties><property id="20" value="440" /><property id="21" value="380" /><property id="9" value="380" /><property id="10" value="50" /></properties>
+          <button id="701" text="Colour&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="32" selectAction="6032">
+            <properties><property id="20" value="405" /><property id="21" value="410" /><property id="9" value="269" /><property id="10" value="60" /></properties>
           </button>
-          <button id="702" text="Back" action="33" selectAction="6033">
-            <properties><property id="20" value="840" /><property id="21" value="380" /><property id="9" value="380" /><property id="10" value="50" /></properties>
+          <button id="702" text="Back&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="33" selectAction="6033">
+            <properties><property id="20" value="674" /><property id="21" value="410" /><property id="9" value="269" /><property id="10" value="60" /></properties>
           </button>
         </components>
       </hmiState>

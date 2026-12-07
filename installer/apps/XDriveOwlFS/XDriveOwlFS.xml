@@ -32,11 +32,11 @@
           <label id="202" model="52">
             <properties><property id="20" value="40" /><property id="21" value="160" /><property id="9" value="1200" /><property id="10" value="50" /></properties>
           </label>
-          <button id="700" text="Rear-wheel drive / Cancel" action="31" selectAction="6031">
-            <properties><property id="20" value="40" /><property id="21" value="380" /><property id="9" value="560" /><property id="10" value="50" /></properties>
+          <button id="700" text="RWD / Cancel&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="31" selectAction="6031">
+            <properties><property id="20" value="136" /><property id="21" value="410" /><property id="9" value="404" /><property id="10" value="60" /></properties>
           </button>
-          <button id="701" text="All-wheel drive / Confirm" action="32" selectAction="6032">
-            <properties><property id="20" value="640" /><property id="21" value="380" /><property id="9" value="560" /><property id="10" value="50" /></properties>
+          <button id="701" text="AWD / Confirm&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="32" selectAction="6032">
+            <properties><property id="20" value="540" /><property id="21" value="410" /><property id="9" value="404" /><property id="10" value="60" /></properties>
           </button>
         </components>
       </hmiState>

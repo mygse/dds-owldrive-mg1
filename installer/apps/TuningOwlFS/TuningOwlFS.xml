@@ -38,20 +38,20 @@
           <label id="202" model="52">
             <properties><property id="20" value="40" /><property id="21" value="160" /><property id="9" value="1200" /><property id="10" value="50" /></properties>
           </label>
-          <button id="700" text="Reset/Next" action="31" selectAction="6031">
-            <properties><property id="20" value="40" /><property id="21" value="380" /><property id="9" value="220" /><property id="10" value="50" /></properties>
+          <button id="700" text="Reset&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="31" selectAction="6031">
+            <properties><property id="20" value="136" /><property id="21" value="410" /><property id="9" value="161" /><property id="10" value="60" /></properties>
           </button>
-          <button id="701" text="Knock/Chg" action="32" selectAction="6032">
-            <properties><property id="20" value="280" /><property id="21" value="380" /><property id="9" value="220" /><property id="10" value="50" /></properties>
+          <button id="701" text="Knock&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="32" selectAction="6032">
+            <properties><property id="20" value="297" /><property id="21" value="410" /><property id="9" value="161" /><property id="10" value="60" /></properties>
           </button>
-          <button id="702" text="Custom/Up" action="33" selectAction="6033">
-            <properties><property id="20" value="520" /><property id="21" value="380" /><property id="9" value="220" /><property id="10" value="50" /></properties>
+          <button id="702" text="Custom&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="33" selectAction="6033">
+            <properties><property id="20" value="458" /><property id="21" value="410" /><property id="9" value="161" /><property id="10" value="60" /></properties>
           </button>
-          <button id="703" text="Probe/Down" action="34" selectAction="6034">
-            <properties><property id="20" value="760" /><property id="21" value="380" /><property id="9" value="220" /><property id="10" value="50" /></properties>
+          <button id="703" text="Probe&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="34" selectAction="6034">
+            <properties><property id="20" value="619" /><property id="21" value="410" /><property id="9" value="161" /><property id="10" value="60" /></properties>
           </button>
-          <button id="704" text="Back" action="35" selectAction="6035">
-            <properties><property id="20" value="1000" /><property id="21" value="380" /><property id="9" value="220" /><property id="10" value="50" /></properties>
+          <button id="704" text="Back&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="35" selectAction="6035">
+            <properties><property id="20" value="780" /><property id="21" value="410" /><property id="9" value="161" /><property id="10" value="60" /></properties>
           </button>
         </components>
       </hmiState>

@@ -115,7 +115,7 @@ class HealthOwlFS : public bmw::PluginApp {
             snprintf(b, sizeof b, "Brake pads: front %s, rear %s", pad[res_.pad_front + 1], pad[res_.pad_rear + 1]); text(2u, b);
             return;
         }
-        if (!started_) { text(0u, "Press Scan to read fault codes (read-only)."); text(1u, ""); text(2u, ""); return; }
+        if (!started_) { text(0u, "Primary: the main units. Full: all (read-only)."); text(1u, ""); text(2u, ""); return; }
         snprintf(b, sizeof b, "%s %d units: %d with faults, %d clean, %d no answer", active_ ? "Scanning..." : "Scanned", scanned, faults, clean, silent);
         text(0u, b);
         if (st.n[6] > 0) {

@@ -44,6 +44,7 @@
 
 | Version | In short | On the car |
 | --- | --- | --- |
+| **v2.23** | Touch in the full-screen apps: the keys can be tapped | not yet tested |
 | **v2.22** | One Tuning Owl for 3, 4, 6 and 8 cylinders; new two-column knock page | not yet tested |
 | **v2.21** | Sport, Engine and Track Owl read several values per request: faster refresh | not yet tested |
 | **v2.20** | Health Owl: Primary scan and Full scan | not yet tested |
