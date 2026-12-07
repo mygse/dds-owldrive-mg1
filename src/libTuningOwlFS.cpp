@@ -78,10 +78,12 @@ class TuningOwlFS : public bmw::PluginApp {
         fs_state st; memset(&st, 0, sizeof st);
         char b[96];
         st.magic = FS_MAGIC; st.app = FS_APP_TUNING; st.page = (unsigned short)page_; st.focus = (short)focus_; st.seq = ++seq_;
-        for (unsigned i = 0; i < 6u; ++i) {                       /* knock page data */
-            st.n[100 + i] = (f.valid & (1u << TS_4000)) ? f.knock_mVms[i] : -1;
-            st.n[106 + i] = (f.valid & (1u << (TS_MIS1 + i))) ? f.misfire[i] : -1;
-            if (f.cyl_absent & (1u << i)) { st.n[100 + i] = -2; st.n[106 + i] = -2; }      /* -2 = the engine has no such cylinder */
+        for (unsigned i = 0; i < 8u; ++i) {                       /* knock page data: cylinders 1-6 at n[100..] / n[106..], 7-8 at n[120..] / n[122..] */
+            const unsigned kslot = i < 6u ? 100u + i : 120u + (i - 6u), mslot = i < 6u ? 106u + i : 122u + (i - 6u);
+            const unsigned kts = (f.cylinders == 8 && i >= 4u) ? (unsigned)TS_4000B : (unsigned)TS_4000;
+            st.n[kslot] = (f.valid & (1u << kts)) ? f.knock_mVms[i] : -1;
+            st.n[mslot] = (f.valid & (1u << TUNING_TS_MIS(i))) ? f.misfire[i] : -1;
+            if (f.cyl_absent & (1u << i)) { st.n[kslot] = -2; st.n[mslot] = -2; }          /* -2 = the engine has no such cylinder */
         }
         st.n[112] = cursor_;
         tuning_set_mode(speed_, page_ == 0 ? 0 : page_ == 1 ? 1 : 2);

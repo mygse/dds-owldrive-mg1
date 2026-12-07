@@ -48,6 +48,7 @@
 
 | Version | Date | In short | On the car |
 | --- | --- | --- | --- |
+| **v2.22** | 2026-12-07 | One Tuning Owl for 3, 4, 6 and 8 cylinders; new two-column knock page | not yet tested |
 | **v2.21** | 2026-12-07 | Sport, Engine and Track Owl read several values per request: faster refresh | not yet tested |
 | **v2.20** | 2026-12-07 | Health Owl: Primary scan (12 main units) and Full scan (76 addresses) | not yet tested |
 | **v2.19** | 2026-12-07 | An unanswered request is skipped for 30 s instead of slowing every round | not yet tested |
@@ -102,7 +103,7 @@ What the engine unit wants, what it gets, and how far each value has moved in th
 
 - Target and actual for boost, air-fuel ratio, rail pressure, ignition timing, torque, power, coolant and oil pressure.
 - Lowest and highest value of the session for every row, with a reset key.
-- Knock and misfire count per cylinder; rows of cylinders the engine does not have are hidden.
+- Knock and misfire count per cylinder, in two columns; cylinders the engine does not have are left out.
 - Rows can be reordered and swapped on the screen.
 - A probe page that shows, request by request, what your engine unit answers.
 
@@ -282,7 +283,9 @@ Not on the list:
 - **1, 2, 3 and 4 Series of the F generation** (F20 to F36): the engine unit matches in theory, the screen does not.
   [ID6 Apps](https://github.com/inotbarnacle/ID6_apps_prerelease) is the project to look at for these cars.
 - **Diesel engines** (B37, B47, B57): a different engine unit family. Most of our requests do not exist there.
-- **V8 and V12 engines:** not looked at closely yet.
+- **V8 engines** (S63, N63: F90 M5, M550i, 750i with iDrive 6): since v2.22 Tuning Owl recognises their engine units
+  and reads the second one for cylinders 5-8. This is built from BMW's files only; no V8 car has run it. They join the
+  list when an user confirms it. **V12:** not looked at.
 - **Front-wheel drive models and Mini:** undecided; their screen sizes are not known to us.
 
 The installer checks the head unit and the screen on every car before it writes anything, whatever this list says.

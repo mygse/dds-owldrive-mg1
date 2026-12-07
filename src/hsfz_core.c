@@ -491,7 +491,8 @@ static const unsigned kKnownDme[] = { 0x0F26B4u };   /* DME8FF_R: MG1CS201, B58 
 /* MG1 unit types whose program knows every request the apps send (checked in BMW's software files, not on a car),
  * with the identification read from their data files and the engine's cylinder count. */
 static const struct { unsigned index; unsigned char cyl; } kFamilyDme[] = {
-    {0x0F2426u, 4}, {0x0F2427u, 4}, {0x0F2428u, 6}, {0x0F242Au, 6}, {0x0F25A0u, 3}, {0x0F25A2u, 4}, {0x0F26B4u, 6}, {0x0F2930u, 6} };
+    {0x0F2426u, 4}, {0x0F2427u, 4}, {0x0F2428u, 6}, {0x0F242Au, 6}, {0x0F25A0u, 3}, {0x0F25A2u, 4}, {0x0F26B4u, 6}, {0x0F2930u, 6},
+    {0x0F2460u, 8}, {0x0F242Cu, 8} };   /* V8: DME-88T0 (S63 / N63TU3) and DME-880 (N63); two units, 0x12 and 0x13 */
 void hsfz_note_dme(int fd) {
     unsigned char b[8];
     if (s_dme_index) return;

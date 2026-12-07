@@ -71,11 +71,13 @@ static void tr_fill(unsigned idx, const tuning_frame *f, tr_row *r) {
     case TR_OILT:   r->actOk = oil_ok; r->act = f->oilt_C; tr_mm(r, &f->mm[MM_OILT]); break;
     case TR_BATT:   r->actOk = f4000; r->act = f->batt_cV; r->scale = 100; break;
     case TR_KNOCK: { int i, mx = -1, lo = 0, hi = 0, seen = 0;                 /* worst cylinder, V*ms */
-        for (i = 0; i < 6; ++i) {
+        for (i = 0; i < 8; ++i) {
+            const mm_t *m = &f->mm[TUNING_MM_KN(i)];
+            if (f->cyl_absent & (1u << i)) continue;
             if (f->knock_mVms[i] > mx) mx = f->knock_mVms[i];
-            if (f->mm[MM_KN1 + i].seen) {
-                if (!seen || f->mm[MM_KN1 + i].lo < lo) lo = f->mm[MM_KN1 + i].lo;
-                if (!seen || f->mm[MM_KN1 + i].hi > hi) hi = f->mm[MM_KN1 + i].hi;
+            if (m->seen) {
+                if (!seen || m->lo < lo) lo = m->lo;
+                if (!seen || m->hi > hi) hi = m->hi;
                 seen = 1;
             }
         }

@@ -6,6 +6,15 @@ their own (v1.xx). Newest first.
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests and the HMI emulator only.
 
+## v2.22 — 2026-12-07 · not yet tested on the car
+
+- One Tuning Owl for three, four, six and eight cylinders. The knock page shows the cylinders in two columns, half
+  in each, and leaves out cylinders the engine does not have.
+- V8 engines (S63, N63) are recognised by the engine unit's identification. They have two engine units, one per
+  bank; Tuning Owl reads the knock values of cylinders 5-8 from the second one. This comes from BMW's files only: no
+  V8 car has run it yet. If you own an F90 M5, M550i or 750i with iDrive 6, a photo of the probe page would help.
+- Menu-page Tuning Owl v1.12.
+
 ## v2.21 — 2026-12-07 · not yet tested on the car
 
 - Sport Owl, Engine Owl and Track Owl ask for several values in one request from the second round on. A round needs

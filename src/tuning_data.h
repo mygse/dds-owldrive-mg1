@@ -21,12 +21,20 @@ enum { TS_4000, TS_F02C, TS_4AB0, TS_4205, TS_56C1, TS_5658, TS_4704, TS_5640,
        TS_59FD, TS_554A, TS_5717, TS_4310,
        TS_MIS1, TS_MIS2, TS_MIS3, TS_MIS4, TS_MIS5, TS_MIS6, TS_BARO, TS_RPMOBD,
        TS_F075,   /* 0xF075 live oil block (oil temp off5 + oil press actual off3) — primary over F02C */
+       TS_MIS7, TS_MIS8,   /* V8: misfire counters of cylinders 7 and 8 */
+       TS_4000B,           /* V8: block 0x4000 of the second engine unit (knock of cylinders 5-8) */
        TS_N };
 
 /* Session min/max channels (index into frame.mm[]) — one per ACTUAL (the project notes: min/max on actuals). */
 enum { MM_BOOST, MM_IAT, MM_AFR, MM_RAIL, MM_TIMING, MM_RETARD, MM_TORQUE, MM_RPM, MM_HP, MM_COOL,
        MM_OILP, MM_OILT, MM_KN1, MM_KN2, MM_KN3, MM_KN4, MM_KN5, MM_KN6,
-       MM_MIS1, MM_MIS2, MM_MIS3, MM_MIS4, MM_MIS5, MM_MIS6, MM_N };
+       MM_MIS1, MM_MIS2, MM_MIS3, MM_MIS4, MM_MIS5, MM_MIS6,
+       MM_KN7, MM_KN8, MM_MIS7, MM_MIS8,   /* V8 (appended: the indices above stay as they were) */
+       MM_N };
+/* index helpers for cylinder k = 0..7 */
+#define TUNING_MM_KN(k)  ((k) < 6 ? MM_KN1 + (k) : MM_KN7 + (k) - 6)
+#define TUNING_MM_MIS(k) ((k) < 6 ? MM_MIS1 + (k) : MM_MIS7 + (k) - 6)
+#define TUNING_TS_MIS(k) ((k) < 6 ? TS_MIS1 + (k) : TS_MIS7 + (k) - 6)
 
 typedef struct {
     volatile unsigned seq;        /* odd = write in progress (seqlock) */
@@ -55,8 +63,10 @@ typedef struct {
     int oilt_C;                   /* actual: 0xF075@5 STAT_OEL_TEMP s16 (raw-2731)/10 K->degC (PRIMARY) else 0xF02C@2 raw-60; else CDS */
 
     /* ---- Page 2: per-cylinder knock + misfire ---- */
-    int knock_mVms[6];            /* 0x4000@31+4n STAT_KLOPFWERT u32 *0.05/65536 V*ms -> milli-V*ms (raw/1311); -1 n/a */
-    int misfire[6];               /* 0x4B23/24/25 (cyl1-3) 0x4B30/31/32 (cyl4-6) STAT_ZAEHLER_AUSSETZERK u16 count */
+    int knock_mVms[8];            /* 0x4000@31+4n STAT_KLOPFWERT u32 *0.05/65536 V*ms -> milli-V*ms (raw/1311); -1 n/a.
+                                   * V8: 0..3 = slots 1-4 of the unit at 0x12, 4..7 = slots 1-4 of the unit at 0x13 */
+    int misfire[8];               /* 0x4B23/24/25 (cyl1-3) 0x4B30/31/32 (cyl4-6) 0x4B33/34 (cyl7-8) u16 count */
+    int cylinders;                /* 3 / 4 / 6 / 8 from the engine-unit identification, 0 = unknown */
 
     int batt_cV;                  /* 0x4000@25 STAT_VB *20mV -> centi-V (layout-check anchor; not displayed) */
     unsigned rpm_obd;             /* OBD 01 0C (layout cross-check) */
@@ -66,7 +76,7 @@ typedef struct {
     int connected;                /* 1 once the HSFZ link is up */
     unsigned rate_x10;            /* measured rounds per second x 10 */
     int speed, multi;             /* speed mode in use; identifiers per request in mode 3 (7 / 5 / 3, 0 = singles) */
-    unsigned cyl_absent;          /* bit i = cylinder i+1 does not exist on this engine (its misfire counter never answers) */
+    unsigned cyl_absent;          /* bit i (0..7) = cylinder i+1 does not exist on this engine */
 
     mm_t mm[MM_N];                /* session lowest/highest per MM_* (actuals; peak-hold, reset on request) */
 } tuning_frame;

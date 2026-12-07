@@ -45,7 +45,12 @@ pf075 = bytearray(8)
 put16(pf075, 3, 3000)     # OEL_DRK hPa          -> 3.00 bar (cbar 300)
 put16(pf075, 5, 3831)     # OEL_TEMP deci-K      -> (3831-2731)/10 = 110 C
 
-MIS_DID = [0x4B23, 0x4B24, 0x4B25, 0x4B30, 0x4B31, 0x4B32]
+MIS_DID = [0x4B23, 0x4B24, 0x4B25, 0x4B30, 0x4B31, 0x4B32, 0x4B33, 0x4B34]
+# second engine unit of a V8 (address 0x13): same block, knock slots 1-4 = 350, 400, 450, 500 (cylinders 5-8)
+p4000b = bytearray(p4000)
+for i in range(6):
+    put32(p4000b, 31 + 4 * i, 1311 * 50 * (i + 7) if i < 4 else 0)
+UNIT2 = {"asked": 0}
 CYLINDERS = 6                                      # scenario D sets 4
 MULTI_OK = True                                    # scenario G: the unit refuses several identifiers in one request
 UNIT_ID = None                                     # scenario E: a four-cylinder unit type that answers all six counters
@@ -111,7 +116,7 @@ def exact(c, n):
     return o
 
 
-def run_once(secs=4, reset_at=0, ramp=False, trace=None, speed=0):
+def run_once(secs=4, reset_at=0, ramp=False, trace=None, speed=0, page=0):
     srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(1); srv.settimeout(20)
     port = srv.getsockname()[1]
 
@@ -129,7 +134,15 @@ def run_once(secs=4, reset_at=0, ramp=False, trace=None, speed=0):
                     ecu, uds = req[1], req[2:]
                     el = time.monotonic() - t0
                     rep = None
-                    if uds[0] == 0x22 and len(uds) >= 3:
+                    if ecu == 0x13:                               # second engine unit: exists on a V8 only
+                        UNIT2["asked"] += 1
+                        if CYLINDERS == 8 and uds[:3] == bytes([0x22, 0x40, 0x00]):
+                            rep = bytes([0x62, 0x40, 0x00]) + bytes(p4000b)
+                        elif CYLINDERS == 8 and uds[:3] == bytes([0x22, 0xF1, 0x50]):
+                            rep = bytes([0x62, 0xF1, 0x50]) + bytes(UNIT_ID)
+                        else:
+                            rep = bytes([0x7F, uds[0], 0x31])
+                    elif uds[0] == 0x22 and len(uds) >= 3:
                         did = (uds[1] << 8) | uds[2]
                         if trace is not None and did == 0x4205:
                             raw = 12800 if (ramp and el >= 2.0) else 25600
@@ -165,6 +178,8 @@ def run_once(secs=4, reset_at=0, ramp=False, trace=None, speed=0):
         args += ["--reset-at", str(reset_at)]
     if speed:
         args += ["--speed", str(speed)]
+    if page:
+        args += ["--page", str(page)]
     r = subprocess.run(args, capture_output=True, text=True, timeout=secs + 16)
     srv.close()
     kv = {}
@@ -255,8 +270,9 @@ def main():
     d = run_once(secs=6)
     CYLINDERS = 6
     checks += [
-        ("A six cylinders: none marked absent", g(a, "cyl_absent") == 0),
-        ("D four cylinders: 5 and 6 marked absent", g(d, "cyl_absent") == 0x30),
+        ("A six cylinders: none of the six marked absent, 7 and 8 absent", g(a, "cyl_absent") == 0xC0),
+        ("A six cylinders: the second engine unit is never asked", UNIT2["asked"] == 0),
+        ("D four cylinders: 5 and 6 marked absent", g(d, "cyl_absent") & 0x3F == 0x30),
         ("D misfire 4 still read", g(d, "m4") == 4),
     ]
 
@@ -266,9 +282,27 @@ def main():
     e = run_once(secs=5)
     UNIT_ID = None
     checks += [
-        ("E four cylinders from the identification: 5 and 6 marked absent", g(e, "cyl_absent") == 0x30),
+        ("E four cylinders from the identification: 5 to 8 marked absent", g(e, "cyl_absent") == 0xF0),
         ("E misfire 6 is answered by the unit all the same", g(e, "m6") == 6),
     ]
+
+    print("== scenario J: V8, two engine units (identification 0F2460) ==")
+    UNIT_ID = [0x0F, 0x24, 0x60]; CYLINDERS = 8
+    j0 = run_once(secs=5)
+    j2 = run_once(secs=5, speed=2, page=1)
+    j2live = run_once(secs=5, speed=2, page=0)
+    asked_live = UNIT2["asked"]
+    UNIT_ID = None; CYLINDERS = 6
+    for name, j in (("J speed 0", j0), ("J knock page, speed 2", j2)):
+        checks += [
+            (name + ": eight cylinders, none absent", g(j, "cylinders") == 8 and g(j, "cyl_absent") == 0),
+            (name + ": knock 1-4 from the first unit", [g(j, "k%d" % n) for n in (1, 2, 3, 4)] == [50, 100, 150, 200]),
+            (name + ": knock 5-8 from the second unit", [g(j, "k%d" % n) for n in (5, 6, 7, 8)] == [350, 400, 450, 500]),
+            (name + ": misfire counters 1-8", [g(j, "m%d" % n) for n in range(1, 9)] == list(range(1, 9))),
+            (name + ": second unit fresh, peak of cylinder 8 kept", g(j, "valid_u2") == 1 and g(j, "kn8_hi") == 500),
+        ]
+    checks += [("J live page, speed 2: the second unit is left alone", g(j2live, "valid_u2") == 0),
+               ("J live page, speed 2: live values unchanged", g(j2live, "boost_act_hpa") == g(a, "boost_act_hpa") and g(j2live, "rpm") == 6000)]
 
     print("== scenarios F-I: speed modes ==")
     global MULTI_OK

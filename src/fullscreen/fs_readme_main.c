@@ -33,7 +33,8 @@ int main(int argc, char **argv) {
     row(&s, 9, 9, 15, 102, 101, 64, 104, 1);     row(&s, 10, 10, 15, 32, 31, 11, 49, 10);   row(&s, 11, 11, 12, 0, 108, 61, 112, 1);
     fs_screen_draw(&b, &s); save(dir, "tuningdeck");
     { static const int kn[6] = {120, 340, 95, 1450, 210, 60}, mi[6] = {0, 0, 0, 3, 0, 0};
-      for (i = 0; i < 6; ++i) { s.n[100 + i] = kn[i]; s.n[106 + i] = mi[i]; } }
+      for (i = 0; i < 6; ++i) { s.n[100 + i] = kn[i]; s.n[106 + i] = mi[i]; }
+      s.n[120] = s.n[121] = s.n[122] = s.n[123] = -2; }      /* six cylinders: no 7 and 8 */
     s.page = 1; fs_screen_draw(&b, &s); save(dir, "tuningdeck_knock");
     s.page = 2; s.n[112] = 2; s.focus = 1; fs_screen_draw(&b, &s); save(dir, "tuningdeck_customise");
     { static const char *ln[12] = {"boost-t  22 4AB0 OK 2E 14", "boost-a  22 4205 OK 3A 10", "afr-t    22 4704 OK 0D 9C", "afr-a    22 5640 OK 0D B0",

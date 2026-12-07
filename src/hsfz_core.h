@@ -73,7 +73,7 @@ void hsfz_note_dme(int fd);
 unsigned hsfz_dme_index(void);
 int hsfz_dme_verified(void);
 /* 1 = proven on a car, 2 = unit type checked in BMW's files only, 0 = unknown, -1 = not read yet (same function as above). */
-int hsfz_dme_cylinders(void);      /* 3 / 4 / 6 from the identification, 0 = unknown */
+int hsfz_dme_cylinders(void);      /* 3 / 4 / 6 / 8 from the identification, 0 = unknown */
 int hsfz_read_obd(int fd, unsigned ecu, unsigned pid, unsigned char *out, unsigned cap);  /* 01 pid  -> payload, or -1 */
 
 /* Several values in ONE request: service 22 with up to 7 identifiers, or (obd != 0) service 01 with up to 6 PIDs.

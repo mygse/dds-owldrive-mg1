@@ -6,7 +6,7 @@
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.21"   /* version of the full-screen line (renderer); bump with versions.json */
+#define VERSION "v2.22"   /* version of the full-screen line (renderer); bump with versions.json */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -61,24 +61,42 @@ static const char *const K_TUNING[] = {"RESET MIN/MAX", "KNOCK", "CUSTOMISE", "D
 static const char *const K_TUNING_KNOCK[] = {"BACK", "RESET MIN/MAX"};
 static const char *const K_TUNING_CUST[] = {"NEXT ROW", "CHANGE VALUE", "MOVE UP", "MOVE DOWN", "BACK"};
 
+/* Knock page, one layout for every engine (user 2026-12-07): two columns with half of the cylinders in each, rows as
+ * tall as the page allows; a cylinder the engine does not have (-2) is left out; bank headers only with eight.
+ * Cylinders 1-6 at n[100..] (knock) / n[106..] (misfire), 7-8 at n[120..] / n[122..]. */
 static void draw_tuning_knock(fs_buf *b, const fs_state *st) {
-    int i; char t[32];
-    frame(b, st, "Tuning Owl", "Knock");
-    fs_text(b, 28, 74, "KNOCK PER CYLINDER", 17, DIM, FS_LEFT); fs_text(b, 520, 74, "V\267ms", 15, AMBER, FS_RIGHT);
-    fs_text(b, 736, 74, "MISFIRE COUNT", 17, DIM, FS_LEFT);
-    fs_fill(b, 720, 56, 1, 420, LINE);
-    for (i = 0; i < 6; ++i) {
-        int y = 92 + i * 64, k = st->n[100 + i], m = st->n[106 + i];
+    int cyl[8], kv[8], mv[8], n = 0, g, i, left, rowh; char t[48];
+    for (i = 0; i < 8; ++i) {
+        const int k = i < 6 ? st->n[100 + i] : st->n[120 + i - 6], m = i < 6 ? st->n[106 + i] : st->n[122 + i - 6];
         if (k == -2 && m == -2) continue;                 /* no such cylinder on this engine */
-        fs_fill(b, 28, y, 676, 1, LINE); fs_fill(b, 736, y, 676, 1, LINE);
-        snprintf(t, sizeof t, "Cylinder %d", i + 1);
-        fs_text(b, 28, y + 44, t, 26, INK, FS_LEFT); fs_text(b, 736, y + 44, t, 26, INK, FS_LEFT);
-        if (k >= 0) fx(t, sizeof t, k, 1000); else strcpy(t, "--");
-        fs_text(b, 520, y + 46, t, 42, k > 1000 ? RED : INK, FS_RIGHT);
-        fs_fill(b, 540, y + 28, 164, 6, TRACK);
-        if (k > 0) fs_fill(b, 540, y + 28, 164 * clampi(k, 0, 5000) / 5000, 6, k > 1000 ? RED : AMBER);
-        if (m >= 0) snprintf(t, sizeof t, "%d", m); else strcpy(t, "--");
-        fs_text(b, 1228, y + 46, t, 42, m > 0 ? RED : INK, FS_RIGHT);
+        cyl[n] = i + 1; kv[n] = k; mv[n] = m; ++n;
+    }
+    frame(b, st, "Tuning Owl", "Knock");
+    fs_fill(b, 720, 56, 1, 420, LINE);
+    if (n > 0) {
+        left = (n + 1) / 2; rowh = 384 / left;
+        for (g = 0; g < 2; ++g) {
+            const int x = g ? 736 : 28, first = g ? left : 0, cnt = g ? n - left : left;
+            if (cnt <= 0) continue;
+            if (n == 8) snprintf(t, sizeof t, "BANK %d \267 CYLINDERS %d - %d", g + 1, cyl[first], cyl[first + cnt - 1]);
+            else if (cnt > 1) snprintf(t, sizeof t, "CYLINDERS %d - %d", cyl[first], cyl[first + cnt - 1]);
+            else snprintf(t, sizeof t, "CYLINDER %d", cyl[first]);
+            fs_text(b, x, 74, t, 17, DIM, FS_LEFT);
+            fs_text(b, x + 372, 74, "KNOCK V\267ms", 15, AMBER, FS_RIGHT);
+            fs_text(b, x + 676, 74, "MISFIRES", 15, DIM, FS_RIGHT);
+            for (i = 0; i < cnt; ++i) {
+                const int c = first + i, y = 92 + i * rowh, mid = y + rowh / 2, k = kv[c], m = mv[c];
+                fs_fill(b, x, y, 676, 1, LINE);
+                snprintf(t, sizeof t, "Cylinder %d", cyl[c]);
+                fs_text(b, x, mid + 12, t, 30, INK, FS_LEFT);
+                if (k >= 0) fx(t, sizeof t, k, 1000); else strcpy(t, "--");
+                fs_text(b, x + 372, mid + 18, t, 52, k > 1000 ? RED : INK, FS_RIGHT);
+                fs_fill(b, x + 392, mid - 4, 150, 8, TRACK);
+                if (k > 0) fs_fill(b, x + 392, mid - 4, 150 * clampi(k, 0, 5000) / 5000, 8, k > 1000 ? RED : AMBER);
+                if (m >= 0) snprintf(t, sizeof t, "%d", m); else strcpy(t, "--");
+                fs_text(b, x + 676, mid + 18, t, 52, m > 0 ? RED : INK, FS_RIGHT);
+            }
+        }
     }
     keys(b, st, K_TUNING_KNOCK, 2);
 }

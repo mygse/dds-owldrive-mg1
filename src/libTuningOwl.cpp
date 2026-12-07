@@ -269,6 +269,24 @@ class TuningOwl : public bmw::PluginApp {
         }
 
         /* ---- Page 2: per-cylinder knock + misfire ---- */
+        if (f.cylinders == 8) {
+            /* V8 (two engine units): the page has six lines per column, so the first four carry two cylinders each */
+            const int f4000b = (v & (1u << TS_4000B)) != 0;
+            for (unsigned i = 0; i < 6; ++i) {
+                if (i >= 4u) { set(70u + i, " "); set(80u + i, " "); continue; }
+                const int k1 = f4000 ? f.knock_mVms[i] : -1, k2 = f4000b ? f.knock_mVms[4u + i] : -1;
+                char a1[16], a2[16];
+                if (k1 >= 0) snprintf(a1, sizeof a1, "%d.%03d", k1 / 1000, k1 % 1000); else snprintf(a1, sizeof a1, "--");
+                if (k2 >= 0) snprintf(a2, sizeof a2, "%d.%03d", k2 / 1000, k2 % 1000); else snprintf(a2, sizeof a2, "--");
+                snprintf(b, sizeof b, "Knock cyl%u / %u  %s / %s V*ms", i + 1, i + 5, a1, a2);
+                set(70u + i, b);
+                const int m1 = (v & (1u << TUNING_TS_MIS(i))) ? f.misfire[i] : -1, m2 = (v & (1u << TUNING_TS_MIS(4u + i))) ? f.misfire[4u + i] : -1;
+                if (m1 >= 0) snprintf(a1, sizeof a1, "%d", m1); else snprintf(a1, sizeof a1, "--");
+                if (m2 >= 0) snprintf(a2, sizeof a2, "%d", m2); else snprintf(a2, sizeof a2, "--");
+                snprintf(b, sizeof b, "Misfire cyl%u / %u  %s / %s", i + 1, i + 5, a1, a2);
+                set(80u + i, b);
+            }
+        } else
         for (unsigned i = 0; i < 6; ++i) {
             if (f.cyl_absent & (1u << i)) { set(70u + i, " "); set(80u + i, " "); continue; }   /* engine has no such cylinder */
             int kv = f.knock_mVms[i];
@@ -286,8 +304,9 @@ class TuningOwl : public bmw::PluginApp {
         }
         /* page-2 alert: any knock integral above a conservative attention level, or any misfire counted */
         { int warn = 0, mis = 0; unsigned i;
-          for (i = 0; i < 6; ++i) { if (f4000 && f.knock_mVms[i] > 1000) warn = 1;
-                                    if ((v & (1 << (TS_MIS1 + i))) && f.misfire[i] > 0) mis = 1; }
+          for (i = 0; i < 8; ++i) { if (f.cyl_absent & (1u << i)) continue;
+                                    if (f4000 && f.knock_mVms[i] > 1000) warn = 1;
+                                    if ((v & (1u << TUNING_TS_MIS(i))) && f.misfire[i] > 0) mis = 1; }
           if (warn || mis) snprintf(b, sizeof b, ">> watch: %s%s%s <<", warn ? "KNOCK" : "", warn && mis ? " + " : "", mis ? "MISFIRE" : "");
           else snprintf(b, sizeof b, "Knock/misfire: nominal");
           set(69u, b); }

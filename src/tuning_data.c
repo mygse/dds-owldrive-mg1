@@ -12,7 +12,7 @@
 #include <string.h>
 #include <unistd.h>
 
-enum { DME = 0x12 };
+enum { DME = 0x12, DME2 = 0x13 };   /* DME2: the second engine unit of a V8 (one unit per bank) */
 enum { TICK_MS = 120, STALE_MS = 3000, DEAD_MS = 4000 };
 
 static unsigned u16(const unsigned char *p, unsigned o) { return ((unsigned)p[o] << 8) | p[o + 1]; }
@@ -41,7 +41,7 @@ static int rds8(int fd, unsigned did, int *raw) {
     *raw = b[0] >= 0x80 ? (int)b[0] - 256 : (int)b[0]; return 1;
 }
 
-static const unsigned MIS_DID[6] = { 0x4B23, 0x4B24, 0x4B25, 0x4B30, 0x4B31, 0x4B32 };
+static const unsigned MIS_DID[8] = { 0x4B23, 0x4B24, 0x4B25, 0x4B30, 0x4B31, 0x4B32, 0x4B33, 0x4B34 };
 
 /* ---- speed modes (user 2026-12-06: one round took about a second) ----
  * 0 everything every round. 1 fast values every round; oil, coolant target, air pressure, the OBD cross-check and the
@@ -102,7 +102,7 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
                     volatile sig_atomic_t *running, volatile sig_atomic_t *reset) {
     unsigned round = 0, rate_n = 0, slow_i = 0; uint64_t rate_t0 = 0;
     int multi_n = 7, multi_fail = 0;          /* mode 3: identifiers per request in use (the cable-free link carries 16 request bytes = 7), failures at that size */
-    unsigned mis_seen = 0; int mis_fail[6];   /* which misfire counters ever answered / rounds without an answer */
+    unsigned mis_seen = 0, mis_rot = 0; int mis_fail[8];   /* which misfire counters ever answered / rounds without an answer; knock-page turn */
     tuning_frame L;
     uint64_t last_ms[TS_N];
     sig_atomic_t last_reset = reset ? *reset : 0;
@@ -111,8 +111,8 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
     gw_session S;
 
     memset(&L, 0, sizeof L);
-    for (i = 0; i < 6; ++i) { L.knock_mVms[i] = -1; L.misfire[i] = -1; }
-    { unsigned k; for (k = 0; k < 6; ++k) mis_fail[k] = 0; }
+    for (i = 0; i < 8; ++i) { L.knock_mVms[i] = -1; L.misfire[i] = -1; }
+    { unsigned k; for (k = 0; k < 8; ++k) mis_fail[k] = 0; }
     for (i = 0; i < TS_N; ++i) last_ms[i] = 0;
     hsfz_set_cancel(running);
 
@@ -130,12 +130,15 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
 
             if (reset && *reset != last_reset) { mm_reset(L.mm, MM_N); last_reset = *reset; }
             const int sp = g_speed, knockpg = g_speed >= 2 && g_page == 1;
-            const unsigned slow_n = (sp >= 2 && !knockpg) ? 4u : 10u, slow = slow_i < slow_n ? slow_i : 0u;   /* 0 oil, 1 coolant target, 2 air pressure, 3 OBD rpm, 4..9 misfire */
+            const int v8 = hsfz_dme_cylinders() == 8;
+            const unsigned ncyl = v8 ? 8u : 6u, kn_n = v8 ? 4u : 6u;      /* counters to ask; knock slots of one unit */
+            const unsigned slow_n = (sp >= 2 && !knockpg) ? 4u : 4u + ncyl, slow = slow_i < slow_n ? slow_i : 0u;   /* 0 oil, 1 coolant target, 2 air pressure, 3 OBD rpm, 4.. misfire */
             ++round; slow_i = slow + 1u >= slow_n ? 0u : slow + 1u;      /* no division by a variable: the car's C library has no unsigned divide helper */
 #define SLOW(k) (sp == 0 || (!knockpg && slow == (unsigned)(k)))
             if (!rate_t0) rate_t0 = now;
             if (now - rate_t0 >= 2000u) { L.rate_x10 = rate_n * 5u; rate_n = 0; rate_t0 = now; }   /* rounds in a 2 s window -> per second x 10 */
             ++rate_n; L.speed = sp; L.multi = sp >= 3 ? multi_n : 0;
+            mis_rot = mis_rot + 1u >= (v8 ? 4u : 3u) ? 0u : mis_rot + 1u;
 
             /* ---- 0x4000 omnibus: rpm, IAT, coolant(act), timing(act), torque(tgt), batt, knock x6 ---- */
             n = hsfz_read_did(fd, DME, 0x4000, b, sizeof b);
@@ -146,12 +149,25 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
                 L.timing_act_ddeg = s16(b, 17);
                 L.torque_tgt_dNm  = s16(b, 23) * 5;            /* *0.5 Nm -> deci-Nm */
                 L.batt_cV         = s16(b, 25) * 2;
-                for (i = 0; i < 6; ++i)
+                for (i = 0; i < kn_n; ++i)
                     L.knock_mVms[i] = ((unsigned)n >= 35 + 4 * i) ? (int)(u32(b, 31 + 4 * i) / 1311) : -1;
+                if (!v8) { L.knock_mVms[6] = -1; L.knock_mVms[7] = -1; }
                 mm_update(&L.mm[MM_IAT], L.iat_dC);     mm_update(&L.mm[MM_COOL], L.cool_act_dC);
                 mm_update(&L.mm[MM_TIMING], L.timing_act_ddeg); mm_update(&L.mm[MM_RPM], (int)L.rpm);
-                for (i = 0; i < 6; ++i) if (L.knock_mVms[i] >= 0) mm_update(&L.mm[MM_KN1 + i], L.knock_mVms[i]);
+                for (i = 0; i < kn_n; ++i) if (L.knock_mVms[i] >= 0) mm_update(&L.mm[MM_KN1 + i], L.knock_mVms[i]);
                 last_ms[TS_4000] = now; any = 1; rpm_fresh = 1;
+            }
+            /* ---- V8 only: the second engine unit runs the other bank; its knock slots 1-4 = cylinders 5-8.
+             *      Asked on the knock page (and in speed mode 0). UNPROVEN ON A CAR (files only). ---- */
+            if (v8 && (g_page == 1 || sp == 0)) {
+                n = hsfz_read_did(fd, DME2, 0x4000, b, sizeof b);
+                if (n >= 35) {
+                    for (i = 0; i < 4; ++i) {
+                        L.knock_mVms[4 + i] = ((unsigned)n >= 35 + 4 * i) ? (int)(u32(b, 31 + 4 * i) / 1311) : -1;
+                        if (L.knock_mVms[4 + i] >= 0) mm_update(&L.mm[TUNING_MM_KN(4 + i)], L.knock_mVms[4 + i]);
+                    }
+                    last_ms[TS_4000B] = now; any = 1;
+                }
             }
 
             /* ---- oil, single-value reads (car 2026-12-04: F02C and F075 are service-31 test ROUTINES in the
@@ -194,13 +210,13 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
             if (SLOW(1) && rds16(fd, 0x4310, &raw)) { L.cool_tgt_dC   = raw / 10;       last_ms[TS_4310] = now; any = 1; }
 
             /* ---- per-cylinder misfire counters ---- */
-            for (i = 0; i < 6; ++i) {
-                if (!(SLOW(4 + i) || (knockpg && i / 2u == round % 3u))) continue;      /* knock page: two counters per round */
-                if (rd16(fd, MIS_DID[i], &raw)) { L.misfire[i] = raw; mm_update(&L.mm[MM_MIS1 + i], raw); last_ms[TS_MIS1 + i] = now; any = 1;
+            for (i = 0; i < ncyl; ++i) {
+                if (!(SLOW(4 + i) || (knockpg && i / 2u == mis_rot))) continue;      /* knock page: two counters per round */
+                if (rd16(fd, MIS_DID[i], &raw)) { L.misfire[i] = raw; mm_update(&L.mm[TUNING_MM_MIS(i)], raw); last_ms[TUNING_TS_MIS(i)] = now; any = 1;
                                                   mis_seen |= 1u << i; mis_fail[i] = 0; L.cyl_absent &= ~(1u << i); }
                 /* never answered, while the engine unit answers everything else and another cylinder's counter:
                  * after 5 rounds the cylinder is taken as not existing (a four-cylinder engine) */
-                else if (rpm_fresh && !(mis_seen & (1u << i)) && mis_seen && ++mis_fail[i] >= 5) L.cyl_absent |= 1u << i;
+                else if (i < 6u && rpm_fresh && !(mis_seen & (1u << i)) && mis_seen && ++mis_fail[i] >= 5) L.cyl_absent |= 1u << i;
             }
 
             /* ---- OBD: barometric (boost gauge zero) + rpm cross-check ---- */
@@ -221,7 +237,7 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
 
             L.valid = 0;
             for (i = 0; i < TS_N; ++i) {                 /* values that take turns stay valid for longer */
-                const unsigned lim = (sp >= 1 && (i == TS_F075 || i == TS_4310 || i == TS_BARO || i == TS_RPMOBD || (i >= TS_MIS1 && i < TS_MIS1 + 6u))) ? 20000u : STALE_MS;
+                const unsigned lim = (sp >= 1 && (i == TS_F075 || i == TS_4310 || i == TS_BARO || i == TS_RPMOBD || i == TS_MIS7 || i == TS_MIS8 || (i >= TS_MIS1 && i < TS_MIS1 + 6u))) ? 20000u : STALE_MS;
                 if (last_ms[i] && now - last_ms[i] < lim) L.valid |= 1u << i;
             }
             { int batt_ok = (L.batt_cV >= 800 && L.batt_cV <= 1600);
@@ -239,12 +255,14 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
               F->rpm = L.rpm; F->hp_tgt = L.hp_tgt; F->hp_act = L.hp_act;
               F->cool_tgt_dC = L.cool_tgt_dC; F->cool_act_dC = L.cool_act_dC;
               F->oilp_tgt_cbar = L.oilp_tgt_cbar; F->oilp_act_cbar = L.oilp_act_cbar; F->oilt_C = L.oilt_C;
-              for (i = 0; i < 6; ++i) { F->knock_mVms[i] = L.knock_mVms[i]; F->misfire[i] = L.misfire[i]; }
+              for (i = 0; i < 8; ++i) { F->knock_mVms[i] = L.knock_mVms[i]; F->misfire[i] = L.misfire[i]; }
               F->batt_cV = L.batt_cV; F->rpm_obd = L.rpm_obd;
               F->valid = L.valid; F->layout_ok = L.layout_ok; F->connected = L.connected; F->cyl_absent = L.cyl_absent;
               F->rate_x10 = L.rate_x10; F->speed = L.speed; F->multi = L.multi;
               { int c = hsfz_dme_cylinders(); unsigned k;     /* known engine: its cylinder count decides, whatever the counters answer */
-                if (c > 0) for (k = 0; k < 6u; ++k) if ((int)k >= c) F->cyl_absent |= 1u << k; }
+                F->cylinders = c;
+                if (c > 0) { for (k = 0; k < 8u; ++k) if ((int)k >= c) F->cyl_absent |= 1u << k; }
+                else F->cyl_absent |= 0xC0u; }                 /* unknown engine: never more than six */
               for (i = 0; i < MM_N; ++i) F->mm[i] = L.mm[i]; }
             frame->seq++;
 
@@ -281,6 +299,7 @@ static const char *dbg_nrc(unsigned c) {
     }
 }
 
+static unsigned dbg_ecu = DME;   /* the unit dbg_one asks (the second unit for the V8 lines) */
 /* probe one channel: obd==0 -> UDS "22 hi lo"; obd==1 -> OBD "01 pid". Append one report line. */
 static void dbg_one(int fd, int obd, unsigned id, const char *label, char *out, unsigned cap, unsigned *pos) {
     unsigned char req[3], pre[3], rep[80];
@@ -291,7 +310,7 @@ static void dbg_one(int fd, int obd, unsigned id, const char *label, char *out, 
     else     { req[0] = 0x22; req[1] = (unsigned char)(id >> 8); req[2] = (unsigned char)id; rl = 3;
                pre[0] = 0x62; pre[1] = req[1]; pre[2] = req[2];                  pl = 3; hdr = 3;
                hsfz_emit(out, cap, pos, "%-8s 22 %04X ", label, id & 0xFFFFu); }
-    n = hsfz_exchange(fd, DME, req, rl, pre, pl, rep, sizeof rep, 1000, &nrc);
+    n = hsfz_exchange(fd, dbg_ecu, req, rl, pre, pl, rep, sizeof rep, 1000, &nrc);
     { unsigned ms = (unsigned)(hsfz_mono_ms() - t0);
       if (n == -2)      hsfz_emit(out, cap, pos, "NRC %02X %ums\n", nrc, ms);
       else if (n < 0)   hsfz_emit(out, cap, pos, "no reply %ums\n", ms);
@@ -341,6 +360,16 @@ int tuning_debug_report(const char *host, unsigned port, char *out, unsigned cap
     hsfz_note_dme(fd);
     hsfz_emit(out, cap, &pos, "engine unit id %06X %s\n", hsfz_dme_index(), hsfz_dme_verified() == 1 ? "(verified)" : hsfz_dme_verified() == 2 ? "(file-checked)" : hsfz_dme_verified() == 0 ? "(NOT verified)" : "(no answer)");
     dbg_one(fd, 0, 0x4000, "blk-4000", out, cap, &pos);
+    if (hsfz_dme_cylinders() == 8 || hsfz_dme_verified() == 0) {   /* V8 or an engine unit not in the list: is there a second unit? */
+        dbg_ecu = DME2;
+        dbg_one(fd, 0, 0xF150, "u2-id", out, cap, &pos);
+        dbg_one(fd, 0, 0x4000, "u2-blk", out, cap, &pos);
+        dbg_one(fd, 0, 0x4B23, "u2-misf1", out, cap, &pos);
+        dbg_one(fd, 0, 0x4B33, "u2-misf7", out, cap, &pos);
+        dbg_ecu = DME;
+        dbg_one(fd, 0, 0x4B33, "misf-7", out, cap, &pos);
+        dbg_one(fd, 0, 0x4B34, "misf-8", out, cap, &pos);
+    }
     dbg_multi(fd, 2, "multi-2", out, cap, &pos);   /* speed mode 3: several identifiers in one request */
     dbg_multi(fd, 7, "multi-7", out, cap, &pos);
     { static const unsigned char gs[] = {0x22, 0x42,0x05, 0x57,0x17, 0x55,0x32, 0x48,0x12, 0x58,0x22};   /* Sport Owl */
