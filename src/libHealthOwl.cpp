@@ -69,7 +69,7 @@ class HealthOwl : public bmw::PluginApp {
      * The report (23 ECUs) can be far longer than the on-screen label, and the label does not scroll,
      * so Prev/Next page through it. page_ is clamped to [0, pages-1]. */
     void showPage() {
-        if (!used_) { status("Press Scan to read fault codes (read-only)."); return; }
+        if (!used_) { status("Primary scan: the main units. Full scan: all (read-only)."); return; }
         int total = 1, i;
         for (i = 0; i < (int)used_; ++i) if (result_[i] == '\n') ++total;
         int pages = (total + (LINES_PER_PAGE - 1)) / LINES_PER_PAGE;   /* literal divisor */
@@ -165,7 +165,7 @@ public:
         { Action f; f.m_obj = this; f.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::doFull>; addHandler(24u, f); }
         { Action p; p.m_obj = this; p.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::doPrev>; addHandler(22u, p); }
         { Action nx; nx.m_obj = this; nx.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::doNext>; addHandler(23u, nx); }
-        status("Press Scan to read fault codes (read-only).");
+        status("Primary scan: the main units. Full scan: all (read-only).");
         return true;
     }
 

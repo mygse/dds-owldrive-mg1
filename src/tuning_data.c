@@ -316,6 +316,20 @@ static void dbg_multi(int fd, unsigned cnt, const char *label, char *out, unsign
            hsfz_emit(out, cap, pos, "\n"); }
 }
 
+/* one grouped request exactly as an app sends it: reply length, first bytes, time */
+static void dbg_raw(int fd, const unsigned char *req, unsigned rl, const char *label, char *out, unsigned cap, unsigned *pos) {
+    unsigned char pre[1], rep[96]; unsigned nrc = 0; int n, j; uint64_t t0 = hsfz_mono_ms();
+    pre[0] = (unsigned char)(req[0] + 0x40);
+    hsfz_emit(out, cap, pos, "%-8s %02X x%u ", label, req[0], req[0] == 0x01 ? rl - 1u : (rl - 1u) >> 1);
+    n = hsfz_exchange(fd, DME, req, rl, pre, 1, rep, sizeof rep, 1000, &nrc);
+    { unsigned ms = (unsigned)(hsfz_mono_ms() - t0);
+      if (n == -2)    hsfz_emit(out, cap, pos, "NRC %02X %ums\n", nrc, ms);
+      else if (n < 0) hsfz_emit(out, cap, pos, "no reply %ums\n", ms);
+      else { hsfz_emit(out, cap, pos, "OK %d bytes", n);
+             for (j = 1; j < n && j < 7; ++j) hsfz_emit(out, cap, pos, " %02X", rep[j]);
+             hsfz_emit(out, cap, pos, " %ums\n", ms); } }
+}
+
 int tuning_debug_report(const char *host, unsigned port, char *out, unsigned cap,
                         volatile sig_atomic_t *running) {
     int fd; unsigned pos = 0;
@@ -329,6 +343,14 @@ int tuning_debug_report(const char *host, unsigned port, char *out, unsigned cap
     dbg_one(fd, 0, 0x4000, "blk-4000", out, cap, &pos);
     dbg_multi(fd, 2, "multi-2", out, cap, &pos);   /* speed mode 3: several identifiers in one request */
     dbg_multi(fd, 7, "multi-7", out, cap, &pos);
+    { static const unsigned char gs[] = {0x22, 0x42,0x05, 0x57,0x17, 0x55,0x32, 0x48,0x12, 0x58,0x22};   /* Sport Owl */
+      static const unsigned char ge[] = {0x22, 0x4A,0xBC, 0x58,0x22, 0x58,0x6F};                          /* Engine Owl */
+      static const unsigned char go[] = {0x01, 0x0C, 0x0B, 0x34};                                          /* Engine Owl, OBD */
+      static const unsigned char gt[] = {0x01, 0x0C, 0x0D, 0x05, 0x0F, 0x0E, 0x0B};                        /* Track Owl, OBD */
+      dbg_raw(fd, gs, sizeof gs, "grp-sprt", out, cap, &pos);
+      dbg_raw(fd, ge, sizeof ge, "grp-eng", out, cap, &pos);
+      dbg_raw(fd, go, sizeof go, "obd-x3", out, cap, &pos);
+      dbg_raw(fd, gt, sizeof gt, "obd-x6", out, cap, &pos); }
     dbg_one(fd, 0, 0x5532, "acc-long", out, cap, &pos);   /* Sport Owl: g-meter, longitudinal */
     dbg_one(fd, 0, 0x4812, "acc-lat", out, cap, &pos);    /* Sport Owl: g-meter, lateral */
     dbg_one(fd, 1, 0x0D, "speed-obd", out, cap, &pos);    /* Sport / Launch Owl: road speed */

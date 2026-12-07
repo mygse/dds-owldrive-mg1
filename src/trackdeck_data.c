@@ -96,6 +96,9 @@ int trackdeck_poll_run(const char *host, unsigned port, track_frame *frame,
     /* gauges (05 cool/0F IAT/0E timing/0B MAP->boost/34 O2->AFR/23 rail) + tune (04/11/10/06/07) over OBD */
     static const unsigned char opids[] = {0x05,0x0F,0x0E,0x0B,0x34,0x23,0x04,0x11,0x10,0x06,0x07};
     static const unsigned nop = sizeof opids / sizeof opids[0];
+    static const unsigned char oplen[] = {1,1,1,1,4,2,1,1,2,1,1};   /* answer bytes of each PID above */
+    static int group_off;          /* the unit refused several PIDs in one request: single requests from then on */
+    unsigned rounds = 0; int grp_fail = 0;
     track_frame L; unsigned last_ok[TD_N]; uint64_t last_ms[TD_N];
     sig_atomic_t last_reset = reset ? *reset : 0;   /* HMI bumps *reset to request a min/max clear */
     unsigned gi = 0, oi = 0, fi = 0, i;
@@ -118,6 +121,7 @@ int trackdeck_poll_run(const char *host, unsigned port, track_frame *frame,
         }
         L.connected = 1; hsfz_note_dme(fd);
         prev_tick = 0; have_g = 0; dist_mm = 0; L.timer_state = TD_T_IDLE;  /* fresh link: no gap-integration, abort any run */
+        rounds = 0; grp_fail = 0;
 
         { uint64_t last_ok_ms = hsfz_mono_ms();
           while (hsfz_run_ok()) {
@@ -130,17 +134,38 @@ int trackdeck_poll_run(const char *host, unsigned port, track_frame *frame,
                 mm_reset(L.mm, TD_N); L.long_peak_mg = 0; L.boost_peak_cpsi = 0; last_reset = *reset;
             }
 
-            /* fast reads every tick: rpm + speed */
-            if (hsfz_read_obd(fd, DME, 0x0C, b, 2) >= 2) { L.rpm = (unsigned)((b[0]<<8)|b[1]) / 4; last_ms[TD_RPM] = now; got = 1; mm_update(&L.mm[TD_RPM], (int)L.rpm); }
-            if (hsfz_read_obd(fd, DME, 0x0D, b, 1) >= 1) { sp = b[0]; L.speed_kph = sp; sp_valid = 1; last_ms[TD_SPEED] = now; got = 1; mm_update(&L.mm[TD_SPEED], L.speed_kph); }
+            /* rpm + speed every tick, plus the rotating PIDs (coolant, intake air, timing, intake pressure, lambda, rail,
+             * load, throttle, air mass, trims). First round and whenever the unit does not take it: one request each
+             * (rpm, speed, one rotating PID). Otherwise ONE request with rpm, speed and four rotating PIDs. */
+            { int grouped = 0;
+              if (rounds && !group_off && grp_fail < 2) {
+                  hsfz_item it[6]; unsigned char v[6 * 4]; unsigned k, refused = 0, m;
+                  it[0].id = 0x0C; it[0].len = 2; it[1].id = 0x0D; it[1].len = 1;
+                  for (k = 0; k < 4u; ++k) { unsigned j = oi + k; if (j >= nop) j -= nop; it[2 + k].id = opids[j]; it[2 + k].len = oplen[j]; }
+                  m = hsfz_read_group(fd, DME, 1, it, 6, v, &refused);
+                  if ((m & 3u) == 3u && !refused) {
+                      grouped = 1; grp_fail = 0; got = 1;
+                      L.rpm = (unsigned)((v[0] << 8) | v[1]) / 4; last_ms[TD_RPM] = now; mm_update(&L.mm[TD_RPM], (int)L.rpm);
+                      sp = v[4]; L.speed_kph = sp; sp_valid = 1; last_ms[TD_SPEED] = now; mm_update(&L.mm[TD_SPEED], L.speed_kph);
+                      for (k = 0; k < 4u; ++k) if (m & (4u << k)) {
+                          int idx = decode_obd_tune(it[2 + k].id, v + 4 * (2 + k), it[2 + k].len, &L);
+                          if (idx >= 0) { last_ms[idx] = now; mm_update(&L.mm[idx], td_val(&L, idx)); } }
+                      oi += 4u; if (oi >= nop) oi -= nop;
+                  }
+                  else if (refused || m) group_off = 1;
+                  else ++grp_fail;
+              }
+              if (!grouped) {
+                  if (hsfz_read_obd(fd, DME, 0x0C, b, 2) >= 2) { L.rpm = (unsigned)((b[0]<<8)|b[1]) / 4; last_ms[TD_RPM] = now; got = 1; mm_update(&L.mm[TD_RPM], (int)L.rpm); }
+                  if (hsfz_read_obd(fd, DME, 0x0D, b, 1) >= 1) { sp = b[0]; L.speed_kph = sp; sp_valid = 1; last_ms[TD_SPEED] = now; got = 1; mm_update(&L.mm[TD_SPEED], L.speed_kph); }
+                  { unsigned pid = opids[oi]; oi = oi + 1u >= nop ? 0u : oi + 1u; int dl = hsfz_read_obd(fd, DME, pid, b, sizeof b);
+                    if (dl > 0) { got = 1; int idx = decode_obd_tune(pid, b, dl, &L); if (idx >= 0) { last_ms[idx] = now; mm_update(&L.mm[idx], td_val(&L, idx)); } } }
+              }
+              ++rounds; }
 
             /* one rotating DID per tick: DME oil press (0xF02C) or EGS trans temp (0xD9D0) */
             { unsigned did = gdids[gi]; gi = (gi + 1) % ngd; int dl = hsfz_read_did(fd, did == 0xd9d0 ? EGS : DME, did, b, sizeof b);
               if (dl > 0) { got = 1; int idx = decode_gauge(did, b, dl, &L); if (idx >= 0) { last_ms[idx] = now; mm_update(&L.mm[idx], td_val(&L, idx)); } } }
-
-            /* one rotating OBD PID per tick (gauges coolant/IAT/timing/boost/AFR/rail + tune load/throttle/MAF/trims) */
-            { unsigned pid = opids[oi]; oi = (oi + 1) % nop; int dl = hsfz_read_obd(fd, DME, pid, b, sizeof b);
-              if (dl > 0) { got = 1; int idx = decode_obd_tune(pid, b, dl, &L); if (idx >= 0) { last_ms[idx] = now; mm_update(&L.mm[idx], td_val(&L, idx)); } } }
 
             /* DME trans-temp fallback: probe one fbdid per tick ONLY while EGS 0xD9D0 trans temp is stale.
                Fills TD_TRANS so the tile survives over-MOST / no-EGS. EGS stays primary (never overridden while fresh). */

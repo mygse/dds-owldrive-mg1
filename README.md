@@ -27,6 +27,7 @@
 </p>
 
 <p align="center">
+  <a href="#whats-new">What's new</a> ·
   <a href="#the-apps">The apps</a> ·
   <a href="#menu-page-versions">Menu-page versions</a> ·
   <a href="#on-the-car">On the car</a> ·
@@ -42,6 +43,21 @@
 > alternative for those cars.
 
 ---
+
+## What's new
+
+| Version | Date | In short | On the car |
+| --- | --- | --- | --- |
+| **v2.21** | 2026-12-07 | Sport, Engine and Track Owl read several values per request: faster refresh | not yet tested |
+| **v2.20** | 2026-12-07 | Health Owl: Primary scan (12 main units) and Full scan (76 addresses) | not yet tested |
+| **v2.19** | 2026-12-07 | An unanswered request is skipped for 30 s instead of slowing every round | not yet tested |
+| **v2.18** | 2026-12-06 | Cable-free link opens once at iDrive start: shorter wait for the first values | not yet tested |
+| **v2.17** | 2026-12-06 | Cable-free first in every app, no background reading, Tuning Owl SPEED key | not yet tested |
+| **v2.16** | 2026-12-06 | Other MG1 engines recognised, 25 psi boost bar, screen size from the installer | not yet tested |
+| **v2.10** | 2026-12-04 | Oil values, g-meter from the engine unit, apps open on page entry | tested |
+
+The full list is in [CHANGELOG.md](CHANGELOG.md). Builds marked "not yet tested" passed the host tests and the HMI
+emulator; the car test follows.
 
 ## Why OwlDrive
 
@@ -185,43 +201,21 @@ These two exist only as menu-page apps.
 
 Health, Tuning, Sport, Track and xDrive Owl also come as a second version on BMW's own menu pages, for those who
 prefer the standard iDrive look. They show the same values, and both versions can be installed side by side.
-These are photos from the car.
+This is a photo from the car.
 
-<img src="docs/img/menu-tuning.jpg" alt="Tuning Owl on BMW's menu page: target, actual, minimum and maximum" width="100%">
+<img src="docs/img/menu-tuning-knock.jpg" alt="Tuning Owl menu page: knock and misfire per cylinder" width="100%">
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/img/menu-tuning-knock.jpg" alt="Tuning Owl menu page: knock and misfire per cylinder"></td>
-    <td width="50%"><img src="docs/img/menu-track.jpg" alt="Track Owl menu page: eight values"></td>
-  </tr>
-  <tr>
-    <td align="center">Tuning Owl: knock and misfire per cylinder</td>
-    <td align="center">Track Owl: eight values of your choice</td>
-  </tr>
-</table>
-
-Photos of the menu-page Health Owl, Sport Owl, xDrive Owl, Launch Owl and Exhaust Owl will follow.
+More photos of the menu-page apps will follow.
 
 ## On the car
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/img/car-engine.jpg" alt="Engine Owl in the car"></td>
-    <td width="50%"><img src="docs/img/car-tuning.jpg" alt="Tuning Owl in the car"></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/img/car-track.jpg" alt="Track Owl in the car"></td>
-    <td width="50%"><img src="docs/img/car-sport.jpg" alt="Sport Owl in the car"></td>
-  </tr>
-</table>
+<img src="docs/img/car-engine.jpg" alt="Engine Owl in the car" width="100%">
 
 All photos on this page are from the development car, with nothing plugged into the OBD port.
 
 - The photo at the top was taken while driving: 104 km/h in fourth gear, 194 Nm split evenly between the axles.
 - Engine Owl is from the same visit, with oil pressure and air mass reading.
-- Tuning, Track and Sport Owl, and the menu-page photos, are from the first test with an early build and the car
-  standing. The dashes for the oil values on those photos were corrected and confirmed on the car afterwards. The
-  correction for the gearbox temperature (the -40 on the Track Owl photo) is built but not yet confirmed on the car.
+- Photos of the other apps will follow after the next test drive.
 
 ## What is proven, and what is not
 

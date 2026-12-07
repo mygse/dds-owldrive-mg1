@@ -1,0 +1,79 @@
+# Changelog
+
+Full-screen apps carry one version number (v2.xx, shown at the top right of every page). The menu-page apps carry
+their own (v1.xx). Newest first.
+
+**Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
+Everything marked **not yet tested on the car** passed the host tests and the HMI emulator only.
+
+## v2.21 — 2026-12-07 · not yet tested on the car
+
+- Sport Owl, Engine Owl and Track Owl ask for several values in one request from the second round on. A round needs
+  2-3 requests instead of 6-9, so the values refresh faster. The first round, and every round after a refusal by the
+  engine unit, uses single requests as before.
+- Engine Owl no longer sends a request the engine unit refuses.
+- Tuning Owl probe page: four more lines that show whether the engine unit accepts grouped requests, with the time
+  each one took.
+- Health Owl menu page: the status line names the two scans.
+- Menu-page apps: Health, Tuning, Sport and Track Owl v1.11.
+
+## v2.20 — 2026-12-07 · not yet tested on the car
+
+- Health Owl: **Primary scan** (the twelve main control units: engine, second engine unit, gearbox, stability
+  control, body, airbag, steering, transfer case, instrument cluster, gateway, gear selector, high-voltage battery)
+  and **Full scan** (all 76 addresses BMW lists for these cars). The units a full scan finds are remembered.
+
+## v2.19 — 2026-12-07 · not yet tested on the car
+
+- A request that fails twice in a row is skipped for 30 seconds, so one unanswered request cannot slow down the
+  shared cable-free link round after round.
+
+## v2.18 — 2026-12-06 · not yet tested on the car
+
+- The cable-free link is opened once, about 12 seconds after iDrive starts, and stays open. An app only attaches to
+  it, which shortens the wait for the first values.
+- Probe page shows the time of every request.
+- Sport Owl: peak marks are dimmed while a value is not live.
+
+## v2.17 — 2026-12-06 · not yet tested on the car
+
+- Every app tries the cable-free link first. The cable port is used only if the link fails. (The xDrive switch still
+  needs the cable.)
+- Menu-page apps no longer read in the background from iDrive start. An app reads only while its page is open and
+  stops when you leave, so apps do not hold each other up.
+- Tuning Owl: SPEED key with four refresh modes and the measured refresh rate on the live page.
+
+## v2.16 — 2026-12-06 · not yet tested on the car
+
+- Other MG1 engine units are recognised by their identification (B38, B48, B58, first and second generation). The
+  cylinder count follows the engine. Units checked only in BMW's files show a notice.
+- Sport Owl: boost bar ends at 25 psi and grows to 35 and 50 psi when needed. The menu-page scales grow the same way.
+- Engine Owl: the rev ring grows from 7000 to 8000 and 9000 rpm.
+- Full-screen apps take the screen size from the installer instead of assuming 1440 x 540.
+
+## v2.10 to v2.15 — 2026-12-04 and 2026-12-05 · v2.10 tested on the car
+
+- Oil temperature and oil pressure are read as plain values. The dashes seen on the first test are gone (confirmed
+  on the car).
+- Gearbox temperature ignores empty answers (the -40 C of the first test).
+- Sport Owl g-meter reads acceleration from the engine unit instead of deriving it from road speed.
+- xDrive Owl: zero torque on overrun, AWD / RWD keys with a confirm step (needs the ENET cable).
+- Engine Owl: boost in psi or bar, power in hp.
+- Full-screen apps open when the page is entered, not on the menu preview.
+- Installer: step-by-step browser installer, backup before every change, demo mode.
+
+## v2.07 to v2.09 — 2026-12-04 · tested on the car
+
+- First test on the car. Six full-screen apps and the menu-page apps read without a cable.
+- DDS Performance wordmark on every page.
+
+## v2.00 to v2.06 — 2026-12-02 and 2026-12-03
+
+- First full-screen versions of Tuning, Health, xDrive, Sport, Track and Engine Owl beside the menu-page apps.
+- Tuning Owl: Knock page, Customise page, probe page. Health Owl: Vehicle info page. Track and Engine Owl: Configure
+  page and colour key. xDrive Owl: driveline picture with live torque per axle.
+
+## v1.00 — 2026-12-02
+
+- Menu-page apps as the starting point: Health, Tuning, xDrive, Sport, Track, Exhaust and Launch Owl, with the
+  cable-free link.

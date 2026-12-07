@@ -25,13 +25,18 @@ static unsigned u32(const unsigned char *p, unsigned o) {
 
 static int iabs(int v) { return v < 0 ? -v : v; }
 
+enum { EGQ_N = 3, EGO_N = 3 };
+static const hsfz_item EGQ[EGQ_N] = { {0x4ABC, 2}, {0x5822, 1}, {0x586F, 2} };   /* service 22 */
+static const hsfz_item EGO[EGO_N] = { {0x0C, 2}, {0x0B, 1}, {0x34, 4} };         /* service 01 */
+static int s_group_off, s_obd_group_off;   /* the unit refused several values in one request: single requests from then on */
+
 int engine_poll_run(const char *host, unsigned port, engine_frame *frame,
                     volatile sig_atomic_t *running, volatile sig_atomic_t *reset) {
     engine_frame L;
     uint64_t last_ms[EG_N];
     sig_atomic_t last_reset = reset ? *reset : 0;   /* HMI bumps *reset to request a min/max clear */
-    unsigned i;
-    int fd, yielded = 0;
+    unsigned i, rounds = 0;
+    int fd, yielded = 0, grp_fail = 0, obd_fail = 0;
     gw_session S;
 
     memset(&L, 0, sizeof L);
@@ -44,7 +49,7 @@ int engine_poll_run(const char *host, unsigned port, engine_frame *frame,
         L.connected = 0; frame->seq++; frame->connected = 0; frame->seq++;
         fd = gw_session_open(&S, host, port);
         if (fd < 0) return 0;                        /* cancelled while (re)acquiring */
-        L.connected = 1; hsfz_note_dme(fd);
+        L.connected = 1; rounds = 0; grp_fail = 0; obd_fail = 0; hsfz_note_dme(fd);
 
         { uint64_t last_ok = hsfz_mono_ms();
           while (hsfz_run_ok()) {
@@ -80,44 +85,52 @@ int engine_poll_run(const char *host, unsigned port, engine_frame *frame,
                 last_ms[EG_4000] = now; any = 1;
             }
 
-            /* ---- DID 0xF02C: oil temperature + oil pressure (actual) ---- */
-            n = hsfz_read_did(fd, DME, 0xF02C, b, sizeof b);
-            if (n >= 8) {
-                L.oilt_C   = (int)u16(b, 2) - 60;                /* raw - 60 degC */
-                L.oilp_hpa = s16(b, 6);                          /* hPa (actual) */
-                mm_update(&L.mm[EM_OILT], L.oilt_C); mm_update(&L.mm[EM_OILP], L.oilp_hpa);
-                last_ms[EG_F02C] = now; any = 1;
-            }
+            /* ---- plain values: 0x4ABC air mass (u16 *0.1 kg/h; else 0x5511 modelled s16), 0x5822 oil temperature
+             *      (u8 raw-60), 0x586F oil pressure (s16 hPa). car 2026-12-04: the block value at offset 21 showed
+             *      -48 kg/h at idle; F02C is a test routine and was refused (NRC 31), so it is not asked any more.
+             *      First round one request each; from the second round all three in ONE request. ---- */
+            { unsigned got = 0; unsigned char v[EGQ_N * 4];
+              if (rounds && !s_group_off && grp_fail < 2) {
+                  unsigned refused = 0, m = hsfz_read_group(fd, DME, 0, EGQ, EGQ_N, v, &refused);
+                  if (m == (1u << EGQ_N) - 1u) { got = m; grp_fail = 0; }
+                  else if (refused || m) s_group_off = 1;
+                  else ++grp_fail;
+              }
+              if (!got) {
+                  n = hsfz_read_did(fd, DME, 0x4ABC, b, sizeof b);
+                  if (n >= 2) { memcpy(v, b, 2); got |= 1u; }
+                  else { n = hsfz_read_did(fd, DME, 0x5511, b, sizeof b);
+                         if (n >= 2) { L.maf_dkgh = s16(b, 0); mm_update(&L.mm[EM_MAF], L.maf_dkgh); } }
+                  n = hsfz_read_did(fd, DME, 0x5822, b, sizeof b);
+                  if (n >= 1) { v[4] = b[0]; got |= 2u; }
+                  n = hsfz_read_did(fd, DME, 0x586F, b, sizeof b);
+                  if (n >= 2) { memcpy(v + 8, b, 2); got |= 4u; }
+              }
+              if (got & 1u) { L.maf_dkgh = (int)u16(v, 0); mm_update(&L.mm[EM_MAF], L.maf_dkgh); }
+              if (got & 2u) L.oilt_C = (int)v[4] - 60;
+              if (got & 4u) L.oilp_hpa = s16(v, 8);
+              if ((got & 6u) == 6u) { mm_update(&L.mm[EM_OILT], L.oilt_C); mm_update(&L.mm[EM_OILP], L.oilp_hpa);
+                                      last_ms[EG_F02C] = now; any = 1; } }
 
-            /* car 2026-12-04: the block value at offset 21 showed -48 kg/h at idle (not the air mass on this B58).
-             * Plain read: 0x4ABC IMLUF "Luftmassenfluss gefiltert" u16 *0.1 kg/h, else 0x5511 modelled s16 *0.1. */
-            n = hsfz_read_did(fd, DME, 0x4ABC, b, sizeof b);
-            if (n >= 2) { L.maf_dkgh = (int)u16(b, 0); mm_update(&L.mm[EM_MAF], L.maf_dkgh); }
-            else { n = hsfz_read_did(fd, DME, 0x5511, b, sizeof b);
-                   if (n >= 2) { L.maf_dkgh = s16(b, 0); mm_update(&L.mm[EM_MAF], L.maf_dkgh); } }
-
-            /* car 2026-12-04: F02C is a test routine, never answered as a read. Plain values (service 22):
-             * 0x5822 TEMP_OEL u8 raw-60 degC, 0x586F OELDRUCK s16 hPa. */
-            { int okT = 0, okP = 0;
-              n = hsfz_read_did(fd, DME, 0x5822, b, sizeof b);
-              if (n >= 1) { L.oilt_C = (int)b[0] - 60; okT = 1; }
-              n = hsfz_read_did(fd, DME, 0x586F, b, sizeof b);
-              if (n >= 2) { L.oilp_hpa = s16(b, 0); okP = 1; }
-              if (okT && okP) { mm_update(&L.mm[EM_OILT], L.oilt_C); mm_update(&L.mm[EM_OILP], L.oilp_hpa);
-                                last_ms[EG_F02C] = now; any = 1; } }
-
-            /* ---- OBD 01 0C rpm: independent cross-check of the 0x4000 layout ---- */
-            n = hsfz_read_obd(fd, DME, 0x0C, b, 2);
-            if (n >= 2) { L.rpm_obd = u16(b, 0) >> 2; last_ms[EG_OBD] = now; any = 1; }
-
-            /* ---- OBD 01 0B intake manifold absolute pressure (MAP) -> boost ---- */
-            n = hsfz_read_obd(fd, DME, 0x0B, b, 1);
-            if (n >= 1) { L.map_kpa = b[0]; mm_update(&L.mm[EM_BOOST], L.map_kpa); last_ms[EG_MAP] = now; any = 1; }
-
-            /* ---- OBD 01 34 O2 sensor 1 wide-range equivalence ratio -> lambda ---- */
-            n = hsfz_read_obd(fd, DME, 0x34, b, 4);
-            if (n >= 2) { L.lam_mlam = (int)(u16(b, 0) * 1000u >> 15); mm_update(&L.mm[EM_LAM], L.lam_mlam);
-                          last_ms[EG_LAM] = now; any = 1; }
+            /* ---- OBD: 01 0C rpm (cross-check of the block layout), 01 0B intake pressure -> boost, 01 34 lambda.
+             *      Same rule: single requests first, then the three in ONE request. ---- */
+            { unsigned got = 0; unsigned char v[EGO_N * 4];
+              if (rounds && !s_obd_group_off && obd_fail < 2) {
+                  unsigned refused = 0, m = hsfz_read_group(fd, DME, 1, EGO, EGO_N, v, &refused);
+                  if (m == (1u << EGO_N) - 1u) { got = m; obd_fail = 0; }
+                  else if (refused || m) s_obd_group_off = 1;
+                  else ++obd_fail;
+              }
+              if (!got) {
+                  n = hsfz_read_obd(fd, DME, 0x0C, b, 2); if (n >= 2) { memcpy(v, b, 2); got |= 1u; }
+                  n = hsfz_read_obd(fd, DME, 0x0B, b, 1); if (n >= 1) { v[4] = b[0]; got |= 2u; }
+                  n = hsfz_read_obd(fd, DME, 0x34, b, 4); if (n >= 2) { memcpy(v + 8, b, 2); got |= 4u; }
+              }
+              if (got & 1u) { L.rpm_obd = u16(v, 0) >> 2; last_ms[EG_OBD] = now; any = 1; }
+              if (got & 2u) { L.map_kpa = v[4]; mm_update(&L.mm[EM_BOOST], L.map_kpa); last_ms[EG_MAP] = now; any = 1; }
+              if (got & 4u) { L.lam_mlam = (int)(u16(v, 8) * 1000u >> 15); mm_update(&L.mm[EM_LAM], L.lam_mlam);
+                              last_ms[EG_LAM] = now; any = 1; } }
+            ++rounds;
 
             if (any) last_ok = now;
             else if (now - last_ok > DEAD_MS) break;             /* gateway gone -> reconnect */

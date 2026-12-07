@@ -24,7 +24,8 @@ OUT = os.path.join(ROOT, "build", "dtc_text")
 LANG = {"en": 3, "tr": 4, "de": 5}[sys.argv[1] if len(sys.argv) > 1 else "en"]
 PREFER = ("dme8ff_r", "gszfbce", "dsc_g30n", "lmv_g11", "nbtevo")          # exact names known for the G30
 PLATFORM = ("g11", "g30", "g12", "g1x", "sp18", "bdc_g", "acsm5")          # then anything of the same platform
-ONLY = {0x12: ("dme8",)}                                                   # engine unit: MG1 family only
+ONLY = {0x12: ("dme8",), 0x13: ("dme8",)}                                  # engine units: MG1 family only
+RAW2 = os.path.join(ROOT, "work", "dtc", "faults_raw_2.tsv")              # the 37 addresses added with the full scan (2026-12-07)
 MAXLEN = 110
 
 REPL = {"°": " deg", "ß": "ss", "–": "-", "—": "-", "‘": "'", "’": "'", "“": '"', "”": '"',
@@ -48,7 +49,8 @@ def rank(variant):
 
 def main():
     by = collections.defaultdict(lambda: collections.defaultdict(list))
-    for line in io.open(RAW, encoding="utf-8"):
+    lines_in = list(io.open(RAW, encoding="utf-8")) + (list(io.open(RAW2, encoding="utf-8")) if os.path.exists(RAW2) else [])
+    for line in lines_in:
         r = line.rstrip("\n").split("\t")
         if len(r) < 6 or not r[LANG].strip():
             continue

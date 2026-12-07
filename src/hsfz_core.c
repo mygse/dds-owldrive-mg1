@@ -415,6 +415,30 @@ int hsfz_exchange(int fd, unsigned ecu, const unsigned char *uds, unsigned uds_s
     return -1;
 }
 
+/* ---- several values in one request (2026-12-07, package 12) ---- */
+unsigned hsfz_read_group(int fd, unsigned ecu, int obd, const hsfz_item *it, unsigned n, unsigned char *out, unsigned *refused) {
+    unsigned char req[16], pre[3], reply[96];
+    unsigned nrc = 0, i, pos, mask = 0, rl = 1, idl = obd ? 1u : 2u; int r;
+    *refused = 0;
+    if (!n || n > (obd ? 6u : 7u)) return 0;
+    req[0] = obd ? 0x01 : 0x22;
+    for (i = 0; i < n; ++i) { if (!obd) req[rl++] = (unsigned char)(it[i].id >> 8); req[rl++] = (unsigned char)it[i].id; }
+    pre[0] = (unsigned char)(req[0] + 0x40); pre[1] = req[1]; pre[2] = req[2];
+    r = hsfz_exchange(fd, ecu, req, rl, pre, 1 + idl, reply, sizeof reply, 600, &nrc);
+    if (r == -2) { if (nrc != 0x21) *refused = 1; return 0; }
+    if (r < 0) return 0;
+    pos = 1;
+    while (pos + idl <= (unsigned)r) {
+        const unsigned id = obd ? reply[pos] : (((unsigned)reply[pos] << 8) | reply[pos + 1]);
+        for (i = 0; i < n; ++i) if (it[i].id == id && !(mask & (1u << i))) break;
+        if (i == n || it[i].len > 4 || pos + idl + it[i].len > (unsigned)r) break;      /* not asked for, or cut short */
+        memcpy(out + 4 * i, reply + pos + idl, it[i].len);
+        mask |= 1u << i; pos += idl + it[i].len;
+    }
+    if (pos != (unsigned)r) *refused = 1;            /* the reply does not have the expected shape: do not build on it */
+    return mask;
+}
+
 /* ---- silent requests (2026-12-07) ----
  * The cable-free link carries one request at a time for all apps and waits up to 5 s for an answer. A request the
  * unit never answers would cost that on every round. After two failures in a row (a failure that took over a second

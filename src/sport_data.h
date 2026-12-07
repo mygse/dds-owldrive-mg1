@@ -32,6 +32,7 @@ typedef struct {
     int long_mg;                /* longitudinal acceleration, milli-g (+ = accelerating) */
     int lat_mg;                 /* lateral acceleration, milli-g (DME 22 4812; sign CAR-VERIFY); valid bit SP_LAT */
     int boost_peak_cpsi, torque_peak_Nm, hp_peak, oilt_peak_C, g_peak_mg;   /* session peaks */
+    int grouped;                /* 1 = the five plain values came in one request this round */
 } sport_frame;
 
 int sport_poll_run(const char *host, unsigned port, sport_frame *frame,

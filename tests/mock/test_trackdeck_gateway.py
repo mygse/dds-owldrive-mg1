@@ -31,6 +31,10 @@ OBD = {   # MG1: gauges (coolant/IAT/timing/boost/AFR/rail) moved to OBD + the t
 }
 
 
+GROUP_OK = True            # False: the unit refuses several PIDs in one request
+COUNT = {"g01": 0}
+
+
 def frame(ctrl, body):
     return struct.pack(">IH", len(body), ctrl) + body
 
@@ -69,6 +73,14 @@ def run_once(secs=12, shift=5500, reset_at=0):
                         did = (uds[1] << 8) | uds[2]
                         if did in DID:
                             rep = bytes([0x62, uds[1], uds[2]]) + DID[did]
+                    elif uds[0] == 0x01 and len(uds) > 2:                # several PIDs in one request
+                        COUNT["g01"] += 1
+                        el_ms = (time.monotonic() - start[0]) * 1000.0
+                        raws = dict(OBD); raws[0x0C] = RPM_RAW; raws[0x0D] = bytes([min(250, int(el_ms / 20))])
+                        if GROUP_OK and all(p in raws for p in uds[1:]):
+                            rep = bytes([0x41]) + b"".join(bytes([p]) + raws[p] for p in uds[1:])
+                        else:
+                            rep = bytes([0x7F, 0x01, 0x13])
                     elif uds[0] == 0x01 and len(uds) >= 2:
                         if uds[1] == 0x0C:
                             rep = bytes([0x41, 0x0C]) + RPM_RAW
@@ -103,8 +115,10 @@ def main():
         return kv.get(k, -999999)
 
     # --- Scenario 1: full run. Gauges decode; speed ramps 0->250 so its min/max must WIDEN. ---
+    global GROUP_OK
     print("== scenario 1: full run (decode + timer + min/max widen) ==")
     a = run_once(secs=12, shift=5500)
+    g1 = COUNT["g01"]
     checks = [
         ("connected",     g(a, "connected") == 1),
         ("boost 14.50psi (MAP)", g(a, "boost_cpsi") == 1450),
@@ -146,6 +160,22 @@ def main():
         ("R speed min 250 (post-reset)", g(b, "speed_lo") == 250),
         ("R speed max 250 (ramp wiped)", g(b, "speed_hi") == 250),
         ("R rpm re-seeded min==max", g(b, "rpm_lo") == 6000 and g(b, "rpm_hi") == 6000),
+    ]
+
+    print("\n== scenario 3: the unit refuses several PIDs in one request ==")
+    COUNT["g01"] = 0
+    GROUP_OK = False
+    c = run_once(secs=6, shift=5500)
+    GROUP_OK = True
+    print("grouped requests: answered run", g1, "refused run", COUNT["g01"])
+    checks += [
+        ("grouped requests in use", g1 >= 20),
+        ("G connected", g(c, "connected") == 1),
+        ("G one attempt, then single requests", COUNT["g01"] == 1),
+        ("G rpm 6000", g(c, "rpm") == 6000),
+        ("G boost / AFR / coolant", g(c, "boost_cpsi") == 1450 and g(c, "afr_x100") == 1470 and g(c, "cool_dC") == 860),
+        ("G trims", g(c, "stft_pct_x10") == 125 and g(c, "ltft_pct_x10") == -125),
+        ("G oil 2.50bar / trans 90.0", g(c, "oilp_cbar") == 250 and g(c, "trans_dC") == 900),
     ]
 
     fails = [n for n, ok in checks if not ok]
