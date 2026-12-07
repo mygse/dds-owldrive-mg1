@@ -415,11 +415,36 @@ int hsfz_exchange(int fd, unsigned ecu, const unsigned char *uds, unsigned uds_s
     return -1;
 }
 
+/* ---- silent requests (2026-12-07) ----
+ * The cable-free link carries one request at a time for all apps and waits up to 5 s for an answer. A request the
+ * unit never answers would cost that on every round. After two failures in a row (a failure that took over a second
+ * counts as two) the same request is skipped for 30 s; the first answer clears it. */
+enum { MUTE_N = 32, MUTE_MS = 30000 };
+static struct { unsigned key; unsigned char fails; uint64_t until; } s_mute[MUTE_N];
+static int mute_slot(unsigned key, int make) {
+    int i, free_i = -1;
+    for (i = 0; i < MUTE_N; ++i) { if (s_mute[i].key == key) return i; if (free_i < 0 && !s_mute[i].key) free_i = i; }
+    if (make && free_i >= 0) { s_mute[free_i].key = key; s_mute[free_i].fails = 0; s_mute[free_i].until = 0; return free_i; }
+    return -1;
+}
+static int mute_skip(unsigned key) { int i = mute_slot(key, 0); return i >= 0 && s_mute[i].until > hsfz_mono_ms(); }
+static void mute_note(unsigned key, int answered, uint64_t started) {
+    int i = mute_slot(key, !answered);
+    if (i < 0) return;
+    if (answered) { s_mute[i].key = 0; s_mute[i].fails = 0; s_mute[i].until = 0; return; }
+    s_mute[i].fails = (unsigned char)(s_mute[i].fails + (hsfz_mono_ms() - started > 1000u ? 2 : 1));
+    if (s_mute[i].fails >= 2) { s_mute[i].fails = 0; s_mute[i].until = hsfz_mono_ms() + MUTE_MS; }
+}
+
 int hsfz_read_did(int fd, unsigned ecu, unsigned did, unsigned char *out, unsigned cap) {
     unsigned char req[3] = {0x22,(unsigned char)(did>>8),(unsigned char)did};
     unsigned char pre[3] = {0x62,req[1],req[2]};
     unsigned char reply[160]; unsigned nrc;   /* holds large omnibus blocks, e.g. DME 0x402D = 100-byte payload */
-    int n = hsfz_exchange(fd, ecu, req, 3, pre, 3, reply, sizeof reply, 500, &nrc);
+    const unsigned key = 0x22000000u | ((ecu & 0xFFu) << 16) | (did & 0xFFFFu);
+    uint64_t t0 = hsfz_mono_ms(); int n;
+    if (mute_skip(key)) return -1;
+    n = hsfz_exchange(fd, ecu, req, 3, pre, 3, reply, sizeof reply, 500, &nrc);
+    if (hsfz_run_ok()) mute_note(key, n >= 3, t0);          /* a cancelled request says nothing about the unit */
     if (n < 3) return -1;
     { unsigned dl = (unsigned)n - 3; if (dl > cap) dl = cap; memcpy(out, reply + 3, dl); return (int)dl; }
 }
@@ -427,7 +452,11 @@ int hsfz_read_obd(int fd, unsigned ecu, unsigned pid, unsigned char *out, unsign
     unsigned char req[2] = {0x01,(unsigned char)pid};
     unsigned char pre[2] = {0x41,(unsigned char)pid};
     unsigned char reply[32]; unsigned nrc;
-    int n = hsfz_exchange(fd, ecu, req, 2, pre, 2, reply, sizeof reply, 400, &nrc);
+    const unsigned key = 0x01000000u | ((ecu & 0xFFu) << 16) | (pid & 0xFFu);
+    uint64_t t0 = hsfz_mono_ms(); int n;
+    if (mute_skip(key)) return -1;
+    n = hsfz_exchange(fd, ecu, req, 2, pre, 2, reply, sizeof reply, 400, &nrc);
+    if (hsfz_run_ok()) mute_note(key, n >= 2, t0);
     if (n < 2) return -1;
     { unsigned dl = (unsigned)n - 2; if (dl > cap) dl = cap; memcpy(out, reply + 2, dl); return (int)dl; }
 }
