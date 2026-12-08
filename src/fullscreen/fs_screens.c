@@ -6,7 +6,7 @@
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.23"   /* version of the full-screen line (renderer); bump with versions.json */
+#define VERSION "v2.27"   /* version of the full-screen line (renderer); bump with versions.json */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -359,10 +359,10 @@ static void sbar(fs_buf *b, int x0, int y, int lo, int hi, int step, const char 
 static void draw_sport(fs_buf *b, const fs_state *st) {
     const int *n = st->n; char t[32], p[16]; int cx = 720, cy = 262, R = 168, v = n[11], gx, gy, a;
     frame(b, st, "Sport Owl", "");
-    fx(t, sizeof t, n[0] / 10, 10); { int hi = n[12] > 0 ? n[12] : 25; sbar(b, 40, 140, 0, hi, hi == 25 ? 5 : 10, "psi", "BOOST", n[0] / 100, n[6] / 100, v & 1, t); }
+    fx(t, sizeof t, n[0] / 10, 10); { int hi = n[12] > 0 ? n[12] : 40; sbar(b, 40, 140, 0, hi, hi == 25 ? 5 : 10, "psi", "BOOST", n[0] / 100, n[6] / 100, v & 1, t); }
     snprintf(t, sizeof t, "%d", n[1]); sbar(b, 40, 340, 50, 150, 25, "\260C", "OIL TEMPERATURE", n[1], n[7], v & 2, t);
-    snprintf(t, sizeof t, "%d", n[2]); { int hi = n[13] > 0 ? n[13] : 800; sbar(b, 960, 140, 0, hi, hi / 4, "Nm", "TORQUE", n[2], n[8], v & 4, t); }
-    snprintf(t, sizeof t, "%d", n[3]); { int hi = n[14] > 0 ? n[14] : 800; sbar(b, 960, 340, 0, hi, hi / 4, "hp", "POWER", n[3], n[9], v & 8, t); }
+    snprintf(t, sizeof t, "%d", n[2]); { int hi = n[13] > 0 ? n[13] : 700; sbar(b, 960, 140, 0, hi, hi == 700 ? 100 : hi / 4, "Nm", "TORQUE", n[2], n[8], v & 4, t); }
+    snprintf(t, sizeof t, "%d", n[3]); { int hi = n[14] > 0 ? n[14] : 600; sbar(b, 960, 340, 0, hi, hi / 4, "hp", "POWER", n[3], n[9], v & 8, t); }
     fs_fill(b, cx - R - 16, cy, 2 * R + 32, 1, FAINT); fs_fill(b, cx, cy - R - 16, 1, 2 * R + 32, FAINT);
     fs_ring(b, cx, cy, R, 2, 0, 360, DIM); fs_ring(b, cx, cy, R * 2 / 3, 2, 0, 360, DIM); fs_ring(b, cx, cy, R / 3, 2, 0, 360, FAINT);
     fs_text(b, cx + 8, cy - R + 20, "0.9", 17, DIM, FS_LEFT); fs_text(b, cx + 8, cy - R * 2 / 3 + 20, "0.6", 17, DIM, FS_LEFT);

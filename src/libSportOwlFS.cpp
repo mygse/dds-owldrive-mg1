@@ -76,7 +76,7 @@ class SportOwlFS : public bmw::PluginApp {
         st.n[4] = gLong_; st.n[5] = gLat_;
         st.n[6] = f.boost_peak_cpsi; st.n[7] = f.oilt_peak_C; st.n[8] = f.torque_peak_Nm; st.n[9] = f.hp_peak;
         st.n[10] = f.g_peak_mg; st.n[11] = v;
-        { static const int kBoost[3] = {25, 35, 50}, kTq[5] = {400, 600, 800, 1000, 1200}, kHp[5] = {200, 400, 600, 800, 1000};
+        { static const int kBoost[3] = {40, 50, 60}, kTq[5] = {700, 800, 1000, 1200, 1400}, kHp[5] = {600, 800, 1000, 1200, 1400};
           bool grew = false;                         /* a value above the bar: next size, and remember it for this car */
           if (f.connected) {
               while (scale_[0] < 2 && f.boost_cpsi > kBoost[scale_[0]] * 100) { ++scale_[0]; grew = true; }
@@ -100,7 +100,7 @@ class SportOwlFS : public bmw::PluginApp {
 
     void loadScales() {
         scale_[0] = 0; scale_[1] = 0; scale_[2] = 0;
-        FILE *fp = fopen("/var/opt/hmi/data/ID5/Plugins/SportOwlFS/scales.prefs", "r");
+        FILE *fp = fopen("/var/opt/hmi/data/ID5/Plugins/SportOwlFS/scales2.prefs", "r");
         if (!fp) return;
         int a = fgetc(fp), b = fgetc(fp), c = fgetc(fp); fclose(fp);
         if (a >= '0' && a <= '2') scale_[0] = (unsigned char)(a - '0');
@@ -108,7 +108,7 @@ class SportOwlFS : public bmw::PluginApp {
         if (c >= '0' && c <= '4') scale_[2] = (unsigned char)(c - '0');
     }
     void saveScales() {
-        FILE *fp = fopen("/var/opt/hmi/data/ID5/Plugins/SportOwlFS/scales.prefs", "w");
+        FILE *fp = fopen("/var/opt/hmi/data/ID5/Plugins/SportOwlFS/scales2.prefs", "w");
         if (!fp) return;
         fputc('0' + scale_[0], fp); fputc('0' + scale_[1], fp); fputc('0' + scale_[2], fp); fputc('\n', fp); fclose(fp);
     }

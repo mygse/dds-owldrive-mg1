@@ -443,7 +443,12 @@ unsigned hsfz_read_group(int fd, unsigned ecu, int obd, const hsfz_item *it, uns
  * The cable-free link carries one request at a time for all apps and waits up to 5 s for an answer. A request the
  * unit never answers would cost that on every round. After two failures in a row (a failure that took over a second
  * counts as two) the same request is skipped for 30 s; the first answer clears it. */
-enum { MUTE_N = 32, MUTE_MS = 30000 };
+enum { MUTE_N = 32, MUTE_MS = 30000, MUTE_KNOWN_MS = 1500, GOOD_N = 64 };
+/* requests that answered at least once since iDrive started: these exist on this car, so a failure is a hiccup
+ * and they are skipped only briefly (car 2026-12-08: torque gone for long stretches, xDrive values blank after a switch) */
+static unsigned s_good[GOOD_N]; static unsigned s_good_n;
+static int good_has(unsigned key) { unsigned i; for (i = 0; i < s_good_n; ++i) if (s_good[i] == key) return 1; return 0; }
+static void good_add(unsigned key) { if (!good_has(key) && s_good_n < (unsigned)GOOD_N) s_good[s_good_n++] = key; }
 static struct { unsigned key; unsigned char fails; uint64_t until; } s_mute[MUTE_N];
 static int mute_slot(unsigned key, int make) {
     int i, free_i = -1;
@@ -453,11 +458,13 @@ static int mute_slot(unsigned key, int make) {
 }
 static int mute_skip(unsigned key) { int i = mute_slot(key, 0); return i >= 0 && s_mute[i].until > hsfz_mono_ms(); }
 static void mute_note(unsigned key, int answered, uint64_t started) {
-    int i = mute_slot(key, !answered);
+    int i;
+    if (answered) good_add(key);
+    i = mute_slot(key, !answered);
     if (i < 0) return;
     if (answered) { s_mute[i].key = 0; s_mute[i].fails = 0; s_mute[i].until = 0; return; }
     s_mute[i].fails = (unsigned char)(s_mute[i].fails + (hsfz_mono_ms() - started > 1000u ? 2 : 1));
-    if (s_mute[i].fails >= 2) { s_mute[i].fails = 0; s_mute[i].until = hsfz_mono_ms() + MUTE_MS; }
+    if (s_mute[i].fails >= 2) { s_mute[i].fails = 0; s_mute[i].until = hsfz_mono_ms() + (good_has(key) ? MUTE_KNOWN_MS : MUTE_MS); }
 }
 
 int hsfz_read_did(int fd, unsigned ecu, unsigned did, unsigned char *out, unsigned cap) {

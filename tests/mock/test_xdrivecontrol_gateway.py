@@ -62,6 +62,9 @@ def handle(req, st):
             nm = int(st["nm"])
             return [bytes([0x62, 0xa1, 0x55, (nm >> 8) & 0xFF, nm & 0xFF])]
         if uds[:3] == b"\x2e\xdb\xe1" and len(uds) >= 4:     # THE control write
+            if st.get("busy", 0) > 0:                       # busyRepeatRequest for the first N attempts
+                st["busy"] -= 1
+                return [nrc(0x2e, 0x21)]
             if st.get("write_nrc") is not None:
                 return [nrc(0x2e, st["write_nrc"])]
             reps = []
@@ -74,6 +77,8 @@ def handle(req, st):
     elif ecu == DME:
         if uds[:2] == b"\x01\x0d":                           # OBD vehicle speed km/h
             return [bytes([0x41, 0x0d, int(st["speed"]) & 0xFF])]
+        if uds[:3] == b"\x22\x55\x42" and st.get("sel") is not None:   # selector position as the engine unit sees it
+            return [bytes([0x62, 0x55, 0x42, st["sel"] & 0xFF])]
     elif ecu == EGS:
         if uds[:3] == b"\x22\xda\x2e":                       # gear/park state
             p = st["park"]
@@ -209,6 +214,30 @@ def main():
     expect("S7 rc=-1", rc == -1)
     expect("S7 says stationary+Park required", "stationary" in out.lower() and "park" in out.lower())
     expect("S7 NO write (safety)", not wrote_2e(reqs))
+
+    # S7b..S7e: the development car's gearbox unit (measured 2026-12-08): P = 00 00, and the engine unit says 04 ----
+    reqs, rc, out = run("set", 0, base(lmv=1, nm=100, speed=0, park=(0, 0), sel=4))
+    print("[S7b] SET RWD, gearbox 00 00 + engine unit P:", repr(out), "rc=%s" % rc)
+    expect("S7b write sent", wrote_2e(reqs))
+    expect("S7b asked the engine unit for the selector", sent(reqs, DME, b"\x22\x55\x42"))
+    for tag, park, sel in (("S7c gearbox 00 00 but engine unit says D", (0, 0), 5), ("S7d gearbox 00 00, engine unit silent", (0, 0), None),
+                           ("S7e N = 02 02", (2, 2), 1), ("S7f R = 01 01", (1, 1), 2), ("S7g D = 03 03", (3, 3), 5)):
+        reqs, rc, out = run("set", 0, base(lmv=1, speed=0, park=park, sel=sel))
+        print("[%s]" % tag, repr(out), "rc=%s" % rc)
+        expect(tag + ": refused", rc == -1 and "park" in out.lower())
+        expect(tag + ": NO write (safety)", not wrote_2e(reqs))
+    reqs, rc, out = run("set", 0, base(lmv=1, speed=7, park=(0, 0), sel=4))
+    expect("S7h rolling in P-reading: NO write (safety)", rc == -1 and not wrote_2e(reqs))
+
+    # S7i / S7j: the DSC answers 'busy' (NRC 21, car 2026-12-08) ----------------------------------
+    reqs, rc, out = run("set", 0, base(lmv=1, nm=100, speed=0, park=(0, 6), busy=2))
+    print("[S7i] busy twice, then accepted:", repr(out), "rc=%s" % rc)
+    expect("S7i confirmed after two busy answers", rc == 0 and "confirmed" in out.lower())
+    expect("S7i three write attempts", len(wrote_2e(reqs)) == 3)
+    reqs, rc, out = run("set", 0, base(lmv=1, nm=100, speed=0, park=(0, 6), busy=99))
+    print("[S7j] always busy:", repr(out), "rc=%s" % rc)
+    expect("S7j gives up with a busy message", rc == -1 and "busy" in out.lower())
+    expect("S7j six write attempts, no more", len(wrote_2e(reqs)) == 6)
 
     # S8 SET AWD when already AWD -> no-op --------------------------------------------------------
     reqs, rc, out = run("set", 1, base(lmv=1))

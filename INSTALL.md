@@ -101,6 +101,7 @@ These are terminal commands. Typed at Python's own `>>>` prompt they give "Synta
 |---|---|
 | "Windows protected your PC" | More info, then Run anyway. |
 | The page does not open | Copy the address from the text window into your browser. |
+| The Bavarian SSH Client stops at "Opening the debug gate" with "connection was forcibly closed" | Close it and start it again with **Run as administrator**. |
 | The check cannot reach the head unit | Is the cable in, iDrive awake, and SSH enabled since the last head-unit restart? |
 | "SyntaxError: invalid syntax" after `cd installer` | You are inside Python. Close it and use Terminal or PowerShell, or use the Windows program instead. |
 | The library install fails with a build error | Your Python is probably too new for the pinned libraries. Use Python 3.11, or the Windows program. |

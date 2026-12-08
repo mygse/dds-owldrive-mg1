@@ -10,7 +10,9 @@ extern "C" {
 /* Gauge indices (bit i in frame.valid = gauge i is fresh). The TD_LOAD..TD_LTFT block is the
  * Tune/Fueling page (all standard OBD mode-01). */
 enum { TD_BOOST, TD_AFR, TD_COOL, TD_TRANS, TD_IAT, TD_OILP, TD_RAIL, TD_TIMING, TD_RPM, TD_SPEED,
-       TD_LOAD, TD_TPS, TD_MAF, TD_STFT, TD_LTFT, TD_N };
+       TD_LOAD, TD_TPS, TD_MAF, TD_STFT, TD_LTFT,
+       TD_OILT,   /* engine oil temperature (appended 2026-12-08) */
+       TD_N };
 
 /* Timer states. */
 enum { TD_T_IDLE = 0, TD_T_ARMED = 1, TD_T_RUNNING = 2, TD_T_DONE = 3 };
@@ -27,6 +29,7 @@ typedef struct {
     int trans_dC;      /* transmission temp, deci-°C */
     int iat_dC;        /* intake-air temp, deci-°C */
     int oilp_cbar;     /* oil pressure, centi-bar */
+    int oilt_dC;       /* engine oil temperature, deci-degC (engine unit 22 5822, raw - 60) */
     int rail_cbar;     /* rail pressure, centi-bar */
     int timing_ddeg;   /* ignition timing, deci-deg BTDC (signed) */
     unsigned rpm;      /* engine rpm */

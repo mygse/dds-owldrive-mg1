@@ -14,6 +14,7 @@ DID = {   # MG1: only oil press (DME 0xF02C) + trans temp (EGS 0xda12) are direc
     0xF02C: bytes([0, 0, 0, 0, 0, 0, 0x09, 0xC4, 0, 0, 0, 0]),  # P_OEL_IST @6 = 2500 hPa -> oil 2.50 bar
     0x586F: bytes([0x09, 0xC4]),  # OELDRUCK s16 hPa = 2500 -> oil 2.50 bar (plain read used since 2026-12-04)
     0xD9D0: bytes([130]),         # EGS STAT_OEL_TEMP u8 130-40 -> trans 90.0 C
+    0x5822: bytes([165]),         # engine oil temperature u8 165-60 -> 105.0 C
 }
 RPM_RAW = bytes([0x5D, 0xC0])     # 24000 -> 6000 rpm
 OBD = {   # MG1: gauges (coolant/IAT/timing/boost/AFR/rail) moved to OBD + the tune PIDs
@@ -127,6 +128,7 @@ def main():
         ("trans 90.0",     g(a, "trans_dC") == 900),
         ("IAT 27.0",       g(a, "iat_dC") == 270),
         ("oil 2.50bar",    g(a, "oilp_cbar") == 250),
+        ("oil temp 105.0", g(a, "oilt_dC") == 1050),
         ("rail 150.0bar",  g(a, "rail_cbar") == 15000),
         ("timing 15.0",    g(a, "timing_ddeg") == 150),
         ("rpm 6000",       g(a, "rpm") == 6000),

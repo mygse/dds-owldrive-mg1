@@ -44,12 +44,12 @@ int main(int argc, char **argv) {
            "oilp_cbar=%d rail_cbar=%d timing_ddeg=%d rpm=%u speed_kph=%d long_mg=%d long_peak_mg=%d "
            "boost_peak_cpsi=%d t_0_60_ms=%u t_0_100_ms=%u t_quarter_ms=%u quarter_trap_kph=%d "
            "timer_state=%d shift=%d "
-           "load_pct_x10=%d tps_pct_x10=%d maf_cgs=%d stft_pct_x10=%d ltft_pct_x10=%d\n",
+           "load_pct_x10=%d tps_pct_x10=%d maf_cgs=%d stft_pct_x10=%d ltft_pct_x10=%d oilt_dC=%d\n",
            F.connected, F.valid, F.boost_cpsi, F.afr_x100, F.cool_dC, F.trans_dC, F.iat_dC,
            F.oilp_cbar, F.rail_cbar, F.timing_ddeg, F.rpm, F.speed_kph, F.long_mg, F.long_peak_mg,
            F.boost_peak_cpsi, F.t_0_60_ms, F.t_0_100_ms, F.t_quarter_ms, F.quarter_trap_kph,
            F.timer_state, F.shift,
-           F.load_pct_x10, F.tps_pct_x10, F.maf_cgs, F.stft_pct_x10, F.ltft_pct_x10);
+           F.load_pct_x10, F.tps_pct_x10, F.maf_cgs, F.stft_pct_x10, F.ltft_pct_x10, F.oilt_dC);
     printf("mm speed_lo=%d speed_hi=%d speed_seen=%d rpm_lo=%d rpm_hi=%d boost_lo=%d boost_hi=%d "
            "cool_lo=%d cool_hi=%d\n",
            F.mm[TD_SPEED].lo, F.mm[TD_SPEED].hi, F.mm[TD_SPEED].seen,

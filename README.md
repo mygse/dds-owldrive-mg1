@@ -53,18 +53,16 @@
 
 | Version | Date | In short | On the car |
 | --- | --- | --- | --- |
-| **v2.23** | 2026-12-07 | Touch in the full-screen apps: the keys can be tapped | not yet tested |
-| **v2.22** | 2026-12-07 | One Tuning Owl for 3, 4, 6 and 8 cylinders; new two-column knock page | not yet tested |
-| **v2.21** | 2026-12-07 | Sport, Engine and Track Owl read several values per request: faster refresh | not yet tested |
-| **v2.20** | 2026-12-07 | Health Owl: Primary scan (12 main units) and Full scan (76 addresses) | not yet tested |
-| **v2.19** | 2026-12-07 | An unanswered request is skipped for 30 s instead of slowing every round | not yet tested |
-| **v2.18** | 2026-12-06 | Cable-free link opens once at iDrive start: shorter wait for the first values | not yet tested |
-| **v2.17** | 2026-12-06 | Cable-free first in every app, no background reading, Tuning Owl SPEED key | not yet tested |
-| **v2.16** | 2026-12-06 | Other MG1 engines recognised, 25 psi boost bar, screen size from the installer | not yet tested |
-| **v2.10** | 2026-12-04 | Oil values, g-meter from the engine unit, apps open on page entry | tested |
+| **v2.27** | 2026-12-08 | A short hiccup no longer blanks a value for 30 seconds | not yet tested |
+| **v2.26** | 2026-12-08 | Track Owl: engine oil temperature | not yet tested |
+| **v2.25** | 2026-12-08 | xDrive Owl: the rear-wheel drive switch works; Sport Owl bars 40 psi / 700 Nm / 600 hp | tested |
+| **v2.23** | 2026-12-07 | Touch in the full-screen apps; Windows installer without Python | tested |
+| **v2.22** | 2026-12-07 | One Tuning Owl for 3, 4, 6 and 8 cylinders (V8 from BMW's files only) | tested on a six-cylinder |
+| **v2.21** | 2026-12-07 | Sport, Engine and Track Owl read several values per request | tested |
+| **v2.20** | 2026-12-07 | Health Owl: Primary scan and Full scan | tested |
+| **v2.16 to v2.19** | 2026-12-06 | Cable-free first, faster start, other MG1 engines recognised | tested |
 
-The full list is in [CHANGELOG.md](CHANGELOG.md). Builds marked "not yet tested" passed the host tests and the HMI
-emulator; the car test follows.
+The full list is in [CHANGELOG.md](CHANGELOG.md). "Tested" means driven on the development car.
 
 ## Why OwlDrive
 
@@ -138,7 +136,7 @@ The sport display: four bars and a g-meter.
 
 - Boost, oil temperature, torque and power, each with a mark at its highest value.
 - G-meter from the car's own acceleration signals, with the peak shown.
-- The boost bar ends at 25 psi. It, and the torque and power bars, move to a larger scale when your car shows more.
+- The bars start at 40 psi, 700 Nm and 600 hp and move to a larger scale when your car shows more.
 
 ### Track Owl
 
@@ -146,7 +144,7 @@ The sport display: four bars and a g-meter.
 
 Eight gauges, and you choose what each one shows.
 
-- Pick each gauge from a list of twelve values, on the screen.
+- Pick each gauge from a list of values, on the screen; engine oil temperature is one of them.
 - A peak mark on every gauge, with a reset key.
 - Six colours.
 
@@ -234,7 +232,8 @@ identification 0F26B4), ZF 8HP automatic, xDrive.
 | Cable-free reading in every app | Proven on that car |
 | Oil temperature and pressure, air mass, xDrive torque values while driving | Proven on that car |
 | The installer | Proven on that car |
-| The newest additions in this repository: finding the car's control units, the engine-unit check and the cylinder count taken from it, the rear-wheel drive key in the full-screen app, growing bar and rev-ring sizes, the g-meter from the engine unit, the screen size passed to the full-screen apps | Built and tested against simulated control units, not yet driven |
+| Everything up to v2.25, including the rear-wheel drive switch of xDrive Owl (with the ENET cable) | Proven on that car |
+| The two newest changes, v2.26 and v2.27 (see What's new) | Tested against simulated control units, not yet driven |
 | Any other engine unit, a four-cylinder, a car without xDrive | Not tested on a car |
 
 - Launch Owl, Health Owl and the installer do not depend on the engine.

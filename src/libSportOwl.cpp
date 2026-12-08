@@ -66,8 +66,8 @@ class SportOwl : public bmw::PluginApp {
         if (scaleImg_[k] != id) { updateModel(model, bmw::ImageID(id)); scaleImg_[k] = id; }
     }
     void loadScales() {
-        scale_[0] = 0; scale_[1] = 2; scale_[2] = 3;            /* 25 psi, 800 Nm, 800 hp until the car shows more */
-        FILE *fp = fopen("/var/opt/hmi/data/ID5/Plugins/SportOwl/scales.prefs", "r");
+        scale_[0] = 0; scale_[1] = 0; scale_[2] = 0;            /* 40 psi, 700 Nm, 600 hp until the car shows more */
+        FILE *fp = fopen("/var/opt/hmi/data/ID5/Plugins/SportOwl/scales2.prefs", "r");
         if (!fp) return;
         int a = fgetc(fp), b = fgetc(fp), c = fgetc(fp); fclose(fp);
         if (a >= '0' && a <= '2') scale_[0] = (unsigned char)(a - '0');
@@ -75,7 +75,7 @@ class SportOwl : public bmw::PluginApp {
         if (c >= '0' && c <= '4') scale_[2] = (unsigned char)(c - '0');
     }
     void saveScales() {
-        FILE *fp = fopen("/var/opt/hmi/data/ID5/Plugins/SportOwl/scales.prefs", "w");
+        FILE *fp = fopen("/var/opt/hmi/data/ID5/Plugins/SportOwl/scales2.prefs", "w");
         if (!fp) return;
         fputc('0' + scale_[0], fp); fputc('0' + scale_[1], fp); fputc('0' + scale_[2], fp); fputc(10, fp); fclose(fp);
     }
@@ -121,9 +121,9 @@ class SportOwl : public bmw::PluginApp {
         char b[64];
         int ok;
         /* bar sizes: a value above the bar moves it to the next size, remembered for this car */
-        static const int kBoost[3] = {25, 35, 50}, kTq[5] = {400, 600, 800, 1000, 1200}, kHp[5] = {200, 400, 600, 800, 1000};
-        static const unsigned kBoostImg[3] = {62320u, 62321u, 62300u}, kTqImg[5] = {62330u, 62331u, 62302u, 62332u, 62333u},
-                              kHpImg[5] = {62340u, 62341u, 62342u, 62303u, 62343u};
+        static const int kBoost[3] = {40, 50, 60}, kTq[5] = {700, 800, 1000, 1200, 1400}, kHp[5] = {600, 800, 1000, 1200, 1400};
+        static const unsigned kBoostImg[3] = {62322u, 62300u, 62323u}, kTqImg[5] = {62334u, 62302u, 62332u, 62333u, 62335u},
+                              kHpImg[5] = {62342u, 62303u, 62343u, 62344u, 62345u};
         if (f.connected) {
             bool grew = false;
             while (scale_[0] < 2 && f.boost_cpsi > kBoost[scale_[0]] * 100) { ++scale_[0]; grew = true; }

@@ -1,8 +1,8 @@
 /* trackdial_render.c — per-app frame mapping for the graphical TrackOwl (perf cluster). Picks the
- * track_frame field + validity bit per CATALOG sensor (TD_CAT = 16); the literal-divisor step/format math
+ * track_frame field + validity bit per CATALOG sensor (TD_CAT = 17); the literal-divisor step/format math
  * is in the GENERATED trackdial_tables.c (build/gauge_dial_gen.py). Integer-only. The plugin calls
  * compute() with a CATALOG index (the sensor the user assigned to a tile), not a tile index. Catalog order =
- * TD_NAMES: BOOST,RPM,SPEED,OILPRESS,COOLANT,TRANS,INTAKE,AFR,RAIL,LOAD,THROTTLE,TIMING,G FORCE,FUEL ST,FUEL LT,PEAK BOOST. */
+ * TD_NAMES: BOOST,RPM,SPEED,OILPRESS,COOLANT,TRANS,INTAKE,AFR,RAIL,LOAD,THROTTLE,TIMING,G FORCE,FUEL ST,FUEL LT,PEAK BOOST,OIL TEMP. */
 #include "trackdial_render.h"
 #include "trackdial_tables.h"
 #include <stdio.h>
@@ -24,13 +24,14 @@ static long td_raw(const track_frame *f, unsigned i) {
         case 12: return (long)f->long_mg;      /* G FORCE (milli-g, from the speed derivative) */
         case 13: return (long)f->stft_pct_x10; /* FUEL ST (deci-%) */
         case 14: return (long)f->ltft_pct_x10; /* FUEL LT (deci-%) */
+        case 16: return (long)f->oilt_dC;      /* OIL TEMP (deci-C) */
         default: return (long)f->boost_peak_cpsi; /* 15 PEAK BOOST (centi-psi, session) */
     }
 }
 static const unsigned td_bit[TD_CAT] = {
     TD_BOOST, TD_RPM, TD_SPEED, TD_OILP, TD_COOL, TD_TRANS, TD_IAT, TD_AFR,
     TD_RAIL, TD_LOAD, TD_TPS, TD_TIMING,
-    TD_SPEED /* g needs speed */, TD_STFT, TD_LTFT, TD_BOOST /* peak */ };
+    TD_SPEED /* g needs speed */, TD_STFT, TD_LTFT, TD_BOOST /* peak */, TD_OILT };
 
 int trackdial_compute(const track_frame *f, unsigned i, unsigned *step, char *txt, unsigned cap) {
     if (i >= (unsigned)TD_CAT) { *step = 0; if (cap) txt[0] = 0; return 0; }

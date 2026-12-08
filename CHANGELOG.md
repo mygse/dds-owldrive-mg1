@@ -4,15 +4,36 @@ Full-screen apps carry one version number (v2.xx, shown at the top right of ever
 their own (v1.xx). Newest first.
 
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
-Everything marked **not yet tested on the car** passed the host tests and the HMI emulator only.
+Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
 
-## v2.23 — 2026-12-07 · not yet tested on the car
+## v2.27 — 2026-12-08 · not yet tested on the car
+
+- A value that normally answers is no longer left blank for 30 seconds after two failed reads in a row; it is asked
+  again after 1.5 seconds. This should stop Sport Owl losing torque and power now and then, and xDrive Owl's values
+  staying blank right after a switch. Both were seen on the car with v2.25.
+
+## v2.26 — 2026-12-08 · not yet tested on the car
+
+- Track Owl: engine oil temperature can be chosen for a gauge ("OIL TEMP"), in both versions.
+
+## v2.25 — 2026-12-08 · tested on the car
+
+- xDrive Owl: the rear-wheel drive switch works on the car. The request is repeated when the stability-control unit
+  answers "busy".
+- Sport Owl: the bars start at 40 psi, 700 Nm and 600 hp, and still grow when the car shows more.
+
+## v2.24 — 2026-12-08 · tested on the car
+
+- xDrive Owl: the Park check now matches what the development car's gearbox unit reports. Before, the switch always
+  answered "Needs the car stationary and in Park". The engine unit has to confirm Park as well.
+
+## v2.23 — 2026-12-07 · tested on the car 2026-12-08
 
 - Installer: a Windows program that needs no Python (see the release page), and an [installation guide](INSTALL.md).
 - Touch in the full-screen apps: the keys at the bottom can be tapped. The key row is now centred and every key keeps
   its place and width on all pages of an app. The controller works as before.
 
-## v2.22 — 2026-12-07 · not yet tested on the car
+## v2.22 — 2026-12-07 · tested on the car 2026-12-08
 
 - One Tuning Owl for three, four, six and eight cylinders. The knock page shows the cylinders in two columns, half
   in each, and leaves out cylinders the engine does not have.
@@ -21,7 +42,7 @@ Everything marked **not yet tested on the car** passed the host tests and the HM
   V8 car has run it yet. If you own an F90 M5, M550i or 750i with iDrive 6, a photo of the probe page would help.
 - Menu-page Tuning Owl v1.12.
 
-## v2.21 — 2026-12-07 · not yet tested on the car
+## v2.21 — 2026-12-07 · tested on the car 2026-12-08
 
 - Sport Owl, Engine Owl and Track Owl ask for several values in one request from the second round on. A round needs
   2-3 requests instead of 6-9, so the values refresh faster. The first round, and every round after a refusal by the
@@ -32,25 +53,25 @@ Everything marked **not yet tested on the car** passed the host tests and the HM
 - Health Owl menu page: the status line names the two scans.
 - Menu-page apps: Health, Tuning, Sport and Track Owl v1.11.
 
-## v2.20 — 2026-12-07 · not yet tested on the car
+## v2.20 — 2026-12-07 · tested on the car 2026-12-08
 
 - Health Owl: **Primary scan** (the twelve main control units: engine, second engine unit, gearbox, stability
   control, body, airbag, steering, transfer case, instrument cluster, gateway, gear selector, high-voltage battery)
   and **Full scan** (all 76 addresses BMW lists for these cars). The units a full scan finds are remembered.
 
-## v2.19 — 2026-12-07 · not yet tested on the car
+## v2.19 — 2026-12-07 · tested on the car 2026-12-08
 
 - A request that fails twice in a row is skipped for 30 seconds, so one unanswered request cannot slow down the
   shared cable-free link round after round.
 
-## v2.18 — 2026-12-06 · not yet tested on the car
+## v2.18 — 2026-12-06 · tested on the car 2026-12-08
 
 - The cable-free link is opened once, about 12 seconds after iDrive starts, and stays open. An app only attaches to
   it, which shortens the wait for the first values.
 - Probe page shows the time of every request.
 - Sport Owl: peak marks are dimmed while a value is not live.
 
-## v2.17 — 2026-12-06 · not yet tested on the car
+## v2.17 — 2026-12-06 · tested on the car 2026-12-08
 
 - Every app tries the cable-free link first. The cable port is used only if the link fails. (The xDrive switch still
   needs the cable.)
@@ -58,7 +79,7 @@ Everything marked **not yet tested on the car** passed the host tests and the HM
   stops when you leave, so apps do not hold each other up.
 - Tuning Owl: SPEED key with four refresh modes and the measured refresh rate on the live page.
 
-## v2.16 — 2026-12-06 · not yet tested on the car
+## v2.16 — 2026-12-06 · tested on the car 2026-12-08
 
 - Other MG1 engine units are recognised by their identification (B38, B48, B58, first and second generation). The
   cylinder count follows the engine. Units checked only in BMW's files show a notice.

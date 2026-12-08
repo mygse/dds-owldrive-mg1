@@ -25,6 +25,8 @@ static int decode_gauge(unsigned did, const unsigned char *p, int dl, track_fram
         L->oilp_cbar = r / 10; return TD_OILP;                 /* MG1 0xF02C @6 oil press hPa -> centi-bar */
     case 0x586f: if (dl < 2) return -1; r = (p[0]<<8)|p[1]; if (r >= 0x8000) r -= 0x10000;
         L->oilp_cbar = r / 10; return TD_OILP;                 /* OELDRUCK s16 hPa (plain 22 read; F02C is a routine) */
+    case 0x5822: if (dl < 1) return -1;
+        L->oilt_dC = ((int)p[0] - 60) * 10; return TD_OILT;     /* TEMP_OEL u8 raw-60 degC */
     case 0xd9d0: if (dl < 1 || p[0] == 0) return -1;           /* raw 0 = empty reply, was drawn as -40 C (car 2026-12-04) */
         L->trans_dC = ((int)p[0] - 40) * 10; return TD_TRANS;  /* EGS 0xD9D0 STAT_OEL_TEMP u8 -40 C (0xda12 was legacy/dead) */
     }
@@ -63,6 +65,7 @@ static int td_val(const track_frame *L, int idx) {
     case TD_TRANS:  return L->trans_dC;
     case TD_IAT:    return L->iat_dC;
     case TD_OILP:   return L->oilp_cbar;
+    case TD_OILT:   return L->oilt_dC;
     case TD_RAIL:   return L->rail_cbar;
     case TD_TIMING: return L->timing_ddeg;
     case TD_RPM:    return (int)L->rpm;
@@ -86,7 +89,7 @@ int td_shift_level(unsigned rpm, unsigned shift_rpm) {
 
 int trackdeck_poll_run(const char *host, unsigned port, track_frame *frame,
                        volatile sig_atomic_t *running, unsigned shift_rpm, volatile sig_atomic_t *reset) {
-    static const unsigned gdids[] = {0x586f, 0xd9d0};   /* F02C dropped: refused on the car (NRC 31) */   /* DME oil press (0xF02C) + EGS trans-oil temp (0xD9D0) */
+    static const unsigned gdids[] = {0x586f, 0xd9d0, 0x5822};   /* F02C dropped: refused on the car (NRC 31) */   /* DME oil press (0xF02C) + EGS trans-oil temp (0xD9D0) */
     static const unsigned ngd = sizeof gdids / sizeof gdids[0];
     /* DME trans-temp FALLBACK probes (CAR-VERIFY), tried ONLY when the EGS 0xD9D0 primary is stale (over-MOST /
      * no-EGS / EGS NRC). 0x4150 = STAT_GETRIEBETMP_WERT, RES_0X4150_D off20, s16, raw*0.1-273.14 C (SGBD-grounded
@@ -225,14 +228,14 @@ int trackdeck_poll_run(const char *host, unsigned port, track_frame *frame,
             /* ---- freshness -> valid bitmask ---- */
             L.valid = 0;
             for (i = 0; i < TD_N; ++i) {
-                unsigned limit = (i == TD_COOL || i == TD_TRANS || i == TD_IAT) ? TEMP_STALE_MS : STALE_MS;
+                unsigned limit = (i == TD_COOL || i == TD_TRANS || i == TD_IAT || i == TD_OILT) ? TEMP_STALE_MS : STALE_MS;
                 if (last_ms[i] && now - last_ms[i] < limit) L.valid |= 1u << i;
             }
 
             /* ---- publish (seqlock) ---- */
             frame->seq++;                       /* odd: write in progress */
             frame->boost_cpsi = L.boost_cpsi; frame->afr_x100 = L.afr_x100; frame->cool_dC = L.cool_dC;
-            frame->trans_dC = L.trans_dC; frame->iat_dC = L.iat_dC; frame->oilp_cbar = L.oilp_cbar;
+            frame->trans_dC = L.trans_dC; frame->iat_dC = L.iat_dC; frame->oilp_cbar = L.oilp_cbar; frame->oilt_dC = L.oilt_dC;
             frame->rail_cbar = L.rail_cbar; frame->timing_ddeg = L.timing_ddeg; frame->rpm = L.rpm;
             frame->speed_kph = L.speed_kph;
             frame->load_pct_x10 = L.load_pct_x10; frame->tps_pct_x10 = L.tps_pct_x10; frame->maf_cgs = L.maf_cgs;

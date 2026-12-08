@@ -52,8 +52,19 @@ static int stationary_parked(int fd) {
     if (hsfz_exchange(fd, DME, spd, 2, spd_a, 2, r, sizeof r, 350, &nrc) < 3 || r[2] != 0) return 0; /* must be 0 km/h */
     int n = hsfz_exchange(fd, EGS, prk, 3, prk_a, 3, r, sizeof r, 350, &nrc);
     if (n < 5) return 0;
-    /* G30 EGS DA2E: in Park reply[3]==0 (selector) and reply[4] is the park-confirm state (6 engine-off / 1 running). */
-    return r[3] == 0 && (r[4] == 6 || r[4] == 1);
+    /* EGS DA2E in Park: reply[3] == 0 (selector). reply[4] differs by gearbox unit:
+     *  - 6 (engine off) / 1 (running): the units the upstream rule was written for;
+     *  - 0: the development car (EGS 0F21D0), measured 2026-12-08: P = 00 00, R = 01 01, N = 02 02, D = 03 03.
+     * Because 00 00 is also what an empty answer would look like, that case needs a second witness: the engine
+     * unit's selector position 22 5542, measured on the same car as P = 04 (R = 02, N = 01, D = 05). */
+    if (r[3] != 0) return 0;
+    if (r[4] == 6 || r[4] == 1) return 1;
+    if (r[4] == 0) {
+        const unsigned char sel[] = {0x22,0x55,0x42}, sel_a[] = {0x62,0x55,0x42};
+        unsigned char q[8];
+        if (hsfz_exchange(fd, DME, sel, 3, sel_a, 3, q, sizeof q, 350, &nrc) >= 4 && q[3] == 0x04) return 1;
+    }
+    return 0;
 }
 
 /* ---- public entry: ACTION_STATUS, or ACTION_SET with value 0=RWD / 1=AWD ---- */
@@ -92,7 +103,14 @@ int xdrive_g30_run(const char *host, unsigned port, int action, unsigned value, 
         unsigned char r[16];
         const unsigned char req[] = {0x2e,0xdb,0xe1,(unsigned char)value}, ack[] = {0x6e,0xdb,0xe1};
         const struct timespec pause = {0, 250000000};
-        int n = hsfz_exchange(fd, DSC, req, 4, ack, 3, r, sizeof r, 2400, &nrc);
+        int n = -1, tries;
+        for (tries = 0; tries < 6; ++tries) {          /* NRC 21 = busy, repeat the request (car 2026-12-08) */
+            const struct timespec again = {0, 500000000};
+            n = hsfz_exchange(fd, DSC, req, 4, ack, 3, r, sizeof r, 2400, &nrc);
+            if (!(n == -2 && nrc == 0x21)) break;
+            nanosleep(&again, 0);
+        }
+        if (n == -2 && nrc == 0x21) { hsfz_emit(out, cap, &pos, "DSC is busy (NRC 21, %d tries). Close other diagnostic tools and try again.", tries); xdrive_close(fd); return -1; }
         if (n == -2) { hsfz_emit(out, cap, &pos, "DSC refused the request (NRC %02X).", nrc); xdrive_close(fd); return -1; }
         uint64_t deadline = hsfz_mono_ms() + 2000; int now = -1;
         while (hsfz_mono_ms() < deadline) { now = lmv_active(fd, &nrc); if (now == (int)value) break; nanosleep(&pause, 0); }
