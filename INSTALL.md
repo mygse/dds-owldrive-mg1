@@ -10,7 +10,7 @@ Contents: [What you need](#what-you-need) · [Windows](#windows) · [The install
 ## What you need
 
 - A BMW with the NBT Evo head unit (iDrive 5 or 6) and the wide screen. See
-  [Which cars](README.md#theoretical-compatibility) in the main page.
+  [Which cars](README.md#which-cars) in the main page.
 - An **ENET cable** (OBD to network plug) and a computer with a network port or adapter.
 - **SSH enabled on the head unit.** The [Bavarian SSH Client](https://ssh.bavarian-aa.uk/) does this. SSH locks again
   every time the head unit restarts, so enable it right before you install.

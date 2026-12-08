@@ -29,10 +29,7 @@
 <p align="center">
   <a href="#whats-new">What's new</a> ·
   <a href="#the-apps">The apps</a> ·
-  <a href="#menu-page-versions">Menu-page versions</a> ·
-  <a href="#on-the-car">On the car</a> ·
-  <a href="#what-is-proven-and-what-is-not">What is proven</a> ·
-  <a href="#theoretical-compatibility">Which cars</a> ·
+  <a href="#which-cars">Which cars</a> ·
   <a href="INSTALL.md">Installation guide</a> ·
   <a href="#help-us-add-your-car">Help us add your car</a>
 </p>
@@ -51,137 +48,111 @@
 
 ## What's new
 
-| Version | Date | In short | On the car |
-| --- | --- | --- | --- |
-| **v2.27** | 2026-12-08 | A short hiccup no longer blanks a value for 30 seconds | not yet tested |
-| **v2.26** | 2026-12-08 | Track Owl: engine oil temperature | not yet tested |
-| **v2.25** | 2026-12-08 | xDrive Owl: the rear-wheel drive switch works; Sport Owl bars 40 psi / 700 Nm / 600 hp | tested |
-| **v2.23** | 2026-12-07 | Touch in the full-screen apps; Windows installer without Python | tested |
-| **v2.22** | 2026-12-07 | One Tuning Owl for 3, 4, 6 and 8 cylinders (V8 from BMW's files only) | tested on a six-cylinder |
-| **v2.21** | 2026-12-07 | Sport, Engine and Track Owl read several values per request | tested |
-| **v2.20** | 2026-12-07 | Health Owl: Primary scan and Full scan | tested |
-| **v2.16 to v2.19** | 2026-12-06 | Cable-free first, faster start, other MG1 engines recognised | tested |
+| Version | In short | On the car |
+| --- | --- | --- |
+| **v2.27** | A short hiccup no longer blanks a value for 30 seconds | not yet tested |
+| **v2.26** | Track Owl: engine oil temperature | not yet tested |
+| **v2.25** | xDrive Owl: the rear-wheel drive switch works; Sport Owl bars 40 psi / 700 Nm / 600 hp | tested |
+| **v2.23** | Touch in the full-screen apps; Windows installer without Python | tested |
+| **v2.22** | One Tuning Owl for 3, 4, 6 and 8 cylinders (V8 from BMW's files only) | tested on a six-cylinder |
+| **v2.21** | Sport, Engine and Track Owl read several values per request | tested |
+| **v2.20** | Health Owl: Primary scan and Full scan | tested |
+| **v2.16 to v2.19** | Cable-free first, faster start, other MG1 engines recognised | tested |
 
 The full list is in [CHANGELOG.md](CHANGELOG.md). "Tested" means driven on the development car.
 
 ## Why OwlDrive
 
-- **No cable, no dongle, no phone.** The apps ask the car's control units through the head unit's own internal
-  diagnostic link. Start the car, open the app, read the values.
-- **Made for the MG1.** Boost target against actual, rail pressure, ignition timing, knock per cylinder: the values a
-  tuned B58 driver wants to watch, taken straight from the engine unit.
-- **Reads only, unless you say otherwise.** Two apps can send a command to the car, and only when you press their
-  button and confirm it. Everything else only reads.
-- **Open.** MIT licence, sources, tests and the installer are all here.
+- **No cable, no dongle, no phone.** The apps read the car through the head unit's own internal diagnostic link.
+- **Made for the MG1.** Boost target against actual, rail pressure, timing, knock per cylinder.
+- **Reads only**, unless you press a button and confirm it (two apps can send a command).
+- **Open.** MIT licence; sources, tests and the installer are all here.
 
 ## The apps
 
-Each app below is shown as its full-screen version. The pictures in this section are drawn by the same code that
-runs in the car, with sample values.
+Most apps come in two versions that can be installed side by side: **full screen**, with our own drawing, and
+**menu page**, in the standard iDrive look. All photos are from the development car, with nothing plugged into the
+OBD port.
 
-### Health Owl
+### Sport Owl
 
-<img src="docs/img/health.png" alt="Health Owl: fault scan" width="100%">
-
-Reads the stored faults of every control unit in the car.
-
-- Finds out which control units your car has on its first scan, then asks only those.
-- One tile per unit with its number of faults; units that are clean or do not answer are marked.
-- Each fault with its code and state: present now, confirmed, warning lamp.
-- A vehicle page with the engine warning lamp, emission self-tests and brake pad state.
-
-<details>
-<summary>More pages</summary>
-<br>
-<img src="docs/img/health-info.png" alt="Health Owl: vehicle info" width="100%">
-</details>
-
-> Fault descriptions are BMW's texts and are not part of this project, so Health Owl shows the codes.
-> See [Fault descriptions](#fault-descriptions) for adding them from your own workshop software.
-
-### Tuning Owl
-
-<img src="docs/img/tuning.png" alt="Tuning Owl: target, actual and session range" width="100%">
-
-What the engine unit wants, what it gets, and how far each value has moved in this drive.
-
-- Target and actual for boost, air-fuel ratio, rail pressure, ignition timing, torque, power, coolant and oil pressure.
-- Lowest and highest value of the session for every row, with a reset key.
-- Knock and misfire count per cylinder, in two columns; cylinders the engine does not have are left out.
-- Rows can be reordered and swapped on the screen.
-- A probe page that shows, request by request, what your engine unit answers.
+Four bars and a g-meter: boost, oil temperature, torque and power, each with a mark at its highest value.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/tuning-knock.png" alt="Tuning Owl: knock and misfire per cylinder"></td>
-    <td width="50%"><img src="docs/img/tuning-probe.png" alt="Tuning Owl: probe page"></td>
+    <td width="50%"><img src="docs/img/car-sport.jpg" alt="Sport Owl, full screen, in the car"></td>
+    <td width="50%"><img src="docs/img/menu-sport.jpg" alt="Sport Owl, menu page, in the car"></td>
   </tr>
   <tr>
-    <td align="center">Knock and misfire per cylinder</td>
-    <td align="center">Probe: what the engine unit answers</td>
+    <td align="center">Full screen</td>
+    <td align="center">Menu page</td>
+  </tr>
+</table>
+
+The bars start at 40 psi, 700 Nm and 600 hp and move to a larger scale when your car shows more.
+
+### Track Owl
+
+Eight gauges, and you choose what each one shows, from boost to engine oil temperature. Peak marks and six colours.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/car-track.jpg" alt="Track Owl, full screen, in the car"></td>
+    <td width="50%"><img src="docs/img/menu-track.jpg" alt="Track Owl, menu page, in the car"></td>
+  </tr>
+  <tr>
+    <td align="center">Full screen</td>
+    <td align="center">Menu page</td>
+  </tr>
+</table>
+
+### Tuning Owl
+
+What the engine unit wants, what it gets, and how far each value has moved in this drive. Knock and misfires per
+cylinder, for three, four, six and eight cylinders.
+
+<img src="docs/img/tuning.png" alt="Tuning Owl, full screen: target, actual and session range" width="100%">
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/menu-tuning.jpg" alt="Tuning Owl, menu page, in the car"></td>
+    <td width="50%"><img src="docs/img/menu-tuning-knock2.jpg" alt="Tuning Owl, menu page: knock and misfire per cylinder, in the car"></td>
+  </tr>
+  <tr>
+    <td align="center">Menu page: target, actual, lowest, highest</td>
+    <td align="center">Menu page: knock and misfires</td>
   </tr>
 </table>
 
 <details>
-<summary>More pages</summary>
+<summary>More full-screen pages: knock, probe, customise</summary>
 <br>
+<img src="docs/img/tuning-knock.png" alt="Tuning Owl: knock and misfire per cylinder" width="100%">
+<img src="docs/img/tuning-probe.png" alt="Tuning Owl: probe page, what the engine unit answers" width="100%">
 <img src="docs/img/tuning-customise.png" alt="Tuning Owl: customise the rows" width="100%">
-</details>
-
-### Sport Owl
-
-<img src="docs/img/sport.png" alt="Sport Owl: boost, oil temperature, torque, power and g-meter" width="100%">
-
-The sport display: four bars and a g-meter.
-
-- Boost, oil temperature, torque and power, each with a mark at its highest value.
-- G-meter from the car's own acceleration signals, with the peak shown.
-- The bars start at 40 psi, 700 Nm and 600 hp and move to a larger scale when your car shows more.
-
-### Track Owl
-
-<img src="docs/img/track.png" alt="Track Owl: eight gauges" width="100%">
-
-Eight gauges, and you choose what each one shows.
-
-- Pick each gauge from a list of values, on the screen; engine oil temperature is one of them.
-- A peak mark on every gauge, with a reset key.
-- Six colours.
-
-<details>
-<summary>More pages</summary>
-<br>
-<img src="docs/img/track-configure.png" alt="Track Owl: choose the gauges" width="100%">
-</details>
-
-### Engine Owl
-
-<img src="docs/img/engine.png" alt="Engine Owl: rev ring with power and torque" width="100%">
-
-A rev ring with power and torque in the middle and six values beside it.
-
-- Power is calculated from torque and engine speed.
-- Boost in psi and bar at the same time.
-- The six values and the colour can be changed on the screen.
-
-<details>
-<summary>More pages</summary>
-<br>
-<img src="docs/img/engine-configure.png" alt="Engine Owl: choose the values" width="100%">
 </details>
 
 ### xDrive Owl
 
-<img src="docs/img/xdrive.png" alt="xDrive Owl: torque to the front and rear axle" width="100%">
+Where the torque goes: Nm to the front and rear axle, the split in percent, speed, gear and ratio.
 
-Where the torque goes.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/car-xdrive-driving.jpg" alt="xDrive Owl, full screen, at 104 km/h"></td>
+    <td width="50%"><img src="docs/img/menu-xdrive-live.jpg" alt="xDrive Owl, menu page, standing"></td>
+  </tr>
+  <tr>
+    <td align="center">Full screen, at 104 km/h</td>
+    <td align="center">Menu page, standing</td>
+  </tr>
+</table>
 
-- Torque to the front and to the rear axle in Nm, and the split in percent.
-- The paths in the drawing light up only while torque flows through them.
-- Speed, gear, engine speed and the measured gear ratio.
-- A key for rear-wheel drive. It asks first, works only when the car is stationary and in Park, and lasts until the
-  next ignition cycle. This key needs the ENET cable for now.
+A key switches to rear-wheel drive. It asks first, works only when the car stands in Park, lasts until the next
+ignition cycle, and needs the ENET cable for now.
 
+<details>
+<summary>More pages: the rear-wheel drive switch</summary>
+<br>
 <table>
   <tr>
     <td width="50%"><img src="docs/img/xdrive-confirm.png" alt="xDrive Owl: confirm rear-wheel drive"></td>
@@ -192,71 +163,54 @@ Where the torque goes.
     <td align="center">Rear-wheel drive</td>
   </tr>
 </table>
+<img src="docs/img/menu-xdrive.jpg" alt="xDrive Owl, menu page: read the mode, request rear-wheel drive, restore all-wheel drive" width="60%">
+</details>
+
+### Engine Owl
+
+A rev ring with power and torque in the middle and six values of your choice beside it. Full screen only.
+
+<img src="docs/img/car-engine2.jpg" alt="Engine Owl in the car" width="100%">
+
+### Health Owl
+
+Reads the stored faults of the car's control units. **Primary scan** asks the twelve main units and is quick;
+**Full scan** asks every unit the car can have. Also as a menu page.
+
+<img src="docs/img/health.png" alt="Health Owl, full screen: fault scan (drawn with sample values)" width="100%">
+
+<details>
+<summary>More pages: vehicle info</summary>
+<br>
+<img src="docs/img/health-info.png" alt="Health Owl: vehicle info" width="100%">
+</details>
+
+> This picture is drawn with sample values. Fault descriptions are BMW's texts and are not part of this project,
+> so Health Owl shows the codes. If you have BMW's workshop software, `tools/gen_dtc_text.py` builds the description
+> files from your own installation.
 
 ### Launch Owl and Exhaust Owl
 
-| App | What it does |
-|---|---|
-| **Launch Owl** | Times 0-100 and 100-200 km/h and keeps your best run. |
-| **Exhaust Owl** | Factory exhaust flap: automatic, open or closed. |
+Menu page only. Launch Owl times 0-100 and 100-200 km/h and keeps your best run. Exhaust Owl sets the factory
+exhaust flap to automatic, open or closed.
 
-These two exist only as menu-page apps.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/menu-launch.jpg" alt="Launch Owl in the car"></td>
+    <td width="50%"><img src="docs/img/menu-exhaust.jpg" alt="Exhaust Owl in the car"></td>
+  </tr>
+  <tr>
+    <td align="center">Launch Owl</td>
+    <td align="center">Exhaust Owl</td>
+  </tr>
+</table>
 
-## Menu-page versions
+## Which cars
 
-Health, Tuning, Sport, Track and xDrive Owl also come as a second version on BMW's own menu pages, for those who
-prefer the standard iDrive look. They show the same values, and both versions can be installed side by side.
-This is a photo from the car.
+**Proven on one car:** BMW G30, NBT Evo with iDrive 6, Bosch MG1CS201 (B58 six-cylinder), ZF 8HP automatic, xDrive.
 
-<img src="docs/img/menu-tuning-knock.jpg" alt="Tuning Owl menu page: knock and misfire per cylinder" width="100%">
-
-More photos of the menu-page apps will follow.
-
-## On the car
-
-<img src="docs/img/car-engine.jpg" alt="Engine Owl in the car" width="100%">
-
-All photos on this page are from the development car, with nothing plugged into the OBD port.
-
-- The photo at the top was taken while driving: 104 km/h in fourth gear, 194 Nm split evenly between the axles.
-- Engine Owl is from the same visit, with oil pressure and air mass reading.
-- Photos of the other apps will follow after the next test drive.
-
-## What is proven, and what is not
-
-**Proven on one car:** BMW G30, NBT Evo with iDrive 6, Bosch MG1CS201 engine unit (B58 six-cylinder, engine-unit
-identification 0F26B4), ZF 8HP automatic, xDrive.
-
-| What | State |
-|---|---|
-| Cable-free reading in every app | Proven on that car |
-| Oil temperature and pressure, air mass, xDrive torque values while driving | Proven on that car |
-| The installer | Proven on that car |
-| Everything up to v2.25, including the rear-wheel drive switch of xDrive Owl (with the ENET cable) | Proven on that car |
-| The two newest changes, v2.26 and v2.27 (see What's new) | Tested against simulated control units, not yet driven |
-| Any other engine unit, a four-cylinder, a car without xDrive | Not tested on a car |
-
-- Launch Owl, Health Owl and the installer do not depend on the engine.
-- Tuning, Sport, Track and Engine Owl read the engine unit with requests taken from that one engine software. On any
-  other engine unit the full-screen apps show a notice: **ENGINE UNIT CHECKED IN FILES ONLY** for the unit types in
-  the compatibility list below, **ENGINE UNIT NOT VERIFIED** for anything else; values may be missing or wrong.
-- xDrive Owl needs all-wheel drive and the 8-speed automatic. Exhaust Owl needs the factory exhaust flap.
-- Screens: 1440x540 and 1280x480 NBT Evo panels. The older 800x480 and 960x480 panels are refused by the installer.
-
-Apps that can send a command to the car, only when you press their button and confirm: xDrive Owl and Exhaust Owl.
-Everything else only reads.
-
-## Theoretical compatibility
-
-**This list is theory, not test results.** Only the first car in "What is proven" has been driven with these apps.
-
-A car is on the list when two things hold:
-
-1. **Engine unit:** its engine control unit is a Bosch MG1 whose program knows every read request our apps send.
-   We checked this in BMW's own software files: the table of readable requests inside each MG1 program, across all
-   versions we have, holds all 32 requests the apps use, with the same answer length as on the proven car.
-2. **Screen:** it can have the NBT Evo head unit with the wide 1440x540 screen (the 10.25 inch one). The full-screen
-   apps are drawn for that size.
+**In theory**, checked in BMW's software files and not on a car: every model below, with iDrive 5 or 6 and the wide
+1440x540 screen. Their MG1 engine units know all the requests our apps send.
 
 | Model | Code | Engines | Model names |
 |---|---|---|---|
@@ -269,31 +223,49 @@ A car is on the list when two things hold:
 | X4 | G02 | B48, B46, B58 | X4 xDrive20i, xDrive30i, M40i |
 | X3 M, X4 M | F97, F98 | S58 | X3 M, X4 M |
 
-Rear-wheel drive and xDrive versions of these models are both included.
+On an engine unit that is not confirmed on a car, the apps say so on screen. The installer checks the head unit and
+the screen before it writes anything.
 
-What this list does not promise:
+<details>
+<summary>What this list does not promise, and which cars are not on it</summary>
+<br>
 
 - **Only cars with iDrive 5 or 6.** The same models built later with iDrive 7 have a different head unit.
-- **Only the wide screen.** The full-screen apps can now scale to the smaller 1280x480 screen, but nobody has seen
-  them on one, so those cars are not on the list.
-- **The numbers on screen.** "Knows the request" is checked; that every value is scaled the same on every engine
-  is not. Until an engine unit is confirmed on a car the apps show **ENGINE UNIT CHECKED IN FILES ONLY**.
-- **Three- and four-cylinder engines:** the knock and misfire rows of the missing cylinders are hidden, based on
-  the engine unit's identification as read from BMW's files. Not confirmed on a car.
+- **Only the wide screen.** The full-screen apps can scale to the 1280x480 screen, but nobody has seen them on one.
+  The older 800x480 and 960x480 screens are refused by the installer.
+- **The numbers on screen.** That the engine unit knows a request is checked; that every value is scaled the same
+  on every engine is not.
 - **Tuned engine software** can differ from BMW's files.
-- **xDrive Owl** needs xDrive and the 8-speed automatic. Exhaust Owl needs the factory exhaust flap.
+- **xDrive Owl** needs xDrive and the 8-speed automatic. **Exhaust Owl** needs the factory exhaust flap.
 
 Not on the list:
 
 - **1, 2, 3 and 4 Series of the F generation** (F20 to F36): the engine unit matches in theory, the screen does not.
-  [ID6 Apps](https://github.com/inotbarnacle/ID6_apps_prerelease) is the project to look at for these cars.
-- **Diesel engines** (B37, B47, B57): a different engine unit family. Most of our requests do not exist there.
+  [ID6 Apps](https://github.com/inotbarnacle/ID6_apps_prerelease) is the project for these cars.
+- **Diesel engines** (B37, B47, B57): a different engine unit family.
 - **V8 engines** (S63, N63: F90 M5, M550i, 750i with iDrive 6): since v2.22 Tuning Owl recognises their engine units
-  and reads the second one for cylinders 5-8. This is built from BMW's files only; no V8 car has run it. They join the
-  list when an user confirms it. **V12:** not looked at.
-- **Front-wheel drive models and Mini:** undecided; their screen sizes are not known to us.
+  and reads the second one for cylinders 5-8. Built from BMW's files only; no V8 car has run it yet.
+- **V12, front-wheel drive models and Mini:** not looked at.
 
-The installer checks the head unit and the screen on every car before it writes anything, whatever this list says.
+</details>
+
+<details>
+<summary>What exactly is proven on the development car</summary>
+<br>
+
+| What | State |
+|---|---|
+| Cable-free reading in every app | Proven |
+| Oil temperature and pressure, air mass, xDrive torque values while driving | Proven |
+| The installer | Proven |
+| Everything up to v2.25, including touch and the rear-wheel drive switch of xDrive Owl (with the ENET cable) | Proven |
+| The two newest changes, v2.26 and v2.27 (see What's new) | Tested against simulated control units, not yet driven |
+| Any other engine unit, a four-cylinder, a car without xDrive | Not tested on a car |
+
+Apps that can send a command to the car, only when you press their button and confirm: xDrive Owl and Exhaust Owl.
+Everything else only reads.
+
+</details>
 
 ## Install
 
