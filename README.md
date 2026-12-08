@@ -80,12 +80,12 @@ Four bars and a g-meter: boost, oil temperature, torque and power, each with a m
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/car-sport.jpg" alt="Sport Owl, full screen, in the car"></td>
+    <td width="50%"><img src="docs/img/sport.png" alt="Sport Owl, full screen (drawn with sample values)"></td>
     <td width="50%"><img src="docs/img/menu-sport.jpg" alt="Sport Owl, menu page, in the car"></td>
   </tr>
   <tr>
-    <td align="center">Full screen</td>
-    <td align="center">Menu page</td>
+    <td align="center">Full screen (drawn with sample values)</td>
+    <td align="center">Menu page (photo)</td>
   </tr>
 </table>
 
