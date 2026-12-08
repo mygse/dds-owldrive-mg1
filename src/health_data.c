@@ -18,33 +18,36 @@ static const char *dtc_dir_override;
 void health_dtc_dir(const char *dir) { dtc_dir_override = dir; }
 static int hexval(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F' ? c - 'A' + 10 : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; }
 /* ---- which units does this car have? units.prefs in the app's folder: one character per candidate, in the order
- * of HU_ADDR ('1' fitted, '0' not fitted, '?' not known), preceded by "U2 <count> " (U1 = the 39-unit list). A unit moves from unknown to
- * fitted when it answers, and to not fitted when it stays silent in a scan in which at least five other units
- * answered (so a dead link never marks the whole car as empty). A fitted unit that is silent later stays fitted and
+ * of HU_ADDR ('1' fitted, '0' not fitted, '?' not known, 'm' silent once), preceded by "U3 <count> " (U1 = the 39-unit
+ * list, U2 = the 76 list before 2026-12-09). A unit moves from unknown to fitted when it answers, and to not fitted
+ * when it stayed silent in TWO scans in each of which at least five other units answered (a dead link never marks
+ * the whole car as empty, and one bad scan never hides a unit for good). A fitted unit that is silent later stays fitted and
  * shows "no answer". Reinstalling the app removes the file, and the next scan asks every candidate again. ---- */
 static void units_path(char *path, unsigned cap) {
     snprintf(path, cap, "%s/units.prefs", dtc_dir_override ? dtc_dir_override : "/var/opt/hmi/data/ID5/Plugins/HealthOwl");
 }
+static signed char s_miss[HS_ECUS];      /* 1 = silent in one scan so far (file character 'm'): asked again, not fitted after the second */
 void health_units_load(signed char present[HS_ECUS]) {
     char path[160], buf[16 + HS_ECUS]; FILE *f; int e; unsigned n, at = 0;
-    for (e = 0; e < HS_ECUS; ++e) present[e] = -1;
+    for (e = 0; e < HS_ECUS; ++e) { present[e] = -1; s_miss[e] = 0; }
     units_path(path, sizeof path);
     f = fopen(path, "r");
     if (!f) return;
     n = (unsigned)fread(buf, 1, sizeof buf - 1, f); fclose(f); buf[n] = 0;
-    if (n < 6 || buf[0] != 'U' || buf[1] != '2' || buf[2] != ' ') return;
+    if (n < 6 || buf[0] != 'U' || buf[1] != '3' || buf[2] != ' ') return;
     { unsigned cnt = 0; at = 3; while (buf[at] >= '0' && buf[at] <= '9') { cnt = cnt * 10u + (unsigned)(buf[at] - '0'); ++at; }
       if (cnt != (unsigned)HS_ECUS || buf[at] != ' ') return;       /* written for another candidate list: start over */
       ++at; }
-    for (e = 0; e < HS_ECUS && buf[at + (unsigned)e]; ++e) present[e] = buf[at + (unsigned)e] == '1' ? 1 : buf[at + (unsigned)e] == '0' ? 0 : -1;
+    for (e = 0; e < HS_ECUS && buf[at + (unsigned)e]; ++e) { present[e] = buf[at + (unsigned)e] == '1' ? 1 : buf[at + (unsigned)e] == '0' ? 0 : -1;
+                                                              s_miss[e] = buf[at + (unsigned)e] == 'm'; }
 }
 static void units_save(const signed char present[HS_ECUS]) {
     char path[160]; FILE *f; int e;
     units_path(path, sizeof path);
     f = fopen(path, "w");
     if (!f) return;
-    fprintf(f, "U2 %d ", (int)HS_ECUS);
-    for (e = 0; e < HS_ECUS; ++e) fputc(present[e] == 1 ? '1' : present[e] == 0 ? '0' : '?', f);
+    fprintf(f, "U3 %d ", (int)HS_ECUS);
+    for (e = 0; e < HS_ECUS; ++e) fputc(present[e] == 1 ? '1' : present[e] == 0 ? '0' : s_miss[e] ? 'm' : '?', f);
     fputc('\n', f);
     fclose(f);
 }
@@ -53,8 +56,11 @@ static void units_learn(signed char present[HS_ECUS], const signed char answered
     int e, yes = 0, changed = 0;
     for (e = 0; e < HS_ECUS; ++e) if (answered[e] == 1) ++yes;
     for (e = 0; e < HS_ECUS; ++e) {
-        if (answered[e] == 1 && present[e] != 1) { present[e] = 1; changed = 1; }
-        else if (answered[e] == 0 && present[e] == -1 && yes >= 5) { present[e] = 0; changed = 1; }
+        if (answered[e] == 1 && present[e] != 1) { present[e] = 1; s_miss[e] = 0; changed = 1; }
+        else if (answered[e] == 0 && present[e] == -1 && yes >= 5) {       /* silent: not fitted only the second time */
+            if (s_miss[e]) present[e] = 0; else s_miss[e] = 1;
+            changed = 1;
+        }
     }
     if (changed) units_save(present);
 }
@@ -181,6 +187,7 @@ static int scan_ecu(int fd, unsigned ecu, const char *name, char *out, unsigned 
     const unsigned char r[] = {0x19, 0x02, 0xAF}, a[] = {0x59, 0x02};
     unsigned char rep[2048]; unsigned nrc;
     int n = hsfz_exchange(fd, ecu, r, 3, a, 2, rep, sizeof rep, 1800, &nrc);
+    if (n == -2 && nrc != 0x21 && nrc != 0x25) return -2;      /* the unit itself refused: it is there (21 / 25 = the link: busy / no response) */
     if (n < 3) return -1;
     { unsigned mask = rep[2] & 0xAF; int i, count = 0, shown = 0;
       for (i = 3; i + 4 <= n; i += 4) if (rep[i+3] & mask) ++count;
@@ -232,8 +239,8 @@ int health_scan_run(const char *host, unsigned port, char *out, unsigned cap, vo
         int r;
         if (present[i] == 0) continue;                     /* this car does not have it */
         r = scan_ecu(fd, HU_ADDR[i], HU_REPORT[i], out, cap, &pos);
-        answered[i] = r >= 0 ? 1 : 0;
-        if (r < 0 && present[i] == -1) continue;           /* a candidate that is simply not fitted: not counted */
+        answered[i] = (r >= 0 || r == -2) ? 1 : 0;
+        if (r == -1 && present[i] == -1) continue;         /* a candidate that is simply not fitted: not counted */
         ++nscanned;
         if (r > 0) ++nfault; else if (r == 0) ++nclean; else ++nsilent;
     }
@@ -278,6 +285,7 @@ int health_scan_struct(const char *host, unsigned port, health_result *out, vola
         int n, count = 0;
         if (present[e] == 0) continue;                     /* this car does not have it */
         n = hsfz_exchange(fd, addr[e], r, 3, a, 2, rep, sizeof rep, 1800, &nrc);
+        if (n == -2 && nrc != 0x21 && nrc != 0x25) { answered[e] = 1; out->count[e] = -1; continue; }   /* the unit itself refused: there, but no list */
         if (n < 3) { answered[e] = 0; out->count[e] = present[e] == 1 ? -1 : -3; continue; }   /* silent: a known unit = no answer, a candidate = not fitted */
         answered[e] = 1;
         { unsigned mask = rep[2] & 0xAF;

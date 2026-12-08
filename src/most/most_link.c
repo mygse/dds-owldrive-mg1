@@ -50,6 +50,10 @@ struct most_ctx {
     int waiting, reply_ready, pending_seen;
     uint8_t req[REQ_MAX];
     size_t req_len;
+    uint8_t ecu;             /* the unit of the request in flight */
+    uint8_t late_ecu;        /* the unit of the last request that ended without an answer */
+    int late_owed;           /* that request's late reply / refusal has not been seen yet */
+    struct timespec late_until;
     uint8_t *resp;           /* the waiter's buffer; NULL once it must not be written */
     size_t resp_cap;         /* min(caller's cap, MOST_INNER_MAX) */
     size_t *resp_len;
@@ -189,6 +193,23 @@ static void h_target_down(void *u)
 
 /* A FktID 0x050 report: [src][tgt], then either 71 01 <routine> <ecu> <len:2> <inner> (the ECU's reply) or
    7F 31 <nrc> (the tunnel routine itself refused). 7F 31 78 and an inner 7F xx 78 mean pending: keep waiting. */
+/* Late answers (2026-12-09). A request that got no answer in time is over for the caller, but the head unit may
+ * still finish it: with a refusal of the routine (7F 31 xx, which names no unit) or with the unit's reply. Either
+ * would be taken for the answer to the NEXT request (a refusal always, a reply whenever the request bytes are the
+ * same, e.g. 19 02 AF to every unit). For LATE_MS after such a request one late refusal, and any reply from that
+ * unit while another unit is being asked, are dropped. Reply layout: [src][tgt] 71 01 <routine:2> <ecu> <len:2> .. */
+#define LATE_MS 8000
+static unsigned g_late_refusals, g_late_replies;
+void most_late_counts(unsigned *refusals, unsigned *replies) { if (refusals) *refusals = g_late_refusals; if (replies) *replies = g_late_replies; }
+static int late_active(struct most_ctx *m)
+{
+    struct timespec now;
+    if (!m->late_owed) return 0;
+    clock_gettime(g_clk, &now);
+    if (ts_after(&now, &m->late_until)) { m->late_owed = 0; return 0; }
+    return 1;
+}
+
 static void h_report(void *u, uint16_t fkt, uint8_t op, const uint8_t *p, size_t n)
 {
     struct most_ctx *m = u;
@@ -197,7 +218,18 @@ static void h_report(void *u, uint16_t fkt, uint8_t op, const uint8_t *p, size_t
     enum uds_result r;
     (void)op;
     pthread_mutex_lock(&g_mu);
-    if (!m->waiting || m->reply_ready || fkt != MOST_FKTID || n < 2) goto out;
+    if (fkt != MOST_FKTID || n < 2) goto out;
+    if (late_active(m)) {
+        const int refusal = n >= 4 && p[2] == 0x7F && p[3] == 0x31 && !(n >= 5 && p[4] == 0x78);
+        const int from = (n >= 9 && p[2] == 0x71 && p[3] == 0x01) ? (int)p[6] : -1;
+        const int inner_pending = n >= 12 && p[9] == 0x7F && p[11] == 0x78;
+        if (refusal) { m->late_owed = 0; ++g_late_refusals; goto out; }
+        if (from == (int)m->late_ecu && (!m->waiting || from != (int)m->ecu)) {
+            if (!inner_pending) { m->late_owed = 0; ++g_late_replies; }
+            goto out;
+        }
+    }
+    if (!m->waiting || m->reply_ready) goto out;
     if (n >= 5 && p[2] == 0x7F && p[3] == 0x31 && p[4] == 0x78) { m->pending_seen = 1; wake(); goto out; }
     if (n >= 4 && p[2] == 0x7F && p[3] == 0x31) { m->route_refused = 1; wake(); goto out; }
     if (most_tunnel_parse(p + 2, n - 2, MOST_ROUTINE, inner, m->resp_cap, &ilen) != 0) goto out;
@@ -324,6 +356,7 @@ enum most_rc most_request_wait(uint8_t ecu, const uint8_t *uds, size_t uds_len,
     }
     memcpy(m->req, uds, uds_len);
     m->req_len = uds_len;
+    m->ecu = ecu;
     m->resp = resp;
     m->resp_cap = resp_cap < MOST_INNER_MAX ? resp_cap : MOST_INNER_MAX;
     m->resp_len = resp_len;
@@ -358,6 +391,7 @@ enum most_rc most_request_wait(uint8_t ecu, const uint8_t *uds, size_t uds_len,
     else if (m->route_refused) rc = MOST_NOROUTE;
     else if (m->reply_ready) rc = MOST_REPLY;
     else rc = MOST_TIMEOUT;
+    if (rc == MOST_TIMEOUT) { m->late_ecu = ecu; m->late_owed = 1; deadline_in(&m->late_until, LATE_MS); }   /* its late end may still come */
     m->waiting = 0;
     m->resp = NULL;
     m->resp_len = NULL;

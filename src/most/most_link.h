@@ -34,6 +34,8 @@ void most_set_running(const volatile sig_atomic_t *running);
    times out. Waits timeout_ms for the first reply; a pending reply extends that up to the 5 s cap. */
 enum most_rc most_request_wait(uint8_t ecu, const uint8_t *uds, size_t uds_len,
                                uint8_t *resp, size_t resp_cap, size_t *resp_len, unsigned timeout_ms);
+/* How many late answers of unanswered requests were dropped so far (see most_link.c). For the log. */
+void most_late_counts(unsigned *refusals, unsigned *replies);
 /* most_request_wait with the open's timeout and a reply cap of 64. */
 enum most_rc most_request(uint8_t ecu, const uint8_t *uds, size_t uds_len,
                           uint8_t *resp, size_t resp_cap, size_t *resp_len);

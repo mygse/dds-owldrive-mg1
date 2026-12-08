@@ -45,6 +45,7 @@ def exact(c, n):
     return o
 
 
+REFUSER = 0x76          # a unit that is fitted but answers the fault read with its own refusal
 ASKED = set()        # addresses that got a fault-memory request in the current run
 
 
@@ -68,6 +69,10 @@ def run(extra):
                         ASKED.add(ecu)
                     if uds[:3] == bytes([0x19, 0x02, 0xAF]) and ecu in REPLY:
                         rep = REPLY[ecu]
+                    elif uds[:2] == bytes([0x19, 0x02]) and ecu == REFUSER:
+                        rep = bytes([0x7F, 0x19, 0x31])           # this unit exists and refuses the read itself
+                    elif uds[:2] == bytes([0x19, 0x02]):
+                        rep = bytes([0x7F, 0x19, 0x25])           # a unit the car does not have: 'no response', as the cable-free link reports it
                     elif ecu == 0x12 and uds[:2] == bytes([0x01, 0x01]):
                         rep = READINESS
                     elif ecu == 0x12 and uds[0] == 0x02 and len(uds) >= 3 and uds[1] in FF:
@@ -109,9 +114,10 @@ def main():
         ("code 112233",    "112233 st2F" in out),
         ("clean EGS hidden",   "Trans (EGS): 0 codes" not in out and "0 codes" not in out),
         ("silent ECUs hidden", "read refused" not in out and "no response" not in out),
-        ("summary line",   out.startswith("Scanned  7 ECUs:  1 with faults,")),   # 2026-12-05: only units that answer are counted on a first scan
-        ("summary adds up", (lambda m: m is not None and int(m.group(1)) + int(m.group(2)) == 6)(
+        ("summary line",   out.startswith("Scanned  8 ECUs:  1 with faults,")),   # the seven that answer + the one that refuses; absent units are not counted on a first scan
+        ("summary adds up", (lambda m: m is not None and int(m.group(1)) == 6 and int(m.group(2)) == 1)(
             re.search(r"faults, +(\d+) clean, +(\d+) no answer", out))),
+        ("a unit that refuses the read counts as fitted (no answer), absent ones do not", "1 no answer" in out),
         ("first-scan note", "first scan: checked which units this car has" in out),
         ("readiness",      "Readiness: MIL off" in out and "ready 4/5" in out),
         ("readiness 0DTC", "0 stored DTCs" in out),
@@ -126,6 +132,7 @@ def main():
         ("brake pads",     "Brake pads: front OK, rear WORN" in out),
     ]
     PRIMARY = {0x12, 0x13, 0x18, 0x29, 0x40, 0x01, 0x30, 0x19, 0x60, 0x10, 0x5E, 0x07}
+    ORDER = [0x12, 0x18, 0x29, 0x40, 0x01, 0x30, 0x19, 0x60, 0x10, 0x5E, 0x07, 0x13]   # engine unit 2 last (2026-12-09)
     if os.path.exists("units.prefs"):
         os.remove("units.prefs")
     pout, asked_primary = run(["--primary"])

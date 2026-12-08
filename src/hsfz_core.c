@@ -191,7 +191,7 @@ static int hsfz_connect_direct(const char *host, unsigned port) {
 #define HSFZ_BRIDGE_RESPAWN_MS 20000  /* never launch more often than this (a bridge with no tunnel exits) */
 #define HSFZ_TUNNEL_STICKY_MS 120000  /* once on the tunnel, try it first for this long before re-probing HSFZ */
 #define HSFZ_REPROBE_CONNECT_MS 1500  /* that re-probe uses a short connect window so a cable-free drive never stalls 5 s */
-#define HSFZ_TUNNEL_MIN_TIMEOUT_MS 6500  /* the bridge always answers (reply or NRC) within its 5 s cap */
+#define HSFZ_TUNNEL_MIN_TIMEOUT_MS 8000  /* the bridge always answers (reply or NRC) within its cap: 6 s for fault-memory reads, 5 s else */
 
 static int      s_bridge_fd = -1;        /* the fd currently talking to the bridge, or -1 */
 static int      s_bridge_on = 1;

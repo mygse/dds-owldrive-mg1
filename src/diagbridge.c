@@ -44,6 +44,8 @@ enum {
     MAX_CLIENTS    = 8,
     OPEN_MS        = 3000,   /* each open phase (client, then target) */
     REQ_WAIT_MS    = 2000,   /* first reply; a pending reply extends to 5 s inside most_link */
+    SCAN_WAIT_MS   = 6000,   /* fault-memory reads (19 ..): Health Owl asks units the car may not have; waiting longer
+                                lets the head unit's own late refusal end THAT request, not the next one */
     LOOP_ALARM_S   = 60,     /* a DSI send has no timeout: SIGALRM's default action bounds every loop */
     STOP_ALARM_S   = 15,
     UDS_MAX        = 16,     /* most_link REQ_MAX */
@@ -160,8 +162,11 @@ static size_t tunnel_uds(unsigned ecu, const uint8_t *uds, size_t n, uint8_t *re
         return demo_uds(ecu, uds, n, resp);
 #endif
         alarm(LOOP_ALARM_S);
-        rc = most_request_wait((uint8_t)ecu, uds, n, resp, INNER_MAX, &rlen, REQ_WAIT_MS);
+        rc = most_request_wait((uint8_t)ecu, uds, n, resp, INNER_MAX, &rlen, uds[0] == 0x19 ? SCAN_WAIT_MS : REQ_WAIT_MS);
         alarm(0);
+        { static unsigned seen_r, seen_p; unsigned lr = 0, lp = 0;
+          most_late_counts(&lr, &lp);
+          if (lr != seen_r || lp != seen_p) { logf_("late answers dropped so far: %u refusals, %u replies (last unanswered request before ecu %02X)", lr, lp, ecu); seen_r = lr; seen_p = lp; } }
         if (rc == MOST_REPLY && rlen > 0) return rlen;
         if (rc == MOST_CLOSED) { *closed = 1; return 0; }
         nrc = rc == MOST_NOROUTE ? 0x21 : 0x25;

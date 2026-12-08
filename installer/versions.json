@@ -1,18 +1,18 @@
 {
   "suite": "1.00",
   "apps": {
-    "HealthOwl": "1.12",
-    "TuningOwl": "1.13",
-    "XDriveOwl": "1.14",
-    "SportOwl": "1.13",
-    "TrackOwl": "1.13",
-    "ExhaustOwl": "1.08",
-    "LaunchOwl": "1.08",
-    "TuningOwlFS": "2.27",
-    "HealthOwlFS": "2.27",
-    "XDriveOwlFS": "2.27",
-    "SportOwlFS": "2.27",
-    "TrackOwlFS": "2.27",
-    "EngineOwlFS": "2.27"
+    "HealthOwl": "1.13",
+    "TuningOwl": "1.14",
+    "XDriveOwl": "1.15",
+    "SportOwl": "1.14",
+    "TrackOwl": "1.14",
+    "ExhaustOwl": "1.09",
+    "LaunchOwl": "1.09",
+    "TuningOwlFS": "2.28",
+    "HealthOwlFS": "2.28",
+    "XDriveOwlFS": "2.28",
+    "SportOwlFS": "2.28",
+    "TrackOwlFS": "2.28",
+    "EngineOwlFS": "2.28"
   }
 }

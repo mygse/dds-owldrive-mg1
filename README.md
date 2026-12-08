@@ -50,6 +50,7 @@
 
 | Version | In short | On the car |
 | --- | --- | --- |
+| **v2.28** | Fix: Health Owl could miss the faults of every unit except the engine unit | not yet tested |
 | **v2.27** | A short hiccup no longer blanks a value for 30 seconds | not yet tested |
 | **v2.26** | Track Owl: engine oil temperature | not yet tested |
 | **v2.25** | xDrive Owl: the rear-wheel drive switch works; Sport Owl bars 40 psi / 700 Nm / 600 hp | tested |
@@ -259,7 +260,7 @@ Not on the list:
 | Oil temperature and pressure, air mass, xDrive torque values while driving | Proven |
 | The installer | Proven |
 | Everything up to v2.25, including touch and the rear-wheel drive switch of xDrive Owl (with the ENET cable) | Proven |
-| The two newest changes, v2.26 and v2.27 (see What's new) | Tested against simulated control units, not yet driven |
+| The newest changes, v2.26 to v2.28 (see What's new) | Tested against simulated control units, not yet driven |
 | Any other engine unit, a four-cylinder, a car without xDrive | Not tested on a car |
 
 Apps that can send a command to the car, only when you press their button and confirm: xDrive Owl and Exhaust Owl.

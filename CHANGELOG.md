@@ -6,6 +6,16 @@ their own (v1.xx). Newest first.
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
 
+## v2.28 — 2026-12-09 · not yet tested on the car
+
+- **Health Owl could miss the faults of every unit except the engine unit** (v2.20 to v2.27, seen on the development
+  car). Cause: the cable-free link gave the late answer of an unanswered request to the next request. A unit the car
+  does not have, asked early in the scan, could therefore knock out or mix up the units after it. The link now drops
+  such late answers, and fault-memory reads wait longer for a unit before moving on.
+- Health Owl asks the units every car has first and the V8-only second engine unit last. A unit is only remembered as
+  "not fitted" after two silent scans, and a unit that answers with a refusal is kept.
+- The same link fault may be behind values going blank now and then in the live apps.
+
 ## v2.27 — 2026-12-08 · not yet tested on the car
 
 - A value that normally answers is no longer left blank for 30 seconds after two failed reads in a row; it is asked
