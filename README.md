@@ -33,8 +33,13 @@
   <a href="#on-the-car">On the car</a> ·
   <a href="#what-is-proven-and-what-is-not">What is proven</a> ·
   <a href="#theoretical-compatibility">Which cars</a> ·
-  <a href="#install">Install</a> ·
+  <a href="INSTALL.md">Installation guide</a> ·
   <a href="#help-us-add-your-car">Help us add your car</a>
+</p>
+
+<p align="center">
+  <b><a href="https://github.com/mygse/dds-owldrive-mg1/releases/latest">Download the installer for Windows</a></b>
+  &nbsp;·&nbsp; <a href="INSTALL.md">Installation guide</a>
 </p>
 
 > **Inspired by [ID6 Apps](https://github.com/inotbarnacle/ID6_apps_prerelease) by inotbarnacle.**
@@ -293,54 +298,18 @@ The installer checks the head unit and the screen on every car before it writes 
 
 ## Install
 
+**Windows:** download `OwlDriveInstaller-windows.zip` from the
+[latest release](https://github.com/mygse/dds-owldrive-mg1/releases/latest), unpack it and double-click
+`OwlDriveInstaller.exe`. Nothing else has to be installed.
+
 You need an ENET cable and SSH enabled on the head unit. The cable is for installing only.
 
-**Windows, nothing else to install:**
-
-1. Download `OwlDriveInstaller-windows.zip` from the [latest release](https://github.com/mygse/dds-owldrive-mg1/releases/latest).
-2. Unpack it and double-click `OwlDriveInstaller.exe`.
-
-Windows may warn about an unknown publisher, because the program is not signed. Choose "More info", then "Run anyway".
-
-<details>
-<summary>Mac, Linux, or running from the sources (needs Python; tested with 3.11)</summary>
-<br>
-
-Type these in **Terminal or PowerShell**, not inside Python:
-
-```
-cd installer
-python -m pip install paramiko==2.8.1 cryptography==41.0.2 six
-python deck_installer.py
-```
-
-</details>
-
-A page opens in your browser and leads through the install in numbered steps. The pictures below are from the
-installer's demo mode, which simulates a head unit so you can try the page without a car:
-`OwlDriveInstaller.exe --demo` (or `python deck_installer.py --demo`)
+**The [installation guide](INSTALL.md)** has every step with pictures, Mac and Linux, and what to do when something
+goes wrong.
 
 <img src="docs/img/installer-overview.png" alt="OwlDrive Installer: check the car and see what is on the head unit" width="100%">
 
-**1. Check the car.** The check only reads. It identifies the head unit's firmware, framework and screen, and
-refuses a head unit that does not match these apps. The log on the right shows every step.
-
-**2. See what is on the head unit.** Every app folder is listed, from this installer or any other. You choose Keep
-or Remove for each one, and a copy is saved on your computer before someone else's app is removed or replaced.
-
-<img src="docs/img/installer-apps.png" alt="OwlDrive Installer: choose the apps" width="100%">
-
-**3. Choose the apps.** Tick what you want. Each app shows its menu slot, whether it is already on the car, and
-whether it can send commands. Two apps that want the same menu slot are reported before anything is installed, and
-the slot of an OwlDrive app can be changed here.
-
-<img src="docs/img/installer-confirm.png" alt="OwlDrive Installer: confirm the changes" width="100%">
-
-**4. Confirm.** The page shows exactly what will be installed, removed and kept. Nothing changes until you press
-"Yes, do it". Every file is then read back from the head unit and compared.
-
-After the install, restart iDrive. The apps appear under My Vehicle. The page also has a read-only test of the
-cable-free link and can fetch the logs.
+The installer checks the car first, shows what is on the head unit, and changes nothing until you confirm.
 
 ## Help us add your car
 

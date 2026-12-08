@@ -8,6 +8,7 @@ Everything marked **not yet tested on the car** passed the host tests and the HM
 
 ## v2.23 — 2026-12-07 · not yet tested on the car
 
+- Installer: a Windows program that needs no Python (see the release page), and an [installation guide](INSTALL.md).
 - Touch in the full-screen apps: the keys at the bottom can be tapped. The key row is now centred and every key keeps
   its place and width on all pages of an app. The controller works as before.
 
