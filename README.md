@@ -295,15 +295,30 @@ The installer checks the head unit and the screen on every car before it writes 
 
 You need an ENET cable and SSH enabled on the head unit. The cable is for installing only.
 
+**Windows, nothing else to install:**
+
+1. Download `OwlDriveInstaller-windows.zip` from the [latest release](https://github.com/mygse/dds-owldrive-mg1/releases/latest).
+2. Unpack it and double-click `OwlDriveInstaller.exe`.
+
+Windows may warn about an unknown publisher, because the program is not signed. Choose "More info", then "Run anyway".
+
+<details>
+<summary>Mac, Linux, or running from the sources (needs Python; tested with 3.11)</summary>
+<br>
+
+Type these in **Terminal or PowerShell**, not inside Python:
+
 ```
 cd installer
 python -m pip install paramiko==2.8.1 cryptography==41.0.2 six
 python deck_installer.py
 ```
 
+</details>
+
 A page opens in your browser and leads through the install in numbered steps. The pictures below are from the
 installer's demo mode, which simulates a head unit so you can try the page without a car:
-`python deck_installer.py --demo`
+`OwlDriveInstaller.exe --demo` (or `python deck_installer.py --demo`)
 
 <img src="docs/img/installer-overview.png" alt="OwlDrive Installer: check the car and see what is on the head unit" width="100%">
 

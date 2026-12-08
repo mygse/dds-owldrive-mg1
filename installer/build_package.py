@@ -23,6 +23,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 CORE = os.path.join(ROOT, "build", "deploy")
+if not os.path.isfile(os.path.join(CORE, "car_install.py")):
+    CORE = HERE                      # the published layout: everything lies beside this file
 sys.path.insert(0, CORE)
 import car_install as ci   # noqa: E402
 
@@ -112,7 +114,7 @@ exec .venv/bin/python deck_installer.py "$@"
 def copy_apps(dst, private=False):
     """private=False (shareable packages): the fault-description files (dtc_*.txt = BMW's texts taken from the
     user's own ISTA) are left out; Health Owl then shows codes without descriptions. build/gen_dtc_text.py makes them."""
-    src, n = ci.DEF["source"], 0
+    src, n = (os.path.join(HERE, "apps") if CORE == HERE else ci.DEF["source"]), 0
     skip = None if private else (lambda d, names: [x for x in names if x.startswith("dtc_") and x.endswith(".txt")])
     for a in sorted(os.listdir(src)):
         if os.path.isdir(os.path.join(src, a)):
