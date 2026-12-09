@@ -27,8 +27,8 @@ static const unsigned char HU_ADDR[HU_N] = {
 static const char *const HU_SHORT[HU_N] = {
     "DME", "EGS", "DSC", "BDC", "ACSM", "EPS", "LMV", "KOMBI",
     "ZGW", "GWS", "SME", "DME 2", "FLM L", "FLM R", "HKFM", "IHKA",
-    "SEAT D", "HU", "ZBE", "TEL", "FZD", "VDP", "SAS", "ICAM",
-    "PMA", "SEAT P", "SEAT RL", "SEAT RR", "HKA", "KAFAS", "RADAR", "LCW",
+    "SEAT D", "HU", "ZBE", "ATM", "FZD", "VDP", "SAS", "ICAM",
+    "PDC", "SEAT P", "SEAT RL", "SEAT RR", "HKA", "KAFAS", "RADAR", "LCW",
     "SAS 2", "HSR", "VIP", "LEM", "ELV", "CPM", "PCU", "LIM",
     "EME", "AMP", "AAG", "NIVI", "TV", "RSE", "ZBE R", "SRR FR",
     "SRR FL", "SRR RL", "ARS F", "ARS R", "BAT 48", "PCU 48", "SGE 48", "SCR",
@@ -40,8 +40,8 @@ static const char *const HU_SHORT[HU_N] = {
 static const char *const HU_LONG[HU_N] = {
     "ENGINE", "TRANSMISSION", "STABILITY CONTROL", "BODY", "AIRBAG", "STEERING", "TRANSFER CASE", "INSTRUMENT CLUSTER",
     "GATEWAY", "GEAR SELECTOR", "HIGH-VOLTAGE BATTERY", "ENGINE 2", "HEADLIGHT LEFT", "HEADLIGHT RIGHT", "TAILGATE", "CLIMATE",
-    "SEAT DRIVER", "HEAD UNIT", "IDRIVE CONTROLLER", "TELEMATICS", "ROOF PANEL", "VERTICAL DYNAMICS", "DRIVER ASSISTANCE", "CAMERA",
-    "PARKING", "SEAT PASSENGER", "SEAT REAR LEFT", "SEAT REAR RIGHT", "REAR CLIMATE", "FRONT CAMERA", "FRONT RADAR", "LANE CHANGE WARNING",
+    "SEAT DRIVER", "HEAD UNIT", "IDRIVE CONTROLLER", "TELEMATICS (ATM)", "ROOF PANEL", "VERTICAL DYNAMICS", "DRIVER ASSISTANCE", "CAMERA",
+    "PARKING SENSORS (USS / PMA)", "SEAT PASSENGER", "SEAT REAR LEFT", "SEAT REAR RIGHT", "REAR CLIMATE", "FRONT CAMERA", "FRONT RADAR", "LANE CHANGE WARNING",
     "DRIVER ASSISTANCE 2", "REAR STEERING", "VIRTUAL INTEGRATION", "LIGHT EFFECTS", "STEERING COLUMN", "CPM", "POWER CONTROL", "CHARGING",
     "ELECTRIC MACHINE", "AMPLIFIER", "TRAILER MODULE", "NIGHT VISION", "TV MODULE", "REAR SEAT ENTERTAINMENT", "REAR CONTROLLER", "RADAR FRONT RIGHT",
     "RADAR FRONT LEFT", "RADAR REAR LEFT", "ACTIVE ROLL FRONT", "ACTIVE ROLL REAR", "48 V BATTERY", "48 V POWER CONTROL", "48 V STARTER GENERATOR", "EXHAUST TREATMENT",
@@ -53,8 +53,8 @@ static const char *const HU_LONG[HU_N] = {
 static const char *const HU_REPORT[HU_N] = {
     "Engine (DME)", "Trans (EGS)", "Stability (DSC)", "Body (BDC)", "Airbag (ACSM)", "Steering (EPS)", "Transfer case (LMV)", "Cluster (KOMBI)",
     "Gateway (ZGW)", "Gear sel (GWS)", "HV battery (SME)", "Engine 2 (DME2)", "Headlight L", "Headlight R", "Tailgate (HKFM)", "Climate (IHKA)",
-    "Seat driver", "Head unit", "iDrive (ZBE)", "Telematics", "Roof (FZD)", "Dampers (VDP)", "Assistance (SAS)", "Camera (ICAM)",
-    "Parking (PMA)", "Seat passenger", "Seat rear L", "Seat rear R", "Rear climate", "Front camera", "Front radar", "Lane change",
+    "Seat driver", "Head unit", "iDrive (ZBE)", "Telematics (ATM)", "Roof (FZD)", "Dampers (VDP)", "Assistance (SAS)", "Camera (ICAM)",
+    "Parking (USS/PMA)", "Seat passenger", "Seat rear L", "Seat rear R", "Rear climate", "Front camera", "Front radar", "Lane change",
     "Assistance 2", "Rear steering", "VIP", "Light effects", "Steering column", "CPM", "Power control", "Charging",
     "Electric machine", "Amplifier", "Trailer (AAG)", "Night vision", "TV module", "Rear seat ent.", "Rear controller", "Radar front R",
     "Radar front L", "Radar rear L", "Active roll front", "Active roll rear", "48 V battery", "48 V power ctrl", "48 V generator", "Exhaust (SCR)",

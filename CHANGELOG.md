@@ -6,7 +6,19 @@ their own (v1.xx). Newest first.
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
 
-## v2.28 — 2026-12-09 · not yet tested on the car
+## v2.29 — 2026-12-09 · not yet tested on the car
+
+- **xDrive Owl: the rear-wheel drive switch no longer needs the ENET cable.** The cable-free link now lets exactly
+  one write through: the drive-mode command to the stability control unit. Every other write to a unit other than
+  the engine unit is still refused. Same rules as before: it asks first and works only when the car stands in Park.
+- xDrive Owl (full screen): pressing Confirm while the car moves now says at once that the switch only works when
+  stationary and in Park. On the car with v2.28 the page could drop back to BMW's own page there and the controller
+  stopped responding; stopping the live reader no longer waits for a whole round of reads, which is the suspected
+  cause.
+- Health Owl: the unit at address 0x2C is named PDC (parking sensors) and the unit at 0x61 ATM (telematics); they
+  were labelled PMA and TEL. The faults of the selected unit are listed while a scan is still running.
+
+## v2.28 — 2026-12-09 · tested on the car
 
 - **Health Owl could miss the faults of every unit except the engine unit** (v2.20 to v2.27, seen on the development
   car). Cause: the cable-free link gave the late answer of an unanswered request to the next request. A unit the car
@@ -16,13 +28,13 @@ Everything marked **not yet tested on the car** passed the host tests only, or t
   "not fitted" after two silent scans, and a unit that answers with a refusal is kept.
 - The same link fault may be behind values going blank now and then in the live apps.
 
-## v2.27 — 2026-12-08 · not yet tested on the car
+## v2.27 — 2026-12-08 · tested on the car (Sport Owl; xDrive Owl after a switch not yet)
 
 - A value that normally answers is no longer left blank for 30 seconds after two failed reads in a row; it is asked
   again after 1.5 seconds. This should stop Sport Owl losing torque and power now and then, and xDrive Owl's values
   staying blank right after a switch. Both were seen on the car with v2.25.
 
-## v2.26 — 2026-12-08 · not yet tested on the car
+## v2.26 — 2026-12-08 · tested on the car
 
 - Track Owl: engine oil temperature can be chosen for a gauge ("OIL TEMP"), in both versions.
 

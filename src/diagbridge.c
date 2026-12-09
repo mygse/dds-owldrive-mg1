@@ -131,12 +131,13 @@ static void on_signal(int s) { (void)s; g_run = 0; alarm(STOP_ALARM_S); }
 static int service_allowed(unsigned ecu, const uint8_t *uds, size_t n)
 {
     unsigned sid = uds[0];
-    (void)n;
     switch (sid) {
     case 0x01: case 0x02: case 0x03: case 0x06: case 0x07: case 0x09: case 0x0A:   /* OBD reads */
     case 0x19: case 0x22: case 0x3E:                                               /* UDS reads, tester present */
         return 1;
     case 0x2C: case 0x2E: case 0x2F: case 0x31: case 0x23: case 0x3D: case 0x14: case 0x10:
+        if (ecu == 0x29 && n == 4 && uds[0] == 0x2E && uds[1] == 0xDB && uds[2] == 0xE1 && uds[3] <= 1)
+            return 1;                       /* ONE exception (user 2026-12-09): the xDrive switch, 2E DB E1 00 / 01 to the stability control */
         return ecu == 0x12;                 /* DME only: the class proven over this tunnel upstream */
     default:
         return 0;

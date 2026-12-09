@@ -70,6 +70,8 @@ static void publish(xdrive_frame *f, int connected, int mode, int front, unsigne
 
 int xdrive_live_run(const char *host, unsigned port, xdrive_frame *frame, volatile sig_atomic_t *running) {
     const struct timespec gap = {0, 200000000};   /* 200 ms between sweeps */
+    hsfz_set_cancel(running);     /* a stop ends the request in flight within 100 ms (car 2026-12-09: stopping the reader
+                                     held the HMI thread for a whole sweep, and the full-screen picture went away) */
     for (;;) {
         if (running && !*running) return 0;
         int fd = hsfz_connect(host, port);
@@ -126,6 +128,7 @@ int xdrive_live_run(const char *host, unsigned port, xdrive_frame *frame, volati
               if (ratio && src == 1) { held_ratio = ratio; held_gear = gear; held_n = 8; }
               else if (!ratio && held_n > 0) { --held_n; ratio = held_ratio; src = 1; if (held_gear > 0) { gear = held_gear; valid |= 16u; } }
               if (!ratio && (valid & 16u)) { ratio = xdrive_gear_ratio(gear); if (ratio) src = 2; }
+              if (running && !*running) { close(fd); return 0; }   /* stopped mid-sweep: the cut-off reads must not be shown */
               publish(frame, 1, mode, front, rpm, spd, gear, valid, eng, ratio, src); }
             nanosleep(&gap, 0);
             if (running && !*running) { close(fd); return 0; }

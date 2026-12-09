@@ -70,7 +70,8 @@ static int stationary_parked(int fd) {
 /* ---- public entry: ACTION_STATUS, or ACTION_SET with value 0=RWD / 1=AWD ---- */
 int xdrive_g30_run(const char *host, unsigned port, int action, unsigned value, char *out, unsigned cap) {
     unsigned pos = 0; out[0] = 0;
-    int fd = action == XDRIVE_ACTION_SET ? hsfz_connect_cable(host, port) : hsfz_connect(host, port);   /* the switch needs the cable */
+    int fd = hsfz_connect(host, port);      /* cable-free link first, also for the switch (the bridge passes exactly this one command, 2026-12-09) */
+    (void)action;
     if (fd < 0) { hsfz_emit(out, cap, &pos, "Diagnostic gateway unavailable."); return -1; }
 
     unsigned idx = 0, nrc = 0;

@@ -170,7 +170,16 @@ class XDriveOwlFS : public bmw::PluginApp {
     void key(int k) {
         if (ractive_) return;
         if (page_ == 0) { want_ = k ? 1 : 0; page_ = 1; msgTicks_ = 0; }
-        else { page_ = 0; if (k == 1) startRequest(); }       /* 0 = CANCEL, 1 = CONFIRM */
+        else {                                                 /* 0 = CANCEL, 1 = CONFIRM */
+            page_ = 0;
+            if (k == 1) {
+                xdrive_frame f = snapshot();
+                if ((f.valid & 8u) && f.speed_kph > 0) {        /* moving: say so at once, no request, the reader keeps running */
+                    strncpy(msg_, "Only when the car is stationary and in Park.", sizeof msg_ - 1); msg_[sizeof msg_ - 1] = 0;
+                    msgTicks_ = kMsgTicks;
+                } else startRequest();
+            }
+        }
     }
     template<int K> bool onKey(const bmw::Parcel &) { key(K); return true; }
     template<int K> bool onFocus(const bmw::Parcel &) { focus_ = K; return true; }

@@ -50,9 +50,10 @@
 
 | Version | In short | On the car |
 | --- | --- | --- |
-| **v2.28** | Fix: Health Owl could miss the faults of every unit except the engine unit | not yet tested |
-| **v2.27** | A short hiccup no longer blanks a value for 30 seconds | not yet tested |
-| **v2.26** | Track Owl: engine oil temperature | not yet tested |
+| **v2.29** | xDrive Owl: the rear-wheel drive switch no longer needs the ENET cable; switch page fix | not yet tested |
+| **v2.28** | Fix: Health Owl could miss the faults of every unit except the engine unit | tested |
+| **v2.27** | A short hiccup no longer blanks a value for 30 seconds | tested (Sport Owl) |
+| **v2.26** | Track Owl: engine oil temperature | tested |
 | **v2.25** | xDrive Owl: the rear-wheel drive switch works; Sport Owl bars 40 psi / 700 Nm / 600 hp | tested |
 | **v2.23** | Touch in the full-screen apps; Windows installer without Python | tested |
 | **v2.22** | One Tuning Owl for 3, 4, 6 and 8 cylinders (V8 from BMW's files only) | tested on a six-cylinder |
@@ -149,7 +150,8 @@ Where the torque goes: Nm to the front and rear axle, the split in percent, spee
 </table>
 
 A key switches to rear-wheel drive. It asks first, works only when the car stands in Park, lasts until the next
-ignition cycle, and needs the ENET cable for now.
+ignition cycle. Up to v2.28 the switch needs the ENET cable; from v2.29 it goes through the cable-free link (not yet
+tested on the car).
 
 <details>
 <summary>More pages: the rear-wheel drive switch</summary>
@@ -259,8 +261,8 @@ Not on the list:
 | Cable-free reading in every app | Proven |
 | Oil temperature and pressure, air mass, xDrive torque values while driving | Proven |
 | The installer | Proven |
-| Everything up to v2.25, including touch and the rear-wheel drive switch of xDrive Owl (with the ENET cable) | Proven |
-| The newest changes, v2.26 to v2.28 (see What's new) | Tested against simulated control units, not yet driven |
+| Everything up to v2.28, including touch and the rear-wheel drive switch of xDrive Owl (with the ENET cable) | Proven |
+| v2.29: the rear-wheel drive switch without the ENET cable | Tested against simulated control units, not yet driven |
 | Any other engine unit, a four-cylinder, a car without xDrive | Not tested on a car |
 
 Apps that can send a command to the car, only when you press their button and confirm: xDrive Owl and Exhaust Owl.

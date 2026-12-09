@@ -6,7 +6,7 @@
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.28"   /* version of the full-screen line (renderer); bump with versions.json */
+#define VERSION "v2.29"   /* version of the full-screen line (renderer); bump with versions.json */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -243,8 +243,9 @@ static void draw_health(fs_buf *b, const fs_state *st) {
         else fs_text(b, cx + 9, cy + 46, c == -1 ? "no answer" : c == 0 ? "clean" : "not scanned", 15, DIM, FS_LEFT);
     }
     fs_fill(b, 912, 56, 1, 420, LINE);
-    if (st->n[5] != 2) fs_text(b, 936, 88, st->n[5] == 1 ? "Scanning..." : "PRIMARY SCAN: the main units. FULL SCAN: all.", 22, DIM, FS_LEFT);
-    else if (st->n[8 + sel] > 0 && cells > 0) {
+    if (st->n[5] == 0) fs_text(b, 936, 88, "PRIMARY SCAN: the main units. FULL SCAN: all.", 22, DIM, FS_LEFT);
+    else if (st->n[5] == 1 && !(st->n[8 + sel] > 0 && cells > 0)) fs_text(b, 936, 88, "Scanning...", 22, DIM, FS_LEFT);
+    else if (st->n[8 + sel] > 0 && cells > 0) {              /* also while the scan is still running (car 2026-12-09) */
         x = 936 + fs_text(b, 936, 88, HU_SHORT[selu], 30, INK, FS_LEFT) + 16;
         snprintf(t, sizeof t, "%s \267 %d CODE%s", st->s[4], st->n[6], st->n[6] == 1 ? "" : "S"); fs_text(b, x, 88, t, 17, DIM, FS_LEFT);
         for (i = 0; i < 4 && st->n[7] + i < (st->n[124] ? st->n[124] : st->n[6]); ++i) {
@@ -329,7 +330,6 @@ static void draw_xdrive(fs_buf *b, const fs_state *st) {
         fs_text(b, 36, 358, n[10] ? "The transfer case is engaged again." : "Stays until the next ignition cycle.", 17, DIM, FS_LEFT);
         fs_text(b, 36, 386, "Only when the car is stationary", 17, DIM, FS_LEFT);
         fs_text(b, 36, 410, "and in Park.", 17, DIM, FS_LEFT);
-        fs_text(b, 36, 446, "Needs the ENET cable for now.", 15, DIM, FS_LEFT);
         keys(b, st, K_XDRIVE_CONFIRM, 2);
     } else {
         if (st->s[0][0]) {
