@@ -18,9 +18,15 @@ enum { STALE_MS = 8000,   /* values come in rotation (11 OBD requests); over the
  * coolant/IAT/timing/boost/AFR/rail only inside the 0xF236 A2L block, NOT as direct 22-reads (the old
  * 0x4205/5889/4300/580f/586f/56d7/4a49 DIDs = ME17, dead on this car) -> those gauges moved to standard
  * OBD (decode_obd_tune). Only oil pressure (DME 0xF02C) + trans temp (EGS 0xda12) remain DID reads. */
+static int s_baro_hpa;      /* ambient pressure from OBD 33, 0 = not read yet */
 static int decode_gauge(unsigned did, const unsigned char *p, int dl, track_frame *L) {
     int r;
     switch (did) {
+    case 0x4205: if (dl < 2 || !s_baro_hpa) return -1;      /* charge pressure before the throttle, absolute, u16 * 20/256 hPa:
+                                                               the same reading as Sport / Tuning Owl (user 2026-12-10);
+                                                               shown only once the ambient pressure is known */
+        r = (int)(((unsigned)p[0] << 8 | p[1]) * 20u / 256u);
+        L->boost_cpsi = (r - s_baro_hpa) * 29 / 20; return TD_BOOST;   /* hPa -> centi-psi (x1.45) */
     case 0xf02c: if (dl < 8) return -1; r = (p[6]<<8)|p[7]; if (r >= 0x8000) r -= 0x10000;
         L->oilp_cbar = r / 10; return TD_OILP;                 /* MG1 0xF02C @6 oil press hPa -> centi-bar */
     case 0x586f: if (dl < 2) return -1; r = (p[0]<<8)|p[1]; if (r >= 0x8000) r -= 0x10000;
@@ -42,7 +48,7 @@ static int decode_obd_tune(unsigned pid, const unsigned char *p, int dl, track_f
     case 0x05: if (dl < 1) return -1; L->cool_dC = ((int)p[0] - 40) * 10; return TD_COOL;         /* A-40 C -> deci */
     case 0x0F: if (dl < 1) return -1; L->iat_dC  = ((int)p[0] - 40) * 10; return TD_IAT;          /* A-40 C -> deci */
     case 0x0E: if (dl < 1) return -1; L->timing_ddeg = ((int)p[0] - 128) * 5; return TD_TIMING;   /* (A-128)/2 deg -> deci */
-    case 0x0B: if (dl < 1) return -1; L->boost_cpsi = ((int)p[0] - 100) * 29 / 2; return TD_BOOST; /* (MAP-100)kPa -> centi-psi */
+    case 0x33: if (dl < 1) return -1; s_baro_hpa = (int)p[0] * 10; return -1;                    /* ambient pressure kPa: no gauge of its own */
     case 0x34: if (dl < 2) return -1; r = (p[0]<<8)|p[1]; L->afr_x100 = r * 1470 / 32768; return TD_AFR; /* lambda*14.7 */
     case 0x23: if (dl < 2) return -1; r = (p[0]<<8)|p[1]; L->rail_cbar = r * 10; return TD_RAIL;   /* *10 kPa -> centi-bar */
     case 0x04: if (dl < 1) return -1; a = p[0]; L->load_pct_x10 = a * 1000 / 255; return TD_LOAD;   /* A*100/255 % */
@@ -89,15 +95,15 @@ int td_shift_level(unsigned rpm, unsigned shift_rpm) {
 
 int trackdeck_poll_run(const char *host, unsigned port, track_frame *frame,
                        volatile sig_atomic_t *running, unsigned shift_rpm, volatile sig_atomic_t *reset) {
-    static const unsigned gdids[] = {0x586f, 0xd9d0, 0x5822};   /* F02C dropped: refused on the car (NRC 31) */   /* DME oil press (0xF02C) + EGS trans-oil temp (0xD9D0) */
+    static const unsigned gdids[] = {0x4205, 0x586f, 0x4205, 0xd9d0, 0x4205, 0x5822};   /* boost every second turn */   /* F02C dropped: refused on the car (NRC 31) */   /* DME oil press (0xF02C) + EGS trans-oil temp (0xD9D0) */
     static const unsigned ngd = sizeof gdids / sizeof gdids[0];
     /* DME trans-temp FALLBACK probes (CAR-VERIFY), tried ONLY when the EGS 0xD9D0 primary is stale (over-MOST /
      * no-EGS / EGS NRC). 0x4150 = STAT_GETRIEBETMP_WERT, RES_0X4150_D off20, s16, raw*0.1-273.14 C (SGBD-grounded
      * in DME8FF_R). 0x4650 = raw*0.75-48 C (field-report value; NOT in DME8FF_R -> speculative, harmless NRC). */
     static const unsigned fbdids[] = {0x4150, 0x4650};
     static const unsigned nfb = sizeof fbdids / sizeof fbdids[0];
-    /* gauges (05 cool/0F IAT/0E timing/0B MAP->boost/34 O2->AFR/23 rail) + tune (04/11/10/06/07) over OBD */
-    static const unsigned char opids[] = {0x05,0x0F,0x0E,0x0B,0x34,0x23,0x04,0x11,0x10,0x06,0x07};
+    /* gauges (05 cool/0F IAT/0E timing/33 ambient pressure for boost/34 O2->AFR/23 rail) + tune (04/11/10/06/07) over OBD */
+    static const unsigned char opids[] = {0x05,0x0F,0x0E,0x33,0x34,0x23,0x04,0x11,0x10,0x06,0x07};
     static const unsigned nop = sizeof opids / sizeof opids[0];
     static const unsigned char oplen[] = {1,1,1,1,4,2,1,1,2,1,1};   /* answer bytes of each PID above */
     static int group_off;          /* the unit refused several PIDs in one request: single requests from then on */

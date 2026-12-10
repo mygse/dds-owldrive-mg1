@@ -56,7 +56,7 @@ typedef struct {
 
     /* --- OBD --- */
     unsigned rpm_obd;             /* 01 0C  (layout cross-check) */
-    int map_kpa;                  /* 01 0B  intake manifold absolute pressure, kPa (boost = map - ambient) */
+    int map_kpa;                  /* 101 + charge pressure above ambient in kPa (22 4205 minus OBD 33); boost = map_kpa - 101 */
     int lam_mlam;                 /* 01 34  O2S1 equivalence ratio -> milli-lambda (raw16*1000/32768) */
 
     unsigned valid;               /* bit EG_* set = that group fresh (< STALE_MS) */

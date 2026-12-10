@@ -6,6 +6,13 @@ their own (v1.xx). Newest first.
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
 
+## v2.31 — 2026-12-10 · not yet tested on the car
+
+- **One boost reading in every app.** Track Owl and Engine Owl showed the intake manifold pressure (a vacuum
+  value at idle) against a fixed outside pressure, while Sport Owl and Tuning Owl showed the charge pressure
+  before the throttle against the measured outside pressure. All four now use the second: about zero at idle,
+  rising with boost, and the same number in every app.
+
 ## v2.30 — 2026-12-10 · not yet tested on the car
 
 - **A live page could lose every value for a few seconds and then get them back one by one** (seen on the

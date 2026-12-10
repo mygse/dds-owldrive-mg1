@@ -15,13 +15,14 @@ DID = {   # MG1: only oil press (DME 0xF02C) + trans temp (EGS 0xda12) are direc
     0x586F: bytes([0x09, 0xC4]),  # OELDRUCK s16 hPa = 2500 -> oil 2.50 bar (plain read used since 2026-12-04)
     0xD9D0: bytes([130]),         # EGS STAT_OEL_TEMP u8 130-40 -> trans 90.0 C
     0x5822: bytes([165]),         # engine oil temperature u8 165-60 -> 105.0 C
+    0x4205: (25600).to_bytes(2, "big"),   # charge pressure 2000 hPa absolute (25600 * 20 / 256)
 }
 RPM_RAW = bytes([0x5D, 0xC0])     # 24000 -> 6000 rpm
 OBD = {   # MG1: gauges (coolant/IAT/timing/boost/AFR/rail) moved to OBD + the tune PIDs
     0x05: bytes([126]),           # coolant A-40 -> 86.0 C (cool_dC 860)
     0x0F: bytes([67]),            # IAT A-40 -> 27.0 C (iat_dC 270)
     0x0E: bytes([158]),           # timing (A-128)/2 -> 15.0 deg (ddeg 150)
-    0x0B: bytes([200]),           # MAP 200 kPa -> boost (200-100)*29/2 = 1450 cpsi (14.50 psi)
+    0x33: bytes([100]),           # ambient 100 kPa; with 22 4205 = 2000 hPa -> boost (2000-1000)*29/20 = 1450 cpsi
     0x34: bytes([0x80, 0x00, 0, 0]),  # equiv ratio 32768 -> AFR 14.70 (afr_x100 1470)
     0x23: bytes([0x05, 0xDC]),    # fuel rail 1500 -> 15000 kPa = 150.00 bar (rail_cbar 15000)
     0x04: bytes([0x33]),          # 51  -> engine load 20.0%

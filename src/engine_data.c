@@ -25,9 +25,9 @@ static unsigned u32(const unsigned char *p, unsigned o) {
 
 static int iabs(int v) { return v < 0 ? -v : v; }
 
-enum { EGQ_N = 3, EGO_N = 3 };
+enum { EGQ_N = 3, EGO_N = 2 };
 static const hsfz_item EGQ[EGQ_N] = { {0x4ABC, 2}, {0x5822, 1}, {0x586F, 2} };   /* service 22 */
-static const hsfz_item EGO[EGO_N] = { {0x0C, 2}, {0x0B, 1}, {0x34, 4} };         /* service 01 */
+static const hsfz_item EGO[EGO_N] = { {0x0C, 2}, {0x34, 4} };         /* service 01 */
 static int s_group_off, s_obd_group_off;   /* the unit refused several values in one request: single requests from then on */
 
 int engine_poll_run(const char *host, unsigned port, engine_frame *frame,
@@ -36,7 +36,7 @@ int engine_poll_run(const char *host, unsigned port, engine_frame *frame,
     uint64_t last_ms[EG_N];
     sig_atomic_t last_reset = reset ? *reset : 0;   /* HMI bumps *reset to request a min/max clear */
     unsigned i, rounds = 0;
-    int fd, yielded = 0, grp_fail = 0, obd_fail = 0;
+    int fd, yielded = 0, grp_fail = 0, obd_fail = 0, baro_hpa = 0;
     gw_session S;
 
     memset(&L, 0, sizeof L);
@@ -123,13 +123,19 @@ int engine_poll_run(const char *host, unsigned port, engine_frame *frame,
               }
               if (!got) {
                   n = hsfz_read_obd(fd, DME, 0x0C, b, 2); if (n >= 2) { memcpy(v, b, 2); got |= 1u; }
-                  n = hsfz_read_obd(fd, DME, 0x0B, b, 1); if (n >= 1) { v[4] = b[0]; got |= 2u; }
-                  n = hsfz_read_obd(fd, DME, 0x34, b, 4); if (n >= 2) { memcpy(v + 8, b, 2); got |= 4u; }
+                  n = hsfz_read_obd(fd, DME, 0x34, b, 4); if (n >= 2) { memcpy(v + 4, b, 2); got |= 2u; }
               }
               if (got & 1u) { L.rpm_obd = u16(v, 0) >> 2; last_ms[EG_OBD] = now; any = 1; }
-              if (got & 2u) { L.map_kpa = v[4]; mm_update(&L.mm[EM_BOOST], L.map_kpa); last_ms[EG_MAP] = now; any = 1; }
-              if (got & 4u) { L.lam_mlam = (int)(u16(v, 8) * 1000u >> 15); mm_update(&L.mm[EM_LAM], L.lam_mlam);
+              if (got & 2u) { L.lam_mlam = (int)(u16(v, 4) * 1000u >> 15); mm_update(&L.mm[EM_LAM], L.lam_mlam);
                               last_ms[EG_LAM] = now; any = 1; } }
+            /* ---- boost: charge pressure before the throttle (22 4205, absolute) against the measured ambient pressure
+             *      (OBD 33, every 50th round) - the same reading as Sport / Tuning Owl (user 2026-12-10). The frame keeps
+             *      its field: map_kpa = 101 + gauge pressure in kPa, so the pages (boost = map_kpa - 101) are unchanged. ---- */
+            if (!baro_hpa || rounds % 50u == 0u) { n = hsfz_read_obd(fd, DME, 0x33, b, 1); if (n >= 1) { baro_hpa = (int)b[0] * 10; any = 1; } }
+            n = hsfz_read_did(fd, DME, 0x4205, b, 2);
+            if (n >= 2 && baro_hpa) { int g = (int)(u16(b, 0) * 20u / 256u) - baro_hpa;
+                L.map_kpa = 101 + (g >= 0 ? (g + 5) / 10 : -((5 - g) / 10));
+                mm_update(&L.mm[EM_BOOST], L.map_kpa); last_ms[EG_MAP] = now; any = 1; }
             ++rounds;
 
             if (any) last_ok = now;
