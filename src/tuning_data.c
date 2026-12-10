@@ -233,7 +233,7 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
             }
 
             if (any) last_ok = now;
-            else if (now - last_ok > DEAD_MS) break;
+            else if (hsfz_link_dead(now, last_ok, DEAD_MS)) break;
 
             L.valid = 0;
             for (i = 0; i < TS_N; ++i) {                 /* values that take turns stay valid for longer */

@@ -50,6 +50,7 @@
 
 | Version | In short | On the car |
 | --- | --- | --- |
+| **v2.30** | Fix: a short silence of the car no longer blanks a whole live page | not yet tested |
 | **v2.29** | xDrive Owl: the rear-wheel drive switch no longer needs the ENET cable; switch page fix | not yet tested |
 | **v2.28** | Fix: Health Owl could miss the faults of every unit except the engine unit | tested |
 | **v2.27** | A short hiccup no longer blanks a value for 30 seconds | tested (Sport Owl) |
@@ -262,7 +263,7 @@ Not on the list:
 | Oil temperature and pressure, air mass, xDrive torque values while driving | Proven |
 | The installer | Proven |
 | Everything up to v2.28, including touch and the rear-wheel drive switch of xDrive Owl (with the ENET cable) | Proven |
-| v2.29: the rear-wheel drive switch without the ENET cable | Tested against simulated control units, not yet driven |
+| v2.29 and v2.30: the rear-wheel drive switch without the ENET cable, live pages during a short silence | Tested against simulated control units, not yet driven |
 | Any other engine unit, a four-cylinder, a car without xDrive | Not tested on a car |
 
 Apps that can send a command to the car, only when you press their button and confirm: xDrive Owl and Exhaust Owl.

@@ -137,7 +137,7 @@ int launch_poll_run(const char *host, unsigned port, const char *prefs_path, lau
             /* read road speed (OBD 01 0D) — km/h is the single payload byte */
             n = hsfz_read_obd(fd, DME, SPEED_PID, b, sizeof b);
             if (n >= 1) { kph = (int)b[0]; last_sample = now; last_ok = now; }
-            else if (now - last_ok > DEAD_MS) break;             /* link dead -> reconnect */
+            else if (hsfz_link_dead(now, last_ok, DEAD_MS)) break;             /* link dead -> reconnect */
 
             /* feed the state machine: real sample, or -1 (unavailable) once a run has gone stale */
             if (n >= 1) ev = lt_update(&T, now, kph);

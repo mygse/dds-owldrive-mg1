@@ -113,6 +113,12 @@ int main(void) {
       check(strcmp(fb, "169.254.110.80") == 0, "T6 fallback gateway = 169.254.110.80");
       check(strcmp(fb, "169.254.21.3") != 0, "T6 fallback is NOT the dead 169.254.21.3"); }
 
+    /* T7: a link that still answers is not dead (car 2026-12-10). No reply frame has arrived in this process, so the
+     * "last reply" time is 0: with now far from 0 only the two time rules decide. */
+    { uint64_t now = hsfz_mono_ms() + 100000u;
+      check(hsfz_link_dead(now, now - 3000u, 4000u) == 0, "T7 a read succeeded 3 s ago -> keep the link");
+      check(hsfz_link_dead(now, now - 5000u, 4000u) == 1, "T7 nothing arrived and no success for 5 s -> reconnect");
+      check(hsfz_link_dead(now, now - 25000u, 4000u) == 1, "T7 no success for 25 s -> reconnect in any case"); }
     printf("\n%d/%d checks passed\n", checks - fails, checks);
     printf("%s\n", fails ? "SOME CHECKS FAILED" : "ALL CHECKS PASSED");
     return fails ? 1 : 0;

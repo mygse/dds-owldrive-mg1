@@ -383,6 +383,15 @@ int hsfz_connect(const char *host, unsigned port) {
 int hsfz_connect_cable(const char *host, unsigned port) {
     int fd; s_cable_first = 1; fd = hsfz_connect(host, port); s_cable_first = 0; return fd;
 }
+static uint64_t s_rx_ms;      /* when a reply frame for us last arrived, positive or negative */
+/* 1 = drop the connection and reconnect. A link that still delivers replies (our bridge answers every request,
+ * with NRC 25 / 21 when the car is silent) is alive: reconnecting would only blank the page. The old rule
+ * (no successful read for dead_ms) stays as the recovery for an outage of 20 s. Car 2026-12-10. */
+int hsfz_link_dead(uint64_t now, uint64_t last_ok, unsigned dead_ms) {
+    if (now - last_ok <= dead_ms) return 0;
+    if (now - last_ok > 20000u) return 1;
+    return now - s_rx_ms > dead_ms;
+}
 int hsfz_exchange(int fd, unsigned ecu, const unsigned char *uds, unsigned uds_size,
                   const unsigned char *prefix, unsigned prefix_size,
                   unsigned char *reply, unsigned reply_size, unsigned timeout_ms, unsigned *negative) {
@@ -405,6 +414,7 @@ int hsfz_exchange(int fd, unsigned ecu, const unsigned char *uds, unsigned uds_s
             if (!transfer(fd, alive, 8, 1, deadline)) return -1;
             continue; }
         if (ctrl != 1 || len < 3 || body[0] != ecu || body[1] != 0xf4) continue;
+        s_rx_ms = hsfz_mono_ms();
         if (len == 5 && body[2] == 0x7f && body[3] == uds[0]) {
             if (body[4] == 0x78) continue;
             *negative = body[4]; return -2; }

@@ -15,6 +15,7 @@ extern "C" {
 
 void     hsfz_set_cancel(volatile sig_atomic_t *flag);  /* caller cancel flag; NULL => run forever */
 int      hsfz_run_ok(void);                              /* 1 while not cancelled (use to gate poll loops) */
+int      hsfz_link_dead(uint64_t now, uint64_t last_ok, unsigned dead_ms);   /* 1 = reconnect (see hsfz_core.c) */
 uint64_t hsfz_mono_ms(void);                             /* CLOCK_MONOTONIC ms (32-bit /const, no 64-bit libcall) */
 
 /* Non-blocking TCP + HSFZ; returns fd or <0. If host is the literal string "auto", first run HSFZ

@@ -133,7 +133,7 @@ int engine_poll_run(const char *host, unsigned port, engine_frame *frame,
             ++rounds;
 
             if (any) last_ok = now;
-            else if (now - last_ok > DEAD_MS) break;             /* gateway gone -> reconnect */
+            else if (hsfz_link_dead(now, last_ok, DEAD_MS)) break;             /* gateway gone -> reconnect */
 
             /* freshness + layout self-check */
             L.valid = 0;

@@ -185,7 +185,7 @@ int trackdeck_poll_run(const char *host, unsigned port, track_frame *frame,
             }
 
             if (got) last_ok_ms = now;
-            else if (now - last_ok_ms > DEAD_MS) break;      /* gateway gone ~4 s -> drop & reconnect */
+            else if (hsfz_link_dead(now, last_ok_ms, DEAD_MS)) break;      /* gateway gone ~4 s -> drop & reconnect */
 
             /* ---- longitudinal g over a fixed ~250 ms window (constant divisor) ---- */
             if (!have_g) { g_speed = sp; g_at = now; have_g = 1; }

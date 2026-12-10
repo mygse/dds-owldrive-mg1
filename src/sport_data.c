@@ -122,7 +122,7 @@ int sport_poll_run(const char *host, unsigned port, sport_frame *frame,
             if (last_ms[SP_LAT] == now && iabs(L.lat_mg) > L.g_peak_mg) L.g_peak_mg = iabs(L.lat_mg);
 
             if (any) last_ok = now;
-            else if (now - last_ok > DEAD_MS) break;
+            else if (hsfz_link_dead(now, last_ok, DEAD_MS)) break;
 
             L.valid = 0;
             for (i = 0; i < SP_N; ++i) if (last_ms[i] && now - last_ms[i] < STALE_MS) L.valid |= 1u << i;

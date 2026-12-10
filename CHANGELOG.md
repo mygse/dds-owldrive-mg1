@@ -6,6 +6,15 @@ their own (v1.xx). Newest first.
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
 
+## v2.30 — 2026-12-10 · not yet tested on the car
+
+- **A live page could lose every value for a few seconds and then get them back one by one** (seen on the
+  development car in Track Owl a few minutes after a cold start; the same rule was in Tuning, Sport, Engine and
+  Launch Owl). Cause: when no read had succeeded for 4 seconds the app dropped the link and connected again, and
+  the page showed nothing meanwhile, although the cable-free link itself was still answering. The apps now keep
+  the link as long as it answers and reconnect only when nothing at all arrives for 4 seconds, or when no read
+  has succeeded for 20 seconds.
+
 ## v2.29 — 2026-12-09 · not yet tested on the car
 
 - **xDrive Owl: the rear-wheel drive switch no longer needs the ENET cable.** The cable-free link now lets exactly
