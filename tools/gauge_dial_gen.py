@@ -174,9 +174,9 @@ def build_xml():
     # configure screen: per tile a label (what it shows) + a "Change" button that cycles; + Reset
     cfg = ''
     for k in range(TILES):
-        actions += '      <raAction id="%d" />\n' % (50 + k)
+        actions += '      <raAction id="%d" />\n' % (90 + k)   # not 50+k: those are the value models
         cfg += ('          <label id="%d" model="%d" />\n'
-                '          <button id="%d" action="%d" text="Change" />\n' % (520 + k, 120 + k, 500 + k, 50 + k))
+                '          <button id="%d" action="%d" text="Change" />\n' % (520 + k, 120 + k, 500 + k, 90 + k))
     cfg += '          <button id="599" action="48" text="Reset to defaults" />\n'
     xml = ("<?xml version='1.0' encoding='utf-8'?>\n<pluginApps>\n"
            '  <pluginApp applicationType="VehicleInformation" applicationWeight="%d" text="%s">\n'

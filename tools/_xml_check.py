@@ -55,6 +55,8 @@ for path in sys.argv[1:]:
 
     for m in sorted(used_models - declared): bad("component uses model=%s with no raDataModel/imageIdModel declaration" % m)
     for a in sorted(used_actions - action_ids): bad("button/entryButton action=%s with no <actions> entry" % a)
+    for x in sorted(action_ids & declared):      # issue 1, 2026-12-12: such an action is never called by the HMI
+        bad("id %s is used by an action AND by a data model" % x)
     for m in sorted(declared - homed): bad("declared model %s is never placed in a component (no home)" % m)
     print("  declared=%d  used=%d  actions=%d" % (len(declared), len(used_models), len(action_ids)))
 

@@ -6,6 +6,13 @@ their own (v1.xx). Newest first.
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
 
+## v2.32 — 2026-12-12 · not yet tested on the car
+
+- **Track Owl (menu page): the Change buttons on the Configure gauges page did nothing** (reported in issue #1).
+  Their internal action numbers were the same as the numbers of the eight value texts, so the head unit never
+  called them. Reproduced and checked in the HMI emulator. The full-screen Track Owl was not affected.
+- No change in the other apps; the full-screen apps only carry the new version number.
+
 ## v2.31 — 2026-12-10 · not yet tested on the car
 
 - **One boost reading in every app.** Track Owl and Engine Owl showed the intake manifold pressure (a vacuum

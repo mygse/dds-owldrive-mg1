@@ -196,7 +196,7 @@ public:
             &Action::execImpl<TrackOwl, &TrackOwl::cycleSlot<7> > };
         Action a; a.m_obj = this;
         for (unsigned c = 0; c < (unsigned)TD_THEMES && c < 8u; ++c) { a.m_exec = colorH[c]; addHandler(40u + c, a); }
-        for (unsigned k = 0; k < (unsigned)TD_TILES && k < 8u; ++k) { a.m_exec = cycleH[k]; addHandler(50u + k, a); }
+        for (unsigned k = 0; k < (unsigned)TD_TILES && k < 8u; ++k) { a.m_exec = cycleH[k]; addHandler(90u + k, a); }   /* 90..97: 50..57 are the value texts' numbers, and the HMI then never called these (issue 1, 2026-12-12) */
         a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::resetSlots>; addHandler(48u, a);
         /* visibility (event 11) on the dials page + the two config sub-pages -> pause polling when off-screen */
         a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisMain>; addHandler(100u, 11u, a); addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */

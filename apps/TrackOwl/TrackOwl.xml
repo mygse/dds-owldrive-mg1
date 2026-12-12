@@ -13,14 +13,14 @@
       <raAction id="43" />
       <raAction id="44" />
       <raAction id="45" />
-      <raAction id="50" />
-      <raAction id="51" />
-      <raAction id="52" />
-      <raAction id="53" />
-      <raAction id="54" />
-      <raAction id="55" />
-      <raAction id="56" />
-      <raAction id="57" />
+      <raAction id="90" />
+      <raAction id="91" />
+      <raAction id="92" />
+      <raAction id="93" />
+      <raAction id="94" />
+      <raAction id="95" />
+      <raAction id="96" />
+      <raAction id="97" />
     </actions>
     <models>
       <imageIdModel id="996" imageId="59991" />     <!-- DDS Performance wordmark (build/brand_pilot.py) -->
@@ -294,21 +294,21 @@
       <hmiState id="105" parentId="100" text="Configure gauges">
         <components>
           <label id="520" model="120" />
-          <button id="500" action="50" text="Change" />
+          <button id="500" action="90" text="Change" />
           <label id="521" model="121" />
-          <button id="501" action="51" text="Change" />
+          <button id="501" action="91" text="Change" />
           <label id="522" model="122" />
-          <button id="502" action="52" text="Change" />
+          <button id="502" action="92" text="Change" />
           <label id="523" model="123" />
-          <button id="503" action="53" text="Change" />
+          <button id="503" action="93" text="Change" />
           <label id="524" model="124" />
-          <button id="504" action="54" text="Change" />
+          <button id="504" action="94" text="Change" />
           <label id="525" model="125" />
-          <button id="505" action="55" text="Change" />
+          <button id="505" action="95" text="Change" />
           <label id="526" model="126" />
-          <button id="506" action="56" text="Change" />
+          <button id="506" action="96" text="Change" />
           <label id="527" model="127" />
-          <button id="507" action="57" text="Change" />
+          <button id="507" action="97" text="Change" />
           <button id="599" action="48" text="Reset to defaults" />
         </components>
       </hmiState>
