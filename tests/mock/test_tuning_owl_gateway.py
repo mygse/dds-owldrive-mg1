@@ -3,8 +3,8 @@
 
 Reuses the mock gateway of tools/test_owl_read_gateway.py (every source the shared reader uses, request log) and runs
 build/src/tuning_test_main.c, which starts owl_read with the masks the plugins compute (tr_want over the page's rows)
-and prints tr_fill() of all 30 catalogue entries + the knock-page cells. Asserts:
-  - each of the 30 entries: number, target, min / max, validity, scale (primary sources, everything wanted);
+and prints tr_fill() of all 31 catalogue entries + the knock-page cells. Asserts:
+  - each of the 31 entries: number, target, min / max, validity, scale (primary sources, everything wanted);
   - the default page asks the gateway for the twelve rows' sources only (request log), no knock data without a
     Knock max row; a Knock max row brings the knock data; the knock page (V8 and four-cylinder);
   - reset of min / max through the reset counter; values not on the page are not valid;
@@ -51,12 +51,13 @@ CAT = {
     20: (O.LOAD, R10, 1, False), 21: (O.AMBIENT, I, 1, False), 22: (O.LAMBDA, R10, 100, True), 23: (O.STFT, I, 10, False),
     24: (O.LTFT, I, 10, False), 25: (O.ACCL, R10, 100, False), 26: (O.ACCQ, R10, 100, False), 27: (O.CAMIN, R10, 10, False),
     28: (O.CAMEX, R10, 10, False), 29: (O.PEAK, T, 10, False),
+    30: (O.PEDAL, R10, 1, False),                  # 2026-12-21: accelerator pedal, deci-% shown in whole %
 }
 NAMES = {0: "Boost", 1: "Intake temp", 2: "AFR", 3: "Rail", 4: "Timing", 5: "Knock retard", 6: "Torque", 7: "RPM",
          8: "HP est", 9: "Coolant", 10: "Oil press", 11: "Oil temp", 12: "Battery", 13: "Knock max", 14: "(empty)",
          15: "Trans temp", 16: "Road speed", 17: "Gear", 18: "Air mass", 19: "Throttle", 20: "Engine load",
          21: "Ambient", 22: "Lambda", 23: "Fuel trim short", 24: "Fuel trim long", 25: "Accel forward",
-         26: "Accel sideways", 27: "Intake cam", 28: "Exhaust cam", 29: "Peak boost"}
+         26: "Accel sideways", 27: "Intake cam", 28: "Exhaust cam", 29: "Peak boost", 30: "Pedal"}
 
 
 def run(rows, **kw):
@@ -75,9 +76,9 @@ def main():
         return r[tag].get(key, -999999)
 
     runs = []
-    print("== A: every catalogue entry on the page (all 28 values + knock), engine unit answers all ==")
+    print("== A: every catalogue entry on the page (all 29 values + knock), engine unit answers all ==")
     a = run("all", secs=6); runs.append(a)
-    chk("A masks: all 28 values, the 8 targets, knock extras", g(a, "want") == M.ALL and g(a, "wtgt") == M.TGT and g(a, "ext") == 1,
+    chk("A masks: all 29 values, the 8 targets, knock extras", g(a, "want") == M.ALL and g(a, "wtgt") == M.TGT and g(a, "ext") == 1,
         "want=%x wtgt=%x ext=%d" % (g(a, "want"), g(a, "wtgt"), g(a, "ext")))
     for i, (vid, conv, sc, tg) in sorted(CAT.items()):
         exp = conv(M.PRIMARY[vid])
@@ -110,8 +111,8 @@ def main():
     for i in range(12):
         vid, conv, sc, tg = CAT[i]
         chk("B row %2d %-12s valid, = %d" % (i, NAMES[i], conv(M.PRIMARY[vid])), g(b, "ao%d" % i) == 1 and g(b, "a%d" % i) == conv(M.PRIMARY[vid]))
-    chk("B rows not on the page are not valid (gear, speed, lambda, battery, Knock max)",
-        all(g(b, "ao%d" % i) == 0 for i in (17, 16, 22, 12, 13)))
+    chk("B rows not on the page are not valid (gear, speed, lambda, battery, Knock max, pedal)",
+        all(g(b, "ao%d" % i) == 0 for i in (17, 16, 22, 12, 13, 30)))
     got = M.ids_of(b["log"])
     allowed = {M.ID, M.d(0x4000), M.d(0x4205), M.d(0x4AB0), M.d(0x5640), M.d(0x4704), M.d(0x5658), M.d(0x56C1), M.d(0x59FD),
                M.d(0x554A), M.d(0x5717), M.d(0x4310), M.d(0x5822), M.d(0x586F), M.o(0x33)}

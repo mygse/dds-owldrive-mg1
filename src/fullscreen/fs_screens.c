@@ -6,7 +6,7 @@
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.36"   /* version of the full-screen line (renderer); bump with versions.json */
+#define VERSION "v2.37"   /* version of the full-screen line (renderer); bump with versions.json */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -47,6 +47,7 @@ static int key_slots(const fs_state *st) {
     case FS_APP_HEALTH: return 4;
     case FS_APP_XDRIVE: return 2;
     case FS_APP_SPORT:  return 1;
+    case FS_APP_DYNO:   return 5;     /* Dyno Owl (2026-12-21) */
     default:            return 3;     /* Track Owl, Engine Owl */
     }
 }
@@ -64,7 +65,7 @@ static void keys(fs_buf *b, const fs_state *st, const char *const *list, int cou
 /* ------------------------------------------------ TuningOwl ------------------------------------------------ */
 /* catalogue order = tuning_rows.h TR_*; bar range in display units (x100 = 1: lo / hi in hundredths of the unit).
  * 0..15 unchanged; 16..29 (package 29) take their range from OV_DEF (owl_values.c). */
-enum { TR_N = 30 };
+enum { TR_N = 31 };   /* 30 = accelerator pedal (2026-12-21), range from OV_DEF 0..100 % */
 static const struct { const char *name, *unit; int lo, hi, x100; } TR[TR_N] = {
     {"Boost", "psi", -15, 30, 0}, {"Intake temp", "\260C", 0, 80, 0}, {"AFR", "", 10, 18, 0}, {"Rail", "bar", 0, 250, 0},
     {"Timing", "\260", -10, 40, 0}, {"Knock retard", "\260", -8, 2, 0}, {"Torque", "Nm", 0, 800, 0}, {"RPM", "", 0, 7000, 0},
@@ -74,7 +75,7 @@ static const struct { const char *name, *unit; int lo, hi, x100; } TR[TR_N] = {
     {"Engine load", "%", 0, 100, 0}, {"Ambient", "hPa", 800, 1100, 0}, {"Lambda", "", 70, 130, 1},
     {"Fuel trim short", "%", -25, 25, 0}, {"Fuel trim long", "%", -25, 25, 0}, {"Accel forward", "g", -1, 1, 0},
     {"Accel sideways", "g", -1, 1, 0}, {"Intake cam", "\260", -60, 60, 0}, {"Exhaust cam", "\260", -60, 60, 0},
-    {"Peak boost", "psi", -15, 30, 0} };
+    {"Peak boost", "psi", -15, 30, 0}, {"Pedal", "%", 0, 100, 0} };
 /* v2.00: Knock / DID probe / Customise stay in the pilot app; only the key that works is drawn */
 static const char *const K_TUNING[] = {"RESET MIN/MAX", "KNOCK", "CUSTOMISE", "DID PROBE"};
 
@@ -445,15 +446,411 @@ static void draw_engine(fs_buf *b, const fs_state *st) {
     if (st->page == 1) keys(b, st, K_ENGINE_CFG, 3); else keys(b, st, K_ENGINE, 2);
 }
 
+/* ------------------------------------------------- Dyno Owl ------------------------------------------------ */
+/* 2026-12-21. Five pages (FSD_P_*), layout of n[] = fs_state.h FSD_*, curves in st->dy, key labels in s[1..5] (the
+ * plugin's dyno_app.c decides them), s[0] = message, s[6] = rejected-run line. Drawing = work/engineowl_recorder
+ * (approved), with the renderer's own header and key row. No division by a run-time value: sdiv(). */
+enum { AMBER_DIM = 0x7a5614, INK_DIM = 0x5d6266, BLUE_DIM = 0x2f5574 };
+static int sdiv(int num, int den) {                       /* num / den, truncated toward zero; den <= 0 -> 0 */
+    unsigned q = 0, rem = 0, a = (unsigned)(num < 0 ? -num : num), d = (unsigned)den; int i;
+    if (den <= 0) return 0;
+    for (i = 31; i >= 0; --i) { rem = (rem << 1) | ((a >> i) & 1u); if (rem >= d) { rem -= d; q |= 1u << i; } }
+    return num < 0 ? -(int)q : (int)q;
+}
+static int dy_c(int deci) { return deci >= 0 ? (deci + 5) / 10 : -((-deci + 5) / 10); }      /* deci-degC -> degC */
+static int nm_round(int dnm) { return dy_c(dnm); }                                         /* deci-Nm -> Nm */
+static void dy_fx1(char *t, unsigned n, int v, int scale100) {   /* value x100 (scale100) or x10 shown with one decimal */
+    if (scale100) v = v >= 0 ? (v + 5) / 10 : -((-v + 5) / 10);
+    fx(t, n, v, 10);
+}
+typedef struct { int x, y, w, h, rlo, rhi, vlo, vhi; } dy_chart;
+static int dy_x(const dy_chart *c, int rpm) { return c->x + sdiv(c->w * (clampi(rpm, c->rlo, c->rhi) - c->rlo), c->rhi - c->rlo); }
+static int dy_y(const dy_chart *c, int v) { return c->y + c->h - sdiv(c->h * (clampi(v, c->vlo, c->vhi) - c->vlo), c->vhi - c->vlo); }
+static int dy_bin_rpm(int i) { return (FS_DB0 + i) * 100 + 50; }
+/* dashed or solid line; *ph carries the dash phase along a polyline (7 on, 5 off) */
+static void dy_line(fs_buf *b, int x0, int y0, int x1, int y1, int thick, unsigned col, int *ph) {
+    int dx = x1 - x0, dy = y1 - y0, adx = dx < 0 ? -dx : dx, ady = dy < 0 ? -dy : dy, n = adx > ady ? adx : ady, i, h = thick / 2;
+    if (!ph) { fs_line(b, x0, y0, x1, y1, thick, col); return; }
+    for (i = 0; i <= n; ++i) {
+        if (*ph < 7) fs_fill(b, x0 + (n ? sdiv(dx * i, n) : 0) - h, y0 + (n ? sdiv(dy * i, n) : 0) - h, thick, thick, col);
+        if (++*ph >= 12) *ph = 0;
+    }
+}
+static void dy_axes(fs_buf *b, const dy_chart *c, int step, unsigned lcol, int right_labels, int xlabels, int div) {
+    char t[16]; int r, v;
+    fs_fill(b, c->x, c->y, c->w, c->h, PANEL);
+    for (r = c->rlo; r <= c->rhi; r += 1000) {
+        const int px = dy_x(c, r);
+        fs_fill(b, px, c->y, 1, c->h, LINE);
+        if (xlabels) { snprintf(t, sizeof t, "%d", r); fs_text(b, px, c->y + c->h + 24, t, 17, DIM, FS_CENTER); }
+    }
+    for (v = c->vlo; v <= c->vhi; v += step) {
+        const int py = dy_y(c, v);
+        fs_fill(b, c->x, py, c->w, 1, LINE);
+        if (div == 100) snprintf(t, sizeof t, "%d", sdiv(v, 100));
+        else if (div == 10) snprintf(t, sizeof t, "%d", sdiv(v, 10));
+        else snprintf(t, sizeof t, "%d", v);
+        fs_text(b, c->x - 10, py + 6, t, 17, lcol, FS_RIGHT);
+        if (right_labels) fs_text(b, c->x + c->w + 10, py + 6, t, 17, INK, FS_LEFT);
+    }
+}
+static void dy_dot(fs_buf *b, int x, int y, unsigned col) { fs_disc(b, x, y, 4, col, 255); fs_disc(b, x, y, 2, BG, 255); }
+/* one channel of one run: dots per bin, lines between bins at most one empty bin apart (larger holes stay open);
+ * bins marked lifted are drawn in the dim colour */
+static void dy_series(fs_buf *b, const dy_chart *c, const short *v, const unsigned char *bf, unsigned need,
+                      unsigned col, unsigned dimcol, int dashed, int dots, int thick) {
+    int i, px = 0, py = 0, pi = -100, ph = 0;
+    for (i = 0; i < FS_DB; ++i) {
+        int x, y;
+        if ((bf[i] & need) != need) continue;
+        x = dy_x(c, dy_bin_rpm(i)); y = dy_y(c, v[i]);
+        if (i - pi <= 2) dy_line(b, px, py, x, y, thick, ((bf[i] | bf[pi]) & FS_B_LIFTED) ? dimcol : col, dashed ? &ph : 0);
+        px = x; py = y; pi = i;
+    }
+    if (dots) for (i = 0; i < FS_DB; ++i) if ((bf[i] & need) == need) dy_dot(b, dy_x(c, dy_bin_rpm(i)), dy_y(c, v[i]), (bf[i] & FS_B_LIFTED) ? dimcol : col);
+}
+/* peak marker of a channel at bin centre rpm; label above (below when `below`) */
+static void dy_peak(fs_buf *b, const dy_chart *c, int rpm, int v, const char *label, unsigned col, int below) {
+    const int x = dy_x(c, rpm), y = dy_y(c, v);
+    fs_ring(b, x, y, 7, 2, 0, 360, col);
+    fs_text(b, clampi(x, c->x + 50, c->x + c->w - 50), below ? y + 32 : y - 14, label, 19, col, FS_CENTER);
+}
+static int dy_bin_of(int rpm) { return rpm / 100 - FS_DB0; }
+/* engine-speed axis: 2000..7000 rpm, extended to 8000 / 9000 at the top and to 1000 at the bottom when a run goes there */
+static void dy_rpm_range(const fs_state *st, int both, int *lo, int *hi) {
+    int i, w, mn = 99, mx = -1;
+    for (w = 0; w < (both ? 2 : 1); ++w) for (i = 0; i < FS_DB; ++i) if (st->dy.bf[w][i] & FS_B_DATA) { if (i < mn) mn = i; if (i > mx) mx = i; }
+    *lo = mx >= 0 && dy_bin_rpm(mn) < 2000 ? 1000 : 2000;
+    *hi = mx < 0 || dy_bin_rpm(mx) <= 7000 ? 7000 : dy_bin_rpm(mx) <= 8000 ? 8000 : 9000;
+}
+/* torque / power scale: 0 .. top (whole Nm / hp), 100 steps */
+static int dy_tq_top(const fs_state *st, int both) {
+    int i, w, mx = 0, top = 400;
+    for (w = 0; w < (both ? 2 : 1); ++w) for (i = 0; i < FS_DB; ++i) if (st->dy.bf[w][i] & FS_B_TQ) {
+        if (st->dy.tq[w][i] > mx) mx = st->dy.tq[w][i];
+        if (st->dy.hp[w][i] > mx) mx = st->dy.hp[w][i];
+    }
+    while (top < mx + 40 && top < 1500) top += 100;
+    return top;
+}
+static void dy_fig(fs_buf *b, int x, int y, const char *label, const char *value, const char *unit, unsigned col) {
+    fs_text(b, x, y, label, 17, DIM, FS_LEFT);
+    fs_text(b, x, y + 40, value, 34, col, FS_LEFT);
+    fs_text(b, x + 404, y + 40, unit, 17, DIM, FS_RIGHT);
+}
+static void dy_frame(fs_buf *b, const fs_state *st, const char *page) {
+    const int *n = st->n; char u[48]; int x;
+    frame(b, st, "Dyno Owl", page);
+    if (st->page == FSD_P_READY || st->page == FSD_P_RUNS || st->page == FSD_P_COMPARE || !n[FSD_A]) return;   /* marks of the shown run */
+    /* marks after the page name: same arithmetic as frame() */
+    x = 28 + fs_img_logo.w + 18 + 17 + fs_text_w("DYNO OWL", 22) + 24;
+    upper(u, page, sizeof u); x += fs_text_w(u, 19) + 24;
+    if (!n[FSD_A_NUM]) { x += fs_text(b, x, 30, "NOT SAVED", 15, RED, FS_LEFT) + 16; }
+    if (n[FSD_A_FLAGS] & 1) { x += fs_text(b, x, 30, "LIFTED", 15, AMBER, FS_LEFT) + 16; }      /* DY_F_LIFTED */
+    if (n[FSD_A_KEEP])      { x += fs_text(b, x, 30, "KEPT", 15, BLUE, FS_LEFT) + 16; }
+    if (n[FSD_A_FLAGS] & 2) { x += fs_text(b, x, 30, "MANUAL", 15, DIM, FS_LEFT) + 16; }       /* DY_F_MANUAL */
+}
+static void dy_keys(fs_buf *b, const fs_state *st) {
+    const char *k[5]; int i, c = 0;
+    for (i = 0; i < 5; ++i) { k[i] = st->s[1 + i]; if (k[i][0]) c = i + 1; }
+    keys(b, st, k, c);
+}
+static void dy_runpage(char *pg, unsigned n, const fs_state *st, const char *what) {
+    if (st->n[FSD_A_NUM]) snprintf(pg, n, "Run %d \267 %s", st->n[FSD_A_NUM], what); else snprintf(pg, n, "%s", what);
+}
+
+static void draw_dyno_ready(fs_buf *b, const fs_state *st) {
+    const int *n = st->n, state = n[FSD_STATE], live = (st->flags & FS_FLAG_LIVE) != 0, ok = live ? n[FSD_LIVE_OK] : 0;
+    char t[64], h[64]; int w, top, i;
+    dy_frame(b, st, "Ready");
+    if (state == 2) {
+        w = fs_text(b, 80, 150, "RECORDING", 64, RED, FS_LEFT);
+        snprintf(t, sizeof t, "%d.%d s \267 %d points", n[FSD_TENTHS] / 10, n[FSD_TENTHS] % 10, n[FSD_POINTS]);
+        fs_text(b, 80 + w + 24, 150, t, 34, INK, FS_LEFT);
+    } else fs_text(b, 80, 150, state == 1 ? "ARMED" : "READY", 84, state == 1 ? AMBER : INK, FS_LEFT);
+    if (!live) strcpy(t, "No link to the engine unit yet.");
+    else if (n[FSD_MANUAL]) strcpy(t, state == 2 ? "Press STOP at the end of the pull." : "No pedal value on this car: use START and STOP.");
+    else if (state == 2) strcpy(t, "Stops when you lift, change gear or stop gaining speed.");
+    else if (state == 1) strcpy(t, "Recording starts at full throttle and stops when you lift.");
+    else strcpy(t, "Press ARM, then one full-throttle pull in one gear.");
+    fs_text(b, 84, 196, t, 22, live ? INK : AMBER, FS_LEFT);
+    if (st->s[6][0]) fs_text(b, 84, 228, st->s[6], 19, AMBER, FS_LEFT);
+    else fs_text(b, 84, 228, "A gear change ends the recording.", 19, DIM, FS_LEFT);
+    /* engine speed */
+    top = (ok & 1) && n[FSD_RPM] > 8000 ? 9000 : (ok & 1) && n[FSD_RPM] > 7000 ? 8000 : 7000;
+    fs_text(b, 84, 268, "ENGINE SPEED", 17, DIM, FS_LEFT);
+    if (ok & 1) snprintf(t, sizeof t, "%d", n[FSD_RPM]); else strcpy(t, "--");
+    fs_text(b, 84, 318, t, 42, INK, FS_LEFT);
+    fs_fill(b, 250, 288, 560, 26, PANEL);
+    if (ok & 1) fs_fill(b, 250, 288, sdiv(560 * clampi(n[FSD_RPM], 0, top), top), 26, AMBER);
+    for (i = 0; i <= top / 1000; ++i) { snprintf(h, sizeof h, "%d", i); fs_text(b, 250 + sdiv(560 * i * 1000, top), 340, h, 17, DIM, FS_CENTER); }
+    /* accelerator pedal with the start mark */
+    fs_text(b, 84, 392, "PEDAL", 17, DIM, FS_LEFT);
+    if (ok & 2) snprintf(t, sizeof t, "%d %%", (n[FSD_PEDAL] + 5) / 10); else strcpy(t, "--");
+    fs_text(b, 84, 442, t, 42, INK, FS_LEFT);
+    fs_fill(b, 250, 412, 560, 26, PANEL);
+    if (ok & 2) fs_fill(b, 250, 412, 560 * clampi(n[FSD_PEDAL], 0, 1000) / 1000, 26, n[FSD_PEDAL] >= n[FSD_FULL] ? AMBER : DIM);
+    if (!n[FSD_MANUAL]) {
+        const int mx = 250 + 560 * clampi(n[FSD_FULL], 0, 1000) / 1000;
+        fs_fill(b, mx - 1, 404, 2, 42, AMBER);
+        fs_text(b, mx, 468, "start", 17, AMBER, FS_CENTER);
+    } else fs_text(b, 250, 468, "no pedal value: recording runs from START to STOP", 17, DIM, FS_LEFT);
+    if (st->s[0][0]) fs_text(b, 84, 476, st->s[0], 15, RED, FS_LEFT);
+    /* comparable run */
+    fs_fill(b, 900, 84, 480, 376, PANEL);
+    fs_text(b, 928, 124, "FOR A COMPARABLE RUN", 17, DIM, FS_LEFT);
+    for (i = 0; i < 3; ++i) {
+        const int y = 168 + i * 96; unsigned c = FAINT; const char *name = i == 0 ? "Oil temperature" : i == 1 ? "Gear" : "Intake temperature";
+        strcpy(t, "--"); strcpy(h, "no value yet");
+        if (i == 0 && (ok & 8)) {
+            snprintf(t, sizeof t, "%d \260C", dy_c(n[FSD_OIL]));
+            if (n[FSD_OIL] >= 800) { c = OKC; strcpy(h, "warm"); } else { c = AMBER; strcpy(h, "not warm yet: under 80 \260C"); }
+        } else if (i == 1 && (ok & 4)) {
+            snprintf(t, sizeof t, "%d", n[FSD_GEAR]);
+            if (n[FSD_REF_RUN] && n[FSD_REF_GEAR] > 0 && n[FSD_REF_GEAR] != n[FSD_GEAR]) {
+                c = AMBER; snprintf(h, sizeof h, "run %d was in gear %d", n[FSD_REF_RUN], n[FSD_REF_GEAR]); }
+            else { c = OKC; strcpy(h, "hold it for the whole pull"); }
+        } else if (i == 2 && (ok & 16)) {
+            const int now = dy_c(n[FSD_IAT]);
+            snprintf(t, sizeof t, "%d \260C", now);
+            if (n[FSD_REF_RUN] && n[FSD_REF_IAT] != FSD_NONE) {
+                const int ref = dy_c(n[FSD_REF_IAT]), d = now - ref;
+                if (d <= 3 && d >= -3) { c = OKC; snprintf(h, sizeof h, "close to run %d (%d \260C)", n[FSD_REF_RUN], ref); }
+                else { c = AMBER; snprintf(h, sizeof h, "%s than run %d (%d \260C)", d > 0 ? "higher" : "lower", n[FSD_REF_RUN], ref); }
+            } else { c = OKC; strcpy(h, "no earlier run to compare"); }
+        }
+        fs_disc(b, 938, y + 2, 7, c, 255);
+        fs_text(b, 960, y + 9, name, 22, INK, FS_LEFT);
+        fs_text(b, 1352, y + 9, t, 22, INK, FS_RIGHT);
+        fs_text(b, 960, y + 38, h, 17, DIM, FS_LEFT);
+    }
+    dy_keys(b, st);
+}
+
+static void draw_dyno_result(fs_buf *b, const fs_state *st) {
+    const int *n = st->n; char pg[48], t[40], u[48]; dy_chart c; int top, pk_tq_x, pk_hp_x, i;
+    dy_runpage(pg, sizeof pg, st, "Result");
+    dy_frame(b, st, pg);
+    if (!n[FSD_A]) { fs_text(b, 96, 120, "No run to show.", 26, DIM, FS_LEFT); dy_keys(b, st); return; }
+    c.x = 96; c.y = 86; c.w = 840; c.h = 330; dy_rpm_range(st, 0, &c.rlo, &c.rhi);
+    top = dy_tq_top(st, 0); c.vlo = 0; c.vhi = top;
+    dy_axes(b, &c, top > 800 ? 200 : 100, AMBER, 1, 1, 1);
+    fs_text(b, c.x, c.y - 10, "TORQUE Nm", 17, AMBER, FS_LEFT);
+    fs_text(b, c.x + c.w, c.y - 10, "POWER hp", 17, INK, FS_RIGHT);
+    fs_text(b, c.x + c.w / 2, c.y + c.h + 50, "engine speed, rpm", 17, DIM, FS_CENTER);
+    for (i = 0; i < FS_DB; ++i) if (st->dy.bf[0][i] & FS_B_KNOCK) {    /* knock marks on the bottom edge */
+        const int bw = sdiv(c.w * 100, c.rhi - c.rlo) > 4 ? sdiv(c.w * 100, c.rhi - c.rlo) : 4, x = dy_x(&c, dy_bin_rpm(i));
+        fs_fill(b, x - bw / 2, c.y + c.h - 14, bw, 14, RED);
+    }
+    dy_series(b, &c, st->dy.tq[0], st->dy.bf[0], FS_B_TQ, AMBER, AMBER_DIM, 0, 1, 3);
+    dy_series(b, &c, st->dy.hp[0], st->dy.bf[0], FS_B_TQ, INK, INK_DIM, 0, 1, 3);
+    if (n[FSD_A_TQ_RPM] > 0 && dy_bin_of(n[FSD_A_TQ_RPM]) >= 0 && dy_bin_of(n[FSD_A_TQ_RPM]) < FS_DB &&
+        n[FSD_A_PWR_RPM] > 0 && dy_bin_of(n[FSD_A_PWR_RPM]) >= 0 && dy_bin_of(n[FSD_A_PWR_RPM]) < FS_DB) {
+        const int tq = st->dy.tq[0][dy_bin_of(n[FSD_A_TQ_RPM])], hp = st->dy.hp[0][dy_bin_of(n[FSD_A_PWR_RPM])];
+        const int ty = dy_y(&c, tq), hy = dy_y(&c, hp);
+        pk_tq_x = dy_x(&c, n[FSD_A_TQ_RPM]); pk_hp_x = dy_x(&c, n[FSD_A_PWR_RPM]);
+        snprintf(t, sizeof t, "%d Nm", tq); dy_peak(b, &c, n[FSD_A_TQ_RPM], tq, t, AMBER, 0);
+        snprintf(t, sizeof t, "%d hp", hp);
+        dy_peak(b, &c, n[FSD_A_PWR_RPM], hp, t, INK, (pk_hp_x - pk_tq_x < 130 && pk_tq_x - pk_hp_x < 130 && hy - ty < 40 && ty - hy < 40) || hy < c.y + 30);
+    }
+    /* right column */
+    if (n[FSD_A_PWR_RPM] > 0) { snprintf(t, sizeof t, "%d", n[FSD_A_PWR]); snprintf(u, sizeof u, "hp at %d rpm", n[FSD_A_PWR_RPM]); }
+    else { strcpy(t, "--"); u[0] = 0; }
+    dy_fig(b, 1000, 86, "PEAK POWER", t, u, INK);
+    if (n[FSD_A_TQ_RPM] > 0) { snprintf(t, sizeof t, "%d", nm_round(n[FSD_A_TQ])); snprintf(u, sizeof u, "Nm at %d rpm", n[FSD_A_TQ_RPM]); }
+    else { strcpy(t, "--"); u[0] = 0; }
+    dy_fig(b, 1000, 162, "PEAK TORQUE", t, u, AMBER);
+    if (n[FSD_A_BOOST_RPM] > 0) {
+        dy_fx1(t, sizeof t, n[FSD_A_BOOST], 1);
+        if (n[FSD_A_BOOST_TGT] != FSD_NONE) { char g[16]; dy_fx1(g, sizeof g, n[FSD_A_BOOST_TGT], 1); snprintf(u, sizeof u, "psi, target %s", g); }
+        else strcpy(u, "psi, no target value");
+    } else { strcpy(t, "--"); strcpy(u, "no boost value"); }
+    dy_fig(b, 1000, 238, "PEAK BOOST", t, u, INK);
+    if (n[FSD_A_KNOCK] < 0) { fx(t, sizeof t, n[FSD_A_KNOCK], 10); strcat(t, "\260"); snprintf(u, sizeof u, "at %d to %d rpm", n[FSD_A_KNOCK_LO], n[FSD_A_KNOCK_HI]); }
+    else { strcpy(t, "0.0\260"); strcpy(u, "none recorded"); }
+    dy_fig(b, 1000, 314, "KNOCK RETARD", t, u, n[FSD_A_KNOCK] < 0 ? RED : INK);
+    { char g[12], ms[12];
+      if (n[FSD_A_GEAR] > 0) snprintf(g, sizeof g, "%d", n[FSD_A_GEAR]); else strcpy(g, "--");
+      snprintf(ms, sizeof ms, "%d.%d", n[FSD_A_MS] / 1000, (n[FSD_A_MS] % 1000) / 100);
+      snprintf(u, sizeof u, "Gear %s \267 %s s \267 %d points", g, ms, n[FSD_A_N]);
+      fs_text(b, 1000, 404, u, 17, DIM, FS_LEFT);
+      if (n[FSD_A_OIL] != FSD_NONE) snprintf(g, sizeof g, "%d \260C", dy_c(n[FSD_A_OIL])); else strcpy(g, "--");
+      if (n[FSD_A_IAT] != FSD_NONE) snprintf(ms, sizeof ms, "%d \260C", dy_c(n[FSD_A_IAT])); else strcpy(ms, "--");
+      snprintf(u, sizeof u, "oil %s \267 intake %s", g, ms);
+      fs_text(b, 1000, 428, u, 17, DIM, FS_LEFT); }
+    fs_text(b, 1000, 456, "estimated from the engine unit", 15, DIM, FS_LEFT);
+    if (st->s[0][0]) fs_text(b, 1000, 476, st->s[0], 15, RED, FS_LEFT);
+    dy_keys(b, st);
+}
+
+static void draw_dyno_boost(fs_buf *b, const fs_state *st) {
+    const int *n = st->n; char pg[48], t[40], u[48]; dy_chart c, d; int i, mn = 1 << 30, mx = -(1 << 30), have = 0, tmn = 0, tmx = 0;
+    dy_runpage(pg, sizeof pg, st, "Boost + timing");
+    dy_frame(b, st, pg);
+    if (!n[FSD_A]) { fs_text(b, 96, 120, "No run to show.", 26, DIM, FS_LEFT); dy_keys(b, st); return; }
+    for (i = 0; i < FS_DB; ++i) {
+        const unsigned f = st->dy.bf[0][i];
+        if (f & FS_B_BOOST) { have = 1; if (st->dy.boost[i] < mn) mn = st->dy.boost[i]; if (st->dy.boost[i] > mx) mx = st->dy.boost[i]; }
+        if (f & FS_B_BTGT)  { have = 1; if (st->dy.btgt[i] < mn) mn = st->dy.btgt[i]; if (st->dy.btgt[i] > mx) mx = st->dy.btgt[i]; }
+        if (f & FS_B_TIMING) { if (st->dy.timing[i] < tmn) tmn = st->dy.timing[i]; if (st->dy.timing[i] > tmx) tmx = st->dy.timing[i]; }
+    }
+    /* boost chart: 5 psi steps around the data, at least 10 psi tall */
+    c.x = 96; c.y = 84; c.w = 840; c.h = 160; dy_rpm_range(st, 0, &c.rlo, &c.rhi);
+    c.vlo = -1500; if (have) while (c.vlo + 500 <= mn && c.vlo < 4500) c.vlo += 500;
+    c.vhi = c.vlo + 1000; if (have) while (c.vhi < mx && c.vhi < 6000) c.vhi += 500;
+    if (!have) { c.vlo = 0; c.vhi = 2500; }
+    dy_axes(b, &c, 500, DIM, 0, 0, 100);
+    fs_text(b, c.x, c.y - 10, "BOOST psi", 17, DIM, FS_LEFT);
+    { int ph = 0; dy_line(b, 640, 68, 680, 68, 2, DIM, &ph); }
+    fs_text(b, 688, 74, "target", 17, DIM, FS_LEFT);
+    fs_fill(b, 770, 67, 40, 3, AMBER); fs_text(b, 818, 74, "actual", 17, AMBER, FS_LEFT);
+    if (!have) fs_text(b, c.x + c.w / 2, c.y + 90, "no boost value recorded", 19, DIM, FS_CENTER);
+    dy_series(b, &c, st->dy.btgt, st->dy.bf[0], FS_B_BTGT, DIM, FAINT, 1, 0, 2);
+    dy_series(b, &c, st->dy.boost, st->dy.bf[0], FS_B_BOOST, AMBER, AMBER_DIM, 0, 1, 3);
+    /* timing chart: 5 deg steps, at least 0..15; knock retard as red bars from the top, three times larger */
+    d = c; d.y = 282; d.h = 150; d.vlo = 0; while (d.vlo > tmn) d.vlo -= 50; d.vhi = 150; while (d.vhi < tmx && d.vhi < 600) d.vhi += 50;
+    dy_axes(b, &d, 50, DIM, 0, 1, 10);
+    fs_text(b, d.x, d.y - 10, "IGNITION TIMING \260", 17, DIM, FS_LEFT);
+    fs_fill(b, 640, 262, 12, 12, RED); fs_text(b, 660, 274, "knock retard, drawn three times larger", 17, DIM, FS_LEFT);
+    for (i = 0; i < FS_DB; ++i) if (st->dy.bf[0][i] & FS_B_KNOCK) {
+        const int x = dy_x(&d, dy_bin_rpm(i)), hh = clampi(sdiv(d.h * 3 * -st->dy.knock[i], d.vhi - d.vlo), 2, d.h);
+        fs_fill(b, x - 5, d.y, 10, hh, RED);
+    }
+    dy_series(b, &d, st->dy.timing, st->dy.bf[0], FS_B_TIMING, INK, INK_DIM, 0, 1, 3);
+    { int any = 0; for (i = 0; i < FS_DB; ++i) if (st->dy.bf[0][i] & FS_B_TIMING) any = 1;
+      if (!any) fs_text(b, d.x + d.w / 2, d.y + 84, "no timing value recorded", 19, DIM, FS_CENTER); }
+    /* right column */
+    if (n[FSD_A_REACH_RPM] > 0) { snprintf(t, sizeof t, "%d", n[FSD_A_REACH_RPM]); strcpy(u, "rpm"); } else { strcpy(t, "--"); strcpy(u, have ? "not reached" : ""); }
+    dy_fig(b, 1000, 86, "BOOST REACHED TARGET", t, u, INK);
+    if (n[FSD_A_SHORT_RPM] > 0 && n[FSD_A_SHORT] > 0) {
+        dy_fx1(t, sizeof t, -n[FSD_A_SHORT], 1);
+        if (n[FSD_A_REACH_RPM] > 0) snprintf(u, sizeof u, "psi above %d rpm", n[FSD_A_REACH_RPM]); else snprintf(u, sizeof u, "psi at %d rpm", n[FSD_A_SHORT_RPM]);
+    } else if (n[FSD_A_SHORT_RPM] > 0) { strcpy(t, "0.0"); strcpy(u, "psi, never under target"); }
+    else { strcpy(t, "--"); strcpy(u, "no target value"); }
+    dy_fig(b, 1000, 162, "LARGEST SHORTFALL", t, u, n[FSD_A_SHORT] > 0 ? AMBER : INK);
+    if (n[FSD_A_TOP_RPM] > 0) { fx(t, sizeof t, n[FSD_A_TOP_TIM], 10); strcat(t, "\260"); snprintf(u, sizeof u, "at %d rpm", n[FSD_A_TOP_RPM]); }
+    else { strcpy(t, "--"); strcpy(u, "no timing value"); }
+    dy_fig(b, 1000, 238, "TIMING AT THE TOP", t, u, INK);
+    if (n[FSD_A_AFR_LO] > 0) { char a1[12], a2[12]; dy_fx1(a1, sizeof a1, n[FSD_A_AFR_LO], 1); dy_fx1(a2, sizeof a2, n[FSD_A_AFR_HI], 1);
+                               if (n[FSD_A_AFR_LO] == n[FSD_A_AFR_HI]) strcpy(t, a1); else snprintf(t, sizeof t, "%s to %s", a1, a2); }
+    else strcpy(t, "--");
+    dy_fig(b, 1000, 314, "AFR", t, "", INK);
+    if (st->s[0][0]) fs_text(b, 1000, 476, st->s[0], 15, RED, FS_LEFT);
+    dy_keys(b, st);
+}
+
+static void dy_row_text(char *t, unsigned n, const int *row) {
+    const int g = row[1] & 0xFF;
+    char a[16], c2[16];
+    if (g > 0) snprintf(a, sizeof a, "gear %d", g); else strcpy(a, "gear --");
+    if (row[4] != FSD_NONE) snprintf(c2, sizeof c2, "%d \260C", dy_c(row[4])); else strcpy(c2, "-- \260C");
+    snprintf(t, n, "%s \267 %s", a, c2);
+}
+static void draw_dyno_compare(fs_buf *b, const fs_state *st) {
+    const int *n = st->n; char t[48]; dy_chart c; int i, top, cnt = clampi(n[FSD_L_COUNT], 0, FSD_L_MAX), sel[FSD_L_MAX], ns = 0, y;
+    dy_frame(b, st, "Compare");
+    if (!n[FSD_A]) { fs_text(b, 96, 120, "No run to show.", 26, DIM, FS_LEFT); dy_keys(b, st); return; }
+    c.x = 96; c.y = 86; c.w = 800; c.h = 340; dy_rpm_range(st, n[FSD_B], &c.rlo, &c.rhi);
+    top = dy_tq_top(st, n[FSD_B]); c.vlo = 0; c.vhi = top;
+    dy_axes(b, &c, top > 800 ? 200 : 100, DIM, 0, 1, 1);
+    fs_text(b, c.x, c.y - 10, "TORQUE Nm AND POWER hp", 17, DIM, FS_LEFT);
+    fs_fill(b, 520, 67, 40, 3, INK); fs_text(b, 568, 74, "torque", 17, DIM, FS_LEFT);
+    { int ph = 0; dy_line(b, 660, 68, 700, 68, 2, INK, &ph); } fs_text(b, 708, 74, "power", 17, DIM, FS_LEFT);
+    fs_text(b, c.x + c.w / 2, c.y + c.h + 50, "engine speed, rpm", 17, DIM, FS_CENTER);
+    if (n[FSD_B]) {
+        dy_series(b, &c, st->dy.tq[1], st->dy.bf[1], FS_B_TQ, BLUE, BLUE_DIM, 0, 0, 3);
+        dy_series(b, &c, st->dy.hp[1], st->dy.bf[1], FS_B_TQ, BLUE, BLUE_DIM, 1, 0, 3);
+    }
+    dy_series(b, &c, st->dy.tq[0], st->dy.bf[0], FS_B_TQ, AMBER, AMBER_DIM, 0, 0, 3);
+    dy_series(b, &c, st->dy.hp[0], st->dy.bf[0], FS_B_TQ, AMBER, AMBER_DIM, 1, 0, 3);
+    /* difference box */
+    fs_fill(b, 960, 84, 440, 150, PANEL);
+    if (n[FSD_B]) {
+        const int dp = n[FSD_A_PWR] - n[FSD_B_PWR], dt = nm_round(n[FSD_A_TQ]) - nm_round(n[FSD_B_TQ]);
+        snprintf(t, sizeof t, "RUN %d AGAINST RUN %d", n[FSD_A_NUM], n[FSD_B_NUM]); fs_text(b, 984, 116, t, 17, DIM, FS_LEFT);
+        fs_text(b, 984, 160, "Peak power", 19, INK, FS_LEFT);
+        snprintf(t, sizeof t, "%s%d hp", dp > 0 ? "+" : "", dp); fs_text(b, 1376, 162, t, 26, dp >= 0 ? OKC : RED, FS_RIGHT);
+        fs_text(b, 984, 200, "Peak torque", 19, INK, FS_LEFT);
+        snprintf(t, sizeof t, "%s%d Nm", dt > 0 ? "+" : "", dt); fs_text(b, 1376, 202, t, 26, dt >= 0 ? OKC : RED, FS_RIGHT);
+    } else {
+        fs_text(b, 984, 130, "Nothing to compare with:", 22, INK, FS_LEFT);
+        fs_text(b, 984, 166, n[FSD_OTHERS] ? "the other runs could not be read." : "no other run is stored.", 19, DIM, FS_LEFT);
+        fs_text(b, 984, 200, "Record another pull first.", 19, DIM, FS_LEFT);
+    }
+    /* run list: both shown runs, then the newest others, at most six rows, newest first */
+    for (i = 0; i < cnt; ++i) sel[i] = 0;
+    for (i = 0; i < cnt; ++i) { const int num = n[FSD_L0 + 5 * i]; if (num == n[FSD_A_NUM] || (n[FSD_B] && num == n[FSD_B_NUM])) { sel[i] = 1; ++ns; } }
+    for (i = 0; i < cnt && ns < 6; ++i) if (!sel[i]) { sel[i] = 1; ++ns; }
+    y = 248;
+    for (i = 0; i < cnt; ++i) {
+        const int *row = &n[FSD_L0 + 5 * i], num = row[0];
+        const int isa = num == n[FSD_A_NUM], isb = n[FSD_B] && num == n[FSD_B_NUM];
+        if (!sel[i]) continue;
+        fs_fill(b, 960, y, 440, 34, PANEL);
+        if (isa || isb) fs_fill(b, 960, y, 6, 34, isa ? AMBER : BLUE);
+        snprintf(t, sizeof t, "RUN %d", num); fs_text(b, 984, y + 25, t, 19, isa || isb ? INK : DIM, FS_LEFT);
+        dy_row_text(t, sizeof t, row); fs_text(b, 1070, y + 25, t, 17, DIM, FS_LEFT);
+        snprintf(t, sizeof t, "%d hp", row[2]); fs_text(b, 1376, y + 25, t, 19, INK, FS_RIGHT);
+        if (row[1] & (1 << 16)) fs_text(b, 1296, y + 25, "KEPT", 15, BLUE, FS_RIGHT);
+        y += 38;
+    }
+    if (st->s[0][0]) fs_text(b, 960, 476, st->s[0], 15, RED, FS_LEFT);
+    dy_keys(b, st);
+}
+
+static void draw_dyno_runs(fs_buf *b, const fs_state *st) {
+    const int *n = st->n, cnt = clampi(n[FSD_L_COUNT], 0, FSD_L_MAX), cur = clampi(n[FSD_L_CURSOR], 0, FSD_L_MAX - 1); char t[48]; int i;
+    dy_frame(b, st, "Runs");
+    if (!cnt) {
+        fs_text(b, 96, 140, "No runs are stored yet.", 30, INK, FS_LEFT);
+        fs_text(b, 96, 184, "Press ARM on the Ready page and do one full-throttle pull in one gear.", 19, DIM, FS_LEFT);
+        fs_text(b, 96, 214, "The last ten runs are kept; a run marked KEPT is never pushed out.", 19, DIM, FS_LEFT);
+        if (st->s[0][0]) fs_text(b, 96, 476, st->s[0], 15, RED, FS_LEFT);
+        dy_keys(b, st); return;
+    }
+    fs_text(b, 60, 72, "RUN", 15, DIM, FS_LEFT); fs_text(b, 250, 72, "GEAR", 15, DIM, FS_LEFT);
+    fs_text(b, 560, 72, "PEAK POWER", 15, DIM, FS_RIGHT); fs_text(b, 800, 72, "PEAK TORQUE", 15, DIM, FS_RIGHT);
+    fs_text(b, 990, 72, "INTAKE", 15, DIM, FS_RIGHT);
+    for (i = 0; i < cnt; ++i) {
+        const int *row = &n[FSD_L0 + 5 * i], y = 80 + i * 39, fl = (row[1] >> 8) & 0xFF; int x = 1040;
+        fs_fill(b, 40, y, 1360, 1, LINE);
+        if (i == cur) { fs_fill(b, 40, y + 3, 1360, 34, PANEL); fs_frame(b, 40, y + 3, 1360, 34, 2, AMBER); }
+        if (n[FSD_A] && row[0] == n[FSD_A_NUM]) fs_fill(b, 44, y + 7, 5, 26, AMBER);
+        snprintf(t, sizeof t, "RUN %d", row[0]); fs_text(b, 60, y + 29, t, 22, i == cur ? INK : DIM, FS_LEFT);
+        if ((row[1] & 0xFF) > 0) snprintf(t, sizeof t, "%d", row[1] & 0xFF); else strcpy(t, "--");
+        fs_text(b, 250, y + 29, t, 22, INK, FS_LEFT);
+        snprintf(t, sizeof t, "%d hp", row[2]); fs_text(b, 560, y + 29, t, 22, INK, FS_RIGHT);
+        snprintf(t, sizeof t, "%d Nm", nm_round(row[3])); fs_text(b, 800, y + 29, t, 22, AMBER, FS_RIGHT);
+        if (row[4] != FSD_NONE) snprintf(t, sizeof t, "%d \260C", dy_c(row[4])); else strcpy(t, "--");
+        fs_text(b, 990, y + 29, t, 22, INK, FS_RIGHT);
+        if (fl & 1) x += fs_text(b, x, y + 27, "LIFTED", 15, AMBER, FS_LEFT) + 18;
+        if (row[1] & (1 << 16)) x += fs_text(b, x, y + 27, "KEPT", 15, BLUE, FS_LEFT) + 18;
+        if (fl & 2) x += fs_text(b, x, y + 27, "MANUAL", 15, DIM, FS_LEFT) + 18;
+    }
+    if (st->s[0][0]) fs_text(b, 60, 476, st->s[0], 15, RED, FS_LEFT);
+    dy_keys(b, st);
+}
+
+static void draw_dyno(fs_buf *b, const fs_state *st) {
+    switch (st->page) {
+    case FSD_P_RESULT:  draw_dyno_result(b, st); break;
+    case FSD_P_BOOST:   draw_dyno_boost(b, st); break;
+    case FSD_P_COMPARE: draw_dyno_compare(b, st); break;
+    case FSD_P_RUNS:    draw_dyno_runs(b, st); break;
+    default:            draw_dyno_ready(b, st); break;
+    }
+}
+
 int fs_screen_keys(int app) {
     switch (app) { case FS_APP_TUNING: return 5; case FS_APP_HEALTH: return 2; case FS_APP_XDRIVE: return 2;
-                   case FS_APP_SPORT: return 1; case FS_APP_TRACK: return 3; case FS_APP_ENGINE: return 3; default: return 0; }
+                   case FS_APP_SPORT: return 1; case FS_APP_TRACK: return 3; case FS_APP_ENGINE: return 3; case FS_APP_DYNO: return 5; default: return 0; }
 }
 void fs_screen_draw(fs_buf *b, const fs_state *st) {
     switch (st->app) {
     case FS_APP_TUNING: draw_tuning(b, st); break;   case FS_APP_HEALTH: draw_health(b, st); break;
     case FS_APP_XDRIVE: draw_xdrive(b, st); break;   case FS_APP_SPORT:  draw_sport(b, st); break;
     case FS_APP_TRACK:  draw_track(b, st); break;    case FS_APP_ENGINE: draw_engine(b, st); break;
+    case FS_APP_DYNO:   draw_dyno(b, st); break;
     default: fs_fill(b, 0, 0, b->w, b->h, BG); break;
     }
 }

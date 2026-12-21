@@ -53,8 +53,9 @@ OV = [("RPM", "rpm", 1, 0, 0, 7000, N, 6500), ("SPEED", "km/h", 1, 0, 0, 300, N,
       ("COOLANT", "C", 10, 0, 0, 1300, 700, 1150), ("OIL TEMP", "C", 10, 0, 0, 1500, 700, 1250),
       ("OIL PRESS", "bar", 100, 1, 0, 700, N, N), ("TRANS", "C", 10, 0, 0, 1500, 600, 1100), ("BATTERY", "V", 100, 1, 1000, 1600, N, N),
       ("LONG G", "g", 1000, 2, -1000, 1000, N, N), ("LAT G", "g", 1000, 2, -1000, 1000, N, N),
-      ("CAM IN", "deg", 100, 1, -6000, 6000, N, N), ("CAM EX", "deg", 100, 1, -6000, 6000, N, N)]
-OV_COUNT = 28
+      ("CAM IN", "deg", 100, 1, -6000, 6000, N, N), ("CAM EX", "deg", 100, 1, -6000, 6000, N, N),
+      ("PEDAL", "%", 10, 0, 0, 1000, N, N)]                 # 28: accelerator pedal (2026-12-21, Dyno Owl step)
+OV_COUNT = 29
 MARKED = [i for i in range(OV_COUNT) if OV[i][6] is not None or OV[i][7] is not None]   # values with limit marks
 
 def check_ov_against_c():

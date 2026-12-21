@@ -57,6 +57,10 @@ static int catalogue_check(void) {
     FMT(OV_ACC_LONG, -102, 1, "-0.10 g");
     FMT(OV_CAM_EX, -1250, 1, "-12.5 deg");
     FMT(OV_OIL_PRESS, 300, 1, "3.0 bar");
+    FMT(OV_PEDAL, 732, 1, "73 %");
+    FMT(OV_PEDAL, 150, 0, "15");
+    if (OV_COUNT != 29 || OV_PEDAL != 28 || OV_DEF[OV_PEDAL].has_tgt || OV_DEF[OV_PEDAL].lo != 0 || OV_DEF[OV_PEDAL].hi != 1000 ||
+        OV_DEF[OV_PEDAL].cold != OV_NONE || OV_DEF[OV_PEDAL].hot != OV_NONE) { printf("pedal row\n"); ok = 0; }
     { ov_format(b, sizeof b, OV_COUNT, 5, 1); if (b[0]) { printf("fmt bad id\n"); ok = 0; } }
     { ov_format(b, 4, OV_RPM, 123456, 1); if (strlen(b) != 3u) { printf("fmt cap\n"); ok = 0; } }
     if (ov_step(OV_RPM, 3500, 40) != 20u || ov_step(OV_BOOST, 750, 30) != 15u || ov_step(OV_RPM, 0, 40) != 0u) { printf("step mid\n"); ok = 0; }

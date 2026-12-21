@@ -275,7 +275,8 @@ RENAMED = {"TuningDeck": "TuningOwl", "HealthDeck": "HealthOwl", "LaunchDeck": "
            "TuningDeckFS": "TuningOwlFS", "HealthDeckFS": "HealthOwlFS", "SportDialFS": "SportOwlFS",
            "TrackDialFS": "TrackOwlFS", "EngineDialFS": "EngineOwlFS", "XDriveFS": "XDriveOwlFS"}
 ARCHIVED = ("EngineDeck", "EcoDeck", "TyreDeck", "TrackDeck", "SignalScout", "MHDMapSwitch",
-            "EngineOwl"            # retired 2026-12-04 (after the car visit); Engine Owl FS stays
+            "EngineOwl",           # retired 2026-12-04 (after the car visit)
+            "EngineOwlFS"          # retired 2026-12-21 (user): replaced by Dyno Owl (DynoOwlFS) on the same menu slot
             ) + tuple(sorted(RENAMED))
 
 

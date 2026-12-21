@@ -34,7 +34,8 @@ NAMES = ["Boost", "IAT C", "AFR", "Rail", "Timing", "Retard", "Torque", "RPM", "
          "Oil bar", "Oil C", "Batt V", "Knock", "", "Trans C",
          # package 29 (2026-12-20): the rest of the shared value list, TR_SPEED .. TR_PEAK_BOOST
          "Speed", "Gear", "Air kg/h", "Throttle", "Load %", "Baro hPa", "Lambda", "Trim ST", "Trim LT",
-         "G fwd", "G side", "Cam in", "Cam ex", "Peak bst"]          # index = TR_* in tuning_rows.h
+         "G fwd", "G side", "Cam in", "Cam ex", "Peak bst",
+         "Pedal %"]                                                   # 30 = TR_PEDAL (2026-12-21); index = TR_* in tuning_rows.h
 
 
 def font(size, bold=True):

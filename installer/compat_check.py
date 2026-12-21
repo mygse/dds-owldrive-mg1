@@ -52,6 +52,7 @@ VALUES = {
     "g_lat":    ("g-meter, cornering", [R(DME, "224812", 2)]),
     "trans":    ("gearbox temperature", [R(EGS, "22D9D0"), R(DME, "224150", 22)]),
     "gear":     ("gear", [R(DME, "22564F")]),
+    "pedal":    ("accelerator pedal", [R(DME, "225814", 2), R(DME, "0149")]),
     "park":     ("Park position", [R(EGS, "22DA2E", 2)]),
     "ratio":    ("gearbox shaft speeds", [R(EGS, "22DA2A", 4)]),
     "mode":     ("drive mode", [R(DSC, "22DBE1")]),
@@ -63,7 +64,7 @@ APPS = [
     ("SportOwl", "Sport Owl", ("boost", "torque", "rpm", "speed", "ambient"), ("oil_t", "g_long", "g_lat")),
     ("TrackOwl", "Track Owl", ("rpm", "speed", "coolant"), ("boost", "ambient", "oil_t", "oil_p", "trans", "intake", "timing", "lambda", "railobd")),
     ("TuningOwl", "Tuning Owl", ("block", "boost", "afr", "rail"), ("ambient", "torque", "retard", "boost_t", "afr_t", "rail_t", "timing_t", "cool_t", "oil_t", "oil_p", "trans", "misfire")),
-    ("EngineOwlFS", "Engine Owl FS", ("block",), ("boost", "ambient", "airmass", "oil_t", "oil_p", "lambda")),
+    ("DynoOwlFS", "Dyno Owl", ("rpm", "torque"), ("pedal", "gear", "boost", "boost_t", "ambient", "timing", "retard", "afr", "oil_t", "intake")),
     ("LaunchOwl", "Launch Owl", ("speed",), ()),
     ("HealthOwl", "Health Owl", ("faults",), ()),
     ("XDriveOwl", "xDrive Owl, live page", ("mode", "front", "rpm", "speed"), ("gear", "torque", "ratio")),
@@ -333,11 +334,16 @@ class Checker:
             ok, ans = self.switch(1 - before, tries, pause)
             self.out("  to %s: %s" % (name[1 - before], self.short(ans)))
         finally:
-            now = self.mode()
-            if now != before:                           # back to where the car was, whatever happened above
-                back, ans2 = self.switch(before, tries, pause)
-                self.out("  back to %s: %s" % (name[before], self.short(ans2)))
-                self.out("  mode now: %s" % (name[before] if back else "NOT confirmed. Switch the ignition off and on: the car then returns to all-wheel drive by itself."))
+            try:
+                now = self.mode()
+                if now != before:                       # back to where the car was, whatever happened above
+                    back, ans2 = self.switch(before, tries, pause)
+                    self.out("  back to %s: %s" % (name[before], self.short(ans2)))
+                    self.out("  mode now: %s" % (name[before] if back else "NOT confirmed. Switch the ignition off and on: the car then returns to all-wheel drive by itself."))
+            except OSError:                             # contact lost after a command may have been sent: say what state the car may be in
+                self.out("\n  WARNING: contact with the car was lost during the switch test. The car may still be in %s.\n"
+                         "  Switch the ignition off and on: the car then returns to all-wheel drive by itself." % name[1 - before])
+                raise
         if ok:
             self.out("\n==> THE SWITCH WORKS over the cable on this car. If the app on the head unit still fails, the head unit's own\n"
                      "    cable-free link is what refuses the command.")

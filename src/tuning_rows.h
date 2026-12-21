@@ -5,7 +5,7 @@
  * (TR_*), chosen and ordered by the user on the Customise page and persisted with gauge_prefs.
  * Since package 29 the numbers come from the shared reader owl_read (owl_frame, value ids OV_* of owl_values.h);
  * the reader is told what to read with tr_want(). Entries 0..15 keep their numbers AND their display scaling
- * (saved row choices are these numbers); 16..29 were added with the shared value list.
+ * (saved row choices are these numbers); 16..29 were added with the shared value list, 30 (pedal) on 2026-12-21.
  * Pure C, header-only, host-tested (tuning_rows_test_main.c, tuning_owl_test_main.c). Integer-only, literal
  * divisors only. */
 #include "owl_read.h"
@@ -23,7 +23,8 @@ enum { TR_BOOST, TR_IAT, TR_AFR, TR_RAIL, TR_TIMING, TR_RETARD, TR_TORQUE, TR_RP
        /* package 29: the rest of the shared value list, appended (never reorder: saved choices are these numbers) */
        TR_SPEED, TR_GEAR, TR_MAF, TR_THROTTLE, TR_LOAD, TR_AMBIENT, TR_LAMBDA, TR_STFT, TR_LTFT,
        TR_ACC_LONG, TR_ACC_LAT, TR_CAM_IN, TR_CAM_EX, TR_PEAK_BOOST,
-       TR_CAT };        /* 30 */
+       TR_PEDAL,        /* 30, 2026-12-21 (Dyno Owl step): accelerator pedal, appended */
+       TR_CAT };        /* 31 */
 enum { TR_ROWS = 12 };
 enum { TR_NO_OV = 0xFF };   /* catalogue entry without a value of its own (Knock max, empty) */
 
@@ -33,14 +34,14 @@ static const char *const TR_NAME[TR_CAT] = {
     "HP est", "Coolant C", "Oil press bar", "Oil temp C", "Battery V", "Knock max", "(empty)", "Trans temp C",
     "Road speed km/h", "Gear", "Air mass kg/h", "Throttle %", "Engine load %", "Ambient hPa", "Lambda",
     "Fuel trim short %", "Fuel trim long %", "Accel forward g", "Accel sideways g", "Intake cam deg",
-    "Exhaust cam deg", "Peak boost psi" };
+    "Exhaust cam deg", "Peak boost psi", "Pedal %" };
 
 /* catalogue entry -> shared value id (owl_values.h), TR_NO_OV = none */
 static const unsigned char TR_OV[TR_CAT] = {
     OV_BOOST, OV_IAT, OV_AFR, OV_RAIL, OV_TIMING, OV_KNOCK_RETARD, OV_TORQUE, OV_RPM, OV_POWER, OV_COOLANT,
     OV_OIL_PRESS, OV_OIL_TEMP, OV_BATTERY, TR_NO_OV, TR_NO_OV, OV_TRANS,
     OV_SPEED, OV_GEAR, OV_MAF, OV_THROTTLE, OV_LOAD, OV_AMBIENT, OV_LAMBDA, OV_STFT, OV_LTFT,
-    OV_ACC_LONG, OV_ACC_LAT, OV_CAM_IN, OV_CAM_EX, OV_PEAK_BOOST };
+    OV_ACC_LONG, OV_ACC_LAT, OV_CAM_IN, OV_CAM_EX, OV_PEAK_BOOST, OV_PEDAL };
 
 static const unsigned char TR_DEFAULTS[TR_ROWS] = { TR_BOOST, TR_IAT, TR_AFR, TR_RAIL, TR_TIMING, TR_RETARD,
                                                     TR_TORQUE, TR_RPM, TR_HP, TR_COOL, TR_OILP, TR_OILT };
@@ -56,7 +57,7 @@ typedef struct {
 
 /* Display divisor and scale of a catalogue entry: shown value = raw / div (literal 1/10/100), shown with `scale`.
  * Entries 0..15 keep the scaling they had before package 29 (oil temp in whole degrees, boost in tenths of a psi);
- * 16..29 follow OV_DEF (per / dec), peak boost like boost. mode: 0 = truncate toward zero (the old boost formula),
+ * 16..30 follow OV_DEF (per / dec), peak boost like boost. mode: 0 = truncate toward zero (the old boost formula),
  * 1 = round half away from zero (as ov_format), 2 = floor (the old oil temperature formula). */
 typedef struct { short div, scale, mode, tgt; } tr_fmt_t;
 static const tr_fmt_t TR_FMT[TR_CAT] = {
@@ -67,7 +68,8 @@ static const tr_fmt_t TR_FMT[TR_CAT] = {
     /* SPEED   */ {1, 1, 1, 0},   /* GEAR   */ {1, 1, 1, 0},  /* MAF    */ {10, 1, 1, 0},  /* THROTTLE */ {10, 1, 1, 0},
     /* LOAD    */ {10, 1, 1, 0},  /* AMBIENT */ {1, 1, 1, 0}, /* LAMBDA */ {10, 100, 1, 1}, /* STFT */ {1, 10, 1, 0},
     /* LTFT    */ {1, 10, 1, 0},  /* ACC_LONG */ {10, 100, 1, 0}, /* ACC_LAT */ {10, 100, 1, 0},
-    /* CAM_IN  */ {10, 10, 1, 0}, /* CAM_EX */ {10, 10, 1, 0}, /* PEAK_BOOST */ {10, 10, 0, 0} };
+    /* CAM_IN  */ {10, 10, 1, 0}, /* CAM_EX */ {10, 10, 1, 0}, /* PEAK_BOOST */ {10, 10, 0, 0},
+    /* PEDAL   */ {10, 1, 1, 0} };
 
 /* raw / div with the entry's rounding; div is 1, 10 or 100 (literal divisors only) */
 static int tr_scale(long raw, int div, int mode) {

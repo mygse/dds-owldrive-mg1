@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Dyno Owl FS (2026-12-21, replaces Engine Owl FS in menu slot 136): the page below is the PLAIN FALLBACK that stays usable if the full-screen
+     window does not appear. While the page has focus the plugin starts `fsrender`, which draws the approved design
+     over the whole panel. The five buttons sit under the five drawn key slots (their meaning changes
+     with the drawn page; the labels here are only for this fallback page). Each button is an on-screen key: its selectAction (6000 + action) tells the plugin that
+     the knob focus is on it, its action is the press. -->
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="200" text="Dyno Owl">
+    <entryButton id="1" action="10">
+      <properties><property id="23" value="2" /></properties>
+    </entryButton>
+    <actions>
+      <hmiAction id="10" target="100" />
+      <raAction id="31" />
+      <raAction id="6031" />
+      <raAction id="32" />
+      <raAction id="6032" />
+      <raAction id="33" />
+      <raAction id="6033" />
+      <raAction id="34" />
+      <raAction id="6034" />
+      <raAction id="35" />
+      <raAction id="6035" />
+    </actions>
+    <models>
+      <raDataModel id="50" modelType="Richtext" />
+      <raDataModel id="51" modelType="Richtext" />
+      <raDataModel id="52" modelType="Richtext" />
+    </models>
+    <hmiStates>
+      <hmiState id="100" text="Dyno Owl">
+        <components>
+          <label id="200" model="50">
+            <properties><property id="20" value="40" /><property id="21" value="20" /><property id="9" value="1200" /><property id="10" value="50" /></properties>
+          </label>
+          <label id="201" model="51">
+            <properties><property id="20" value="40" /><property id="21" value="90" /><property id="9" value="1200" /><property id="10" value="50" /></properties>
+          </label>
+          <label id="202" model="52">
+            <properties><property id="20" value="40" /><property id="21" value="160" /><property id="9" value="1200" /><property id="10" value="50" /></properties>
+          </label>
+          <button id="700" text="Arm&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="31" selectAction="6031">
+            <properties><property id="20" value="136" /><property id="21" value="410" /><property id="9" value="161" /><property id="10" value="60" /></properties>
+          </button>
+          <button id="701" text="Page&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="32" selectAction="6032">
+            <properties><property id="20" value="297" /><property id="21" value="410" /><property id="9" value="161" /><property id="10" value="60" /></properties>
+          </button>
+          <button id="702" text="Compare&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="33" selectAction="6033">
+            <properties><property id="20" value="458" /><property id="21" value="410" /><property id="9" value="161" /><property id="10" value="60" /></properties>
+          </button>
+          <button id="703" text="Runs&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="34" selectAction="6034">
+            <properties><property id="20" value="619" /><property id="21" value="410" /><property id="9" value="161" /><property id="10" value="60" /></properties>
+          </button>
+          <button id="704" text="Keep&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;" action="35" selectAction="6035">
+            <properties><property id="20" value="780" /><property id="21" value="410" /><property id="9" value="161" /><property id="10" value="60" /></properties>
+          </button>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

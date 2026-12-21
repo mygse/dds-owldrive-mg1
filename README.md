@@ -50,6 +50,7 @@
 
 | Version | In short | On the car |
 | --- | --- | --- |
+| **v2.37** | New app Dyno Owl: records a full-throttle pull and shows torque, power, boost and timing against engine speed. It replaces Engine Owl. Accelerator pedal as a value in Tuning Owl and Track Owl; xDrive switch re-checks Park before every repeat | not yet tested |
 | **v2.36** | Track Owl (menu page): rev arc, large speed, boost bar and six rows in place of the tapes; Tuning Owl and Track Owl share one list of 28 values; Launch Owl: Clear records fix | not yet tested |
 | **v2.35** | Installer: "Check my car" says which apps work on your car, plus an xDrive switch test; Tuning Owl: gearbox temperature | not yet tested |
 | **v2.34** | Track Owl (menu page): new look, moving instrument tapes instead of the eight tiles | not yet tested |
@@ -184,11 +185,27 @@ also works with the engine running and lasts until the next ignition cycle; that
 <img src="docs/img/menu-xdrive.jpg" alt="xDrive Owl, menu page: read the mode, request rear-wheel drive, restore all-wheel drive" width="60%">
 </details>
 
-### Engine Owl
+### Dyno Owl
 
-A rev ring with power and torque in the middle and six values of your choice beside it. Full screen only.
+Record one full-throttle pull and look at it afterwards. Press ARM and drive: recording starts by itself at full
+throttle and ends when you lift, when the gear changes, or when the engine no longer gains speed. The result is drawn
+against engine speed, one point per 100 rpm: torque and power, boost target against actual, ignition timing with the
+knock retard marked. The last ten runs are kept on the head unit, and two runs can be laid over each other to compare
+before and after a change. Full screen only. From v2.37; it replaces Engine Owl.
 
-<img src="docs/img/car-engine2.jpg" alt="Engine Owl in the car" width="100%">
+<img src="docs/img/dyno-result.png" alt="Dyno Owl: torque and power against engine speed (drawn with sample values)" width="100%">
+
+<details>
+<summary>More pages: armed, boost and timing, compare, runs</summary>
+<br>
+<img src="docs/img/dyno-ready.png" alt="Dyno Owl: armed, waiting for full throttle" width="100%">
+<img src="docs/img/dyno-boost.png" alt="Dyno Owl: boost target against actual, timing and knock retard" width="100%">
+<img src="docs/img/dyno-compare.png" alt="Dyno Owl: two runs compared" width="100%">
+<img src="docs/img/dyno-runs.png" alt="Dyno Owl: the saved runs" width="100%">
+</details>
+
+> These pictures are drawn with sample values. Power is the engine unit's own torque value times engine speed: good
+> for comparing runs on the same car, not a dyno figure. Dyno Owl has not yet run on a car.
 
 ### Health Owl
 
@@ -277,7 +294,7 @@ Not on the list:
 | Oil temperature and pressure, air mass, xDrive torque values while driving | Proven |
 | The installer | Proven |
 | Everything up to v2.28, including touch and the rear-wheel drive switch of xDrive Owl (with the ENET cable) | Proven |
-| v2.29 to v2.36: the rear-wheel drive switch without the ENET cable, live pages during a short silence, one boost reading, the new Track Owl menu page, the shared value list of Tuning Owl and Track Owl | Tested against simulated control units, not yet confirmed on the road |
+| v2.29 to v2.37: the rear-wheel drive switch without the ENET cable, live pages during a short silence, one boost reading, the new Track Owl menu page, the shared value list of Tuning Owl and Track Owl, Dyno Owl | Tested against simulated control units, not yet confirmed on the road |
 | Any other engine unit, a four-cylinder, a car without xDrive | Not tested on a car |
 
 Apps that can send a command to the car, only when you press their button and confirm: xDrive Owl and Exhaust Owl.

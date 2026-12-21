@@ -33,24 +33,27 @@ static unsigned u32(const unsigned char *p, unsigned o) {
 
 /* ---- plain engine-unit values (service 22), the ones that may share one request ---- */
 enum { D_BOOST, D_BOOST_T, D_AFR, D_AFR_T, D_RAIL, D_RAIL_T, D_TIM_T, D_KR, D_TQ, D_COOL_T,
-       D_OILT, D_OILT2, D_OILP, D_OILP2, D_GEAR, D_MAF, D_ACCL, D_ACCQ, D_N };
+       D_OILT, D_OILT2, D_OILP, D_OILP2, D_GEAR, D_MAF, D_ACCL, D_ACCQ, D_PEDAL, D_N };
 static const hsfz_item DIDS[D_N] = {
     {0x4205, 2}, {0x4AB0, 2}, {0x5640, 2}, {0x4704, 2}, {0x5658, 2}, {0x56C1, 2}, {0x59FD, 1}, {0x554A, 2},
     {0x5717, 2}, {0x4310, 2}, {0x5822, 1}, {0x4402, 2}, {0x586F, 2}, {0x4436, 2}, {0x564F, 1}, {0x4ABC, 2},
-    {0x5532, 2}, {0x4812, 2} };
+    {0x5532, 2}, {0x4812, 2},
+    {0x5814, 2} };   /* accelerator pedal: DME8FF_R SG_FUNKTIONEN FAHRPEDWINKEL_NORM 0x5814 STAT_FAHRPEDWINKEL_NORM_WERT,
+                      * signed int, x 0.01220703 % (= 100/8192), APP_r, service 22 (2026-12-21) */
 
 /* ---- standard OBD (service 01) ---- */
-enum { O_RPM, O_SPEED, O_IAT, O_MAF, O_TPS, O_LOAD, O_BARO, O_LAM, O_RAIL, O_STFT, O_LTFT, O_TIM, O_COOL, O_N };
+enum { O_RPM, O_SPEED, O_IAT, O_MAF, O_TPS, O_LOAD, O_BARO, O_LAM, O_RAIL, O_STFT, O_LTFT, O_TIM, O_COOL, O_PEDAL, O_N };
 static const hsfz_item OBDS[O_N] = {   /* answer bytes as trackdeck_data.c:108 / engine_data.c:30 */
     {0x0C, 2}, {0x0D, 1}, {0x0F, 1}, {0x10, 2}, {0x11, 1}, {0x04, 1}, {0x33, 1}, {0x34, 4}, {0x23, 2},
-    {0x06, 1}, {0x07, 1}, {0x0E, 1}, {0x05, 1} };
-static const unsigned char OBD_MIN[O_N] = { 2, 1, 1, 2, 1, 1, 1, 2, 2, 1, 1, 1, 1 };   /* single read: bytes needed */
+    {0x06, 1}, {0x07, 1}, {0x0E, 1}, {0x05, 1},
+    {0x49, 1} };     /* SAE J1979 PID 49 accelerator pedal position D, A x 100 / 255 % */
+static const unsigned char OBD_MIN[O_N] = { 2, 1, 1, 2, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1 };   /* single read: bytes needed */
 
 static const unsigned MIS_DID[8] = { 0x4B23, 0x4B24, 0x4B25, 0x4B30, 0x4B31, 0x4B32, 0x4B33, 0x4B34 };   /* tuning_data.c:44 */
 
 /* values whose engine-unit source has an OBD (or second engine-unit) fallback */
 #define BLOCK_FB  (B(OV_RPM) | B(OV_IAT) | B(OV_THROTTLE) | B(OV_TIMING) | B(OV_COOLANT))
-#define HAS_FB    (BLOCK_FB | B(OV_MAF) | B(OV_AFR) | B(OV_LAMBDA) | B(OV_RAIL) | B(OV_OIL_TEMP) | B(OV_OIL_PRESS) | B(OV_ACC_LONG))
+#define HAS_FB    (BLOCK_FB | B(OV_MAF) | B(OV_AFR) | B(OV_LAMBDA) | B(OV_RAIL) | B(OV_OIL_TEMP) | B(OV_OIL_PRESS) | B(OV_ACC_LONG) | B(OV_PEDAL))
 /* values that take turns (one slot per round) and stay fresh for 20 s (tuning_data.c:135, :247) */
 #define SLOW_VALS (B(OV_OIL_TEMP) | B(OV_OIL_PRESS) | B(OV_AMBIENT) | B(OV_TRANS))
 enum { SL_OILT, SL_OILP, SL_COOLT, SL_AMB, SL_TRANS, SL_N };
@@ -250,6 +253,7 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
             if (PRIM(OV_OIL_PRESS)) dm |= 1u << D_OILP;  else if (FALL(OV_OIL_PRESS)) dm |= 1u << D_OILP2;
             if (PRIM(OV_ACC_LONG)) dm |= 1u << D_ACCL;
             if (rd & B(OV_ACC_LAT)) dm |= 1u << D_ACCQ;
+            if (PRIM(OV_PEDAL)) dm |= 1u << D_PEDAL;     else if (FALL(OV_PEDAL)) om |= 1u << O_PEDAL;
             att = rd & ~fb & HAS_FB;                    /* values whose engine-unit source is asked this round */
 
             /* ---- 22 4000 block: rpm, cams, intake, coolant, timing, throttle, torque request, battery, knock ---- */
@@ -295,6 +299,7 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
             if (DG(D_OILP2))   { L.val[OV_OIL_PRESS] = ((long)u16(dv, 4 * D_OILP2) - 1013) / 10;   gotv |= B(OV_OIL_PRESS); }  /* tuning_data.c:185 */
             if (DG(D_ACCL))    { L.val[OV_ACC_LONG] = (long)s16(dv, 4 * D_ACCL) * 102 / 1000;       gotv |= B(OV_ACC_LONG); }   /* sport_data.c:88 */
             if (DG(D_ACCQ))    { L.val[OV_ACC_LAT]  = (long)s16(dv, 4 * D_ACCQ) * 51 / 320;         gotv |= B(OV_ACC_LAT); }    /* sport_data.c:90 */
+            if (DG(D_PEDAL))   { L.val[OV_PEDAL] = (long)s16(dv, 4 * D_PEDAL) * 125 / 1024;         gotv |= B(OV_PEDAL); }      /* raw*100/8192 % -> deci-%, NOT normalised */
 
             /* ---- OBD ---- */
             if (om) { asked = 1; ogot = fetch_obd(fd, om, ov, &obd_group_off, &obd_fail, rounds > 0u, &any); }
@@ -314,6 +319,7 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
             if (OG(O_LTFT))  { L.val[OV_LTFT]  = (long)ov[4 * O_LTFT] * 1000 / 128 - 1000;  gotv |= B(OV_LTFT); }      /* trackdeck_data.c:58 */
             if (OG(O_TIM))   { L.val[OV_TIMING] = ((long)ov[4 * O_TIM] - 128) * 5;          gotv |= B(OV_TIMING); }    /* trackdeck_data.c:50 */
             if (OG(O_COOL))  { L.val[OV_COOLANT] = ((long)ov[4 * O_COOL] - 40) * 10;        gotv |= B(OV_COOLANT); }   /* trackdeck_data.c:48 */
+            if (OG(O_PEDAL)) { L.val[OV_PEDAL] = (long)ov[4 * O_PEDAL] * 1000 / 255;        gotv |= B(OV_PEDAL); }     /* PID 49: A*100/255 % -> deci-% */
 
             /* ---- gearbox oil temperature: the gearbox unit, else the engine unit (tuning_data.c:226-231) ---- */
             if (rd & B(OV_TRANS)) { int tv = 0, ok = 0, n;

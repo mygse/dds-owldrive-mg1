@@ -1,6 +1,6 @@
 #!/bin/bash
 # Host regression for Tuning Owl (both versions) on the shared reader (package 29, 2026-12-20). No car.
-#  1. tuning_rows_test_main.c: row catalogue (30 entries), scaling of 0..15 vs the old poller's formulas, saved choices,
+#  1. tuning_rows_test_main.c: row catalogue (31 entries, 30 = Pedal %), scaling of 0..15 vs the old poller's formulas, saved choices,
 #     Change over the longer list, old rows.prefs, full-screen prefs fallback, tr_want masks, knock cells, Knock max.
 #  2. tuning_test_main.c + tools/test_tuning_owl_gateway.py: owl_read with the plugins' masks against the mock gateway
 #     of tools/test_owl_read_gateway.py -> every row's number / target / min-max / validity, request log, knock page,

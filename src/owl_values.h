@@ -12,7 +12,8 @@ extern "C" {
 enum { OV_RPM, OV_SPEED, OV_GEAR, OV_BOOST, OV_PEAK_BOOST, OV_IAT, OV_MAF, OV_THROTTLE, OV_LOAD, OV_AMBIENT,
        OV_AFR, OV_LAMBDA, OV_RAIL, OV_STFT, OV_LTFT, OV_TIMING, OV_KNOCK_RETARD, OV_TORQUE, OV_POWER,
        OV_COOLANT, OV_OIL_TEMP, OV_OIL_PRESS, OV_TRANS, OV_BATTERY, OV_ACC_LONG, OV_ACC_LAT, OV_CAM_IN, OV_CAM_EX,
-       OV_COUNT };   /* 28; NEVER reorder: apps save these numbers */
+       OV_PEDAL,     /* 28, added 2026-12-21 (Dyno Owl step): accelerator pedal, raw as the engine unit reports it */
+       OV_COUNT };   /* 29; NEVER reorder: apps save these numbers; only append */
 
 /* "no limit" for cold / hot */
 #define OV_NONE (-2147483647L - 1L)
@@ -21,7 +22,8 @@ enum { OV_RPM, OV_SPEED, OV_GEAR, OV_BOOST, OV_PEAK_BOOST, OV_IAT, OV_MAF, OV_TH
  *   rpm | km/h | gear 1..8 | boost + peak boost centi-psi (gauge pressure) | temperatures deci-degC |
  *   air mass deci-kg/h | throttle, load, fuel trims deci-% | ambient hPa | AFR x100 | lambda x1000 |
  *   rail deci-bar | timing, knock retard deci-deg | torque deci-Nm | power hp | oil pressure centi-bar |
- *   battery centi-V | acceleration milli-g | cams centi-deg */
+ *   battery centi-V | acceleration milli-g | cams centi-deg | accelerator pedal deci-% (NOT normalised: a pedal
+ *   at rest may read e.g. 15 %, full throttle may stay below 100 %) */
 typedef struct {
     const char *name;        /* long name, e.g. "Oil temp" */
     const char *short_name;  /* upper case, at most 9 characters, for gauges, e.g. "OIL TEMP" */

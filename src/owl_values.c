@@ -4,7 +4,8 @@
  *   coolant 0..130, gearbox 0..150, intake -20..80, AFR 10..20, rail 0..350 bar, load / throttle 0..100 %,
  *   timing -10..40, acceleration -1..+1 g, fuel trims -25..25 %, oil temp 0..150;
  *   fs/fs_screens.c TR[] (Tuning Owl FS): knock retard -8..2 deg, torque 0..800 Nm, power 0..600 hp, battery 10..16 V.
- * New ones: gear 0..8, lambda 0.70..1.30, air mass 0..1000 kg/h, cams -60..60 deg, ambient 800..1100 hPa.
+ * New ones: gear 0..8, lambda 0.70..1.30, air mass 0..1000 kg/h, cams -60..60 deg, ambient 800..1100 hPa,
+ * accelerator pedal 0..100 % (2026-12-21).
  * The list below is the ONE place each range lives: the table and ov_step() are both generated from it, so the
  * divisions in ov_step() are by literal constants (no run-time divisor, no __aeabi_idiv). */
 #include "owl_values.h"
@@ -40,7 +41,8 @@
     X(OV_ACC_LONG,     "Acceleration",    "LONG G",    "g",     1000, 2, -1000,  1000,    N,    N, 0) \
     X(OV_ACC_LAT,      "Lateral accel",   "LAT G",     "g",     1000, 2, -1000,  1000,    N,    N, 0) \
     X(OV_CAM_IN,       "Intake cam",      "CAM IN",    "deg",    100, 1, -6000,  6000,    N,    N, 0) \
-    X(OV_CAM_EX,       "Exhaust cam",     "CAM EX",    "deg",    100, 1, -6000,  6000,    N,    N, 0)
+    X(OV_CAM_EX,       "Exhaust cam",     "CAM EX",    "deg",    100, 1, -6000,  6000,    N,    N, 0) \
+    X(OV_PEDAL,        "Accelerator pedal", "PEDAL",   "%",       10, 0,     0,  1000,    N,    N, 0)
 
 #define OV_ROW(id, nm, sn, un, per, dec, lo, hi, cold, hot, tg) \
     [id] = { nm, sn, un, per, dec, lo, hi, cold, hot, tg },

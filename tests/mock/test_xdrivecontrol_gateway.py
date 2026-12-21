@@ -64,6 +64,8 @@ def handle(req, st):
         if uds[:3] == b"\x2e\xdb\xe1" and len(uds) >= 4:     # THE control write
             if st.get("busy", 0) > 0:                       # busyRepeatRequest for the first N attempts
                 st["busy"] -= 1
+                if st.get("roll_after_busy"):                   # the car starts to roll after the first refused command
+                    st["speed"] = st["roll_after_busy"]
                 return [nrc(0x2e, 0x21)]
             if st.get("write_nrc") is not None:
                 return [nrc(0x2e, st["write_nrc"])]
@@ -238,6 +240,12 @@ def main():
     print("[S7j] always busy:", repr(out), "rc=%s" % rc)
     expect("S7j gives up and names the refusal and the engine", rc == -1 and "nrc 21" in out.lower() and "engine off" in out.lower())
     expect("S7j six write attempts, no more", len(wrote_2e(reqs)) == 6)
+    expect("S7j speed + Park confirmed again before every repeat (6 speed reads)", len(sent(reqs, DME, b"\x01\x0d")) >= 6)
+    # S7k: busy, and the car starts to roll before the repeat -> no second command (2026-12-21) -----
+    reqs, rc, out = run("set", 0, base(lmv=1, nm=100, speed=0, park=(0, 6), busy=99, roll_after_busy=9))
+    print("[S7k] busy, then rolling:", repr(out), "rc=%s" % rc)
+    expect("S7k exactly ONE write, none after the car moved (safety)", len(wrote_2e(reqs)) == 1)
+    expect("S7k rc=-1 and says stationary+Park", rc == -1 and "stationary" in out.lower() and "park" in out.lower())
 
     # S8 SET AWD when already AWD -> no-op --------------------------------------------------------
     reqs, rc, out = run("set", 1, base(lmv=1))

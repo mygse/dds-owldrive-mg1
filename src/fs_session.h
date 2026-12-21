@@ -6,7 +6,7 @@
  * from the plugin's own folder with a pipe on its stdin and sends it fs_state frames. Adapted from upstream
  * iDriveDeck v0.7.19 `surface_session.h` (MIT): same spawn recipe (QNX spawn(), inherited fds, signal reset,
  * read end kept until the child is reaped so a dead renderer cannot raise SIGPIPE inside HmiMain3D).
- * Differences: our frame (fs_state, 1296 bytes) is larger than PIPE_BUF, so a short non-blocking write is
+ * Differences: our frame (fs_state, 2736 bytes since the Dyno Owl pages of 2026-12-21) is larger than PIPE_BUF, so a short non-blocking write is
  * finished with a bounded retry; the panel size comes from screen.txt beside fsrender (written by the installer:
  * "1280 480" or "1920 720"), 1440x540 without it. Header-only, C++98. */
 #include "fs_state.h"

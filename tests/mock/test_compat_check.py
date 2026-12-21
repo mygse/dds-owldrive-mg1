@@ -61,7 +61,7 @@ def check(n, ok, more=""):
     print(("  OK   " if ok else "  FAIL ") + n + ("" if ok else "  " + str(more))); fails.extend([] if ok else [n])
 
 c = Car(); r, t, log = go(c)
-check("complete car: every app works", all(r[a] == "YES" for a in ("SportOwl", "TrackOwl", "TuningOwl", "EngineOwlFS", "LaunchOwl", "HealthOwl", "XDriveOwl")), r)
+check("complete car: every app works", all(r[a] == "YES" for a in ("SportOwl", "TrackOwl", "TuningOwl", "DynoOwlFS", "LaunchOwl", "HealthOwl", "XDriveOwl")), r)
 check("the check sends read requests only", all(k[:2] in ("22", "01", "19") for k in log), log)
 check("switch is left to its own test, flap to the ear", r["switch"] == "TEST" and r["ExhaustOwl"] == "TEST")
 check("unit type and software part are in the report", "0F2100" in t and "SWFL 00003D0A 15.2.33" in t)

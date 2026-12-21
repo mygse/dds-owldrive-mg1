@@ -61,6 +61,7 @@ app_sources() {
     XDriveOwlFS)      CPP=libXDriveOwlFS.cpp;      CS="hsfz_core.c xdrive_live.c xdrive_g30.c";;
     TrackOwlFS)   CPP=libTrackOwlFS.cpp;   CS="hsfz_core.c trackdeck_data.c trackdial_render.c trackdial_tables.c gauge_prefs.c";;
     EngineOwlFS)  CPP=libEngineOwlFS.cpp;  CS="hsfz_core.c engine_data.c engine_dial_render.c engine_dial_tables.c gauge_prefs.c";;
+    DynoOwlFS)    CPP=libDynoOwlFS.cpp;    CS="hsfz_core.c owl_values.c owl_read.c dyno_rec.c dyno_app.c";;   # 2026-12-21: replaces EngineOwlFS (slot 136); dyno_app.c = page / key logic
     Calibration)   CPP=libCalibration.cpp;   CS="";;
     TapeProbe)     CPP=libTapeProbe.cpp;     CS="";;   # emulator-only test plugin, never staged or shipped
     LayoutProbe)   CPP=libLayoutProbe.cpp;   CS="";;   # dev-only (emulator), not in ALL
@@ -125,9 +126,9 @@ build_fsrender() {
 }
 
 # 2026-11-30: EngineDeck TrackDeck EcoDeck SignalScout TyreDeck MHDMapSwitch are ARCHIVED (the project notes 13); still buildable by name.
-ALL="HealthOwl TuningOwl XDriveOwl ExhaustOwl LaunchOwl EngineOwl TrackOwl SportOwl Calibration HeadlightAim"
+ALL="HealthOwl TuningOwl XDriveOwl ExhaustOwl LaunchOwl TrackOwl SportOwl Calibration HeadlightAim"   # EngineOwl (retired 2026-12-04) is still buildable by name
 # V2 full-screen line (the project notes); built with `build.sh $FS fsrender`
-FS="TuningOwlFS HealthOwlFS XDriveOwlFS SportOwlFS TrackOwlFS EngineOwlFS"
+FS="TuningOwlFS HealthOwlFS XDriveOwlFS SportOwlFS TrackOwlFS DynoOwlFS"   # 2026-12-21: DynoOwlFS replaces EngineOwlFS (still buildable by name)
 echo "QNX_HOST=$QNX_HOST  NATIVE=$NATIVE"
 qcc -V >/dev/null 2>&1 || { echo "qcc not found/licensed -- check QNX_HOST/PATH + license"; exit 1; }
 rc=0

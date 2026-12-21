@@ -6,6 +6,30 @@ their own (v1.xx). Newest first.
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
 
+## v2.37 — 2026-12-21 · not yet tested on the car
+
+- **New app: Dyno Owl** (full screen). It records one full-throttle pull and shows it afterwards.
+  - Press ARM and drive. Recording starts when the accelerator pedal reaches 90 % and continues down to 50 %; points
+    below 90 % are marked and the run is flagged "lifted".
+  - A recording ends when you lift below 50 %, when the gear changes, when the engine speed stops rising for two
+    seconds, or after 60 seconds. A run that covers less than 1500 rpm is not saved.
+  - Pages: torque and power against engine speed; boost target against actual with ignition timing and knock
+    retard; two runs compared; the list of saved runs. Curves have one point per 100 rpm (averages; the worst value
+    for knock retard and boost shortfall).
+  - The last ten runs are kept on the head unit, outside the app folder. KEEP protects a run from being pushed out.
+  - If the car gives no accelerator pedal value, START and STOP keys replace the automatic start.
+  - Power is the engine unit's torque value times engine speed: for comparing runs on one car, not a dyno figure.
+- **Engine Owl is retired.** Dyno Owl takes its place in the menu and the installer removes Engine Owl from the car.
+  Its values (lambda, air mass, throttle, battery) are selectable in Tuning Owl and Track Owl since v2.36.
+- **Accelerator pedal** is a new value in the shared list (engine unit value 5814, else the standard OBD value):
+  selectable in Tuning Owl and Track Owl.
+- **xDrive Owl:** when the stability control answers "busy" the switch command is repeated. Standstill and Park are
+  now confirmed again before every repeat, so a car that started to roll in between gets no further command.
+- **Installer, xDrive switch test:** when contact with the car is lost while switching back, the report now says that
+  the car may still be in the other drive mode and that an ignition cycle returns it to all-wheel drive.
+- All full-screen apps were rebuilt, because the renderer they share carries the new Dyno Owl pages. Install each
+  full-screen app together with its own renderer file, as the installer does.
+
 ## v2.36 — 2026-12-20 · not yet tested on the car
 
 - **Track Owl (menu page) has a new look.** The sliding tapes are gone: they were hard to read while driving,

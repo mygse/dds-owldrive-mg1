@@ -78,10 +78,10 @@
    "desc": "Full-screen round gauges with Configure and Colour."
   },
   {
-   "id": "EngineOwlFS",
-   "title": "Engine Owl FS",
+   "id": "DynoOwlFS",
+   "title": "Dyno Owl",
    "line": "fs",
-   "desc": "Full-screen rev counter with Configure and Colour."
+   "desc": "Records a full-throttle pull and shows torque, power, boost and timing against engine speed. Keeps the last ten runs."
   }
  ]
 }

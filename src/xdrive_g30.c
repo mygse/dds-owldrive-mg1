@@ -104,14 +104,20 @@ int xdrive_g30_run(const char *host, unsigned port, int action, unsigned value, 
         unsigned char r[16];
         const unsigned char req[] = {0x2e,0xdb,0xe1,(unsigned char)value}, ack[] = {0x6e,0xdb,0xe1};
         const struct timespec pause = {0, 250000000};
-        int n = -1, tries, cable = 0;
+        int n = -1, tries, cable = 0, gate = 1;
     again_over_cable:
         for (tries = 0; tries < 6; ++tries) {          /* NRC 21 = busy, repeat the request (car 2026-12-08) */
             const struct timespec again = {0, 500000000};
+            /* The first command follows the check above (or the cable check below) directly. Every REPEAT is up to
+             * several seconds later, so stationary + Park is confirmed again right before it: a car that started to
+             * roll or left Park in between gets no command (2026-12-21). When the check cannot be read (busy link),
+             * nothing is sent in this round either. */
+            if (tries) { gate = stationary_parked(fd); if (!gate) { nanosleep(&again, 0); continue; } }
             n = hsfz_exchange(fd, DSC, req, 4, ack, 3, r, sizeof r, 2400, &nrc);
             if (!(n == -2 && nrc == 0x21)) break;
             nanosleep(&again, 0);
         }
+        if (!gate) { hsfz_emit(out, cap, &pos, "Needs the car stationary and in Park, ignition fully on."); xdrive_close(fd); return -1; }
         if (n == -2 && nrc == 0x21 && !cable && hsfz_on_tunnel(fd)) {      /* busy on the cable-free link: is there a cable? (issue 1, 2026-12-16) */
             int fd2; xdrive_close(fd); fd2 = hsfz_connect_cable(host, port); cable = 1;
             if (fd2 < 0) { hsfz_emit(out, cap, &pos, "Refused (NRC 21). On most cars: engine off, ignition on, then try again."); return -1; }

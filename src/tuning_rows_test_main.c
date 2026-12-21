@@ -23,7 +23,8 @@ int main(int argc, char **argv) {
     snprintf(old, sizeof old, "%s/tuning_old_rows.prefs", dir);
 
     /* ---------------- catalogue ---------------- */
-    CHECK("catalogue has 30 entries", TR_CAT == 30);
+    CHECK("catalogue has 31 entries, Pedal % is number 30 after Peak boost", TR_CAT == 31 && TR_PEDAL == 30 && TR_PEAK_BOOST == 29 &&
+          !strcmp(TR_NAME[TR_PEDAL], "Pedal %") && TR_OV[TR_PEDAL] == OV_PEDAL);
     for (i = 0; i < TR_CAT; ++i) if (!TR_NAME[i] || !TR_NAME[i][0]) break;
     CHECK("every catalogue entry has a name", i == TR_CAT);
     { static const char *const was[16] = { "Boost psi", "Intake temp C", "AFR", "Rail bar", "Timing deg", "Knock retard",
@@ -34,7 +35,7 @@ int main(int argc, char **argv) {
       CHECK("saved choices 0..15 keep their meaning (names of the old catalogue, same values)", ok);
       CHECK("(empty) is still 14, Trans temp 15", TR_EMPTY == 14 && TR_TRANS == 15); }
     { unsigned seen = 0; for (i = 0; i < TR_CAT; ++i) if (TR_OV[i] != TR_NO_OV) seen |= B(TR_OV[i]);
-      CHECK("every one of the 28 shared values is a row", seen == (1u << OV_COUNT) - 1u); }
+      CHECK("every one of the 29 shared values is a row", seen == (1u << OV_COUNT) - 1u); }
     for (i = 0, ok = 1; i < TR_CAT; ++i) if (TR_OV[i] != TR_NO_OV && (TR_FMT[i].tgt != 0) != (OV_DEF[TR_OV[i]].has_tgt != 0)) ok = 0;
     CHECK("a row shows a target exactly when the value has one (oil pressure: none)", ok && !TR_FMT[TR_OILP].tgt && TR_FMT[TR_LAMBDA].tgt);
     for (i = 16, ok = 1; i < TR_CAT; ++i) {                 /* new rows: decimals as OV_DEF */
@@ -43,7 +44,7 @@ int main(int argc, char **argv) {
         if (i == TR_PEAK_BOOST) { if (TR_FMT[i].scale != TR_FMT[TR_BOOST].scale || TR_FMT[i].div != TR_FMT[TR_BOOST].div) ok = 0; continue; }
         if (TR_FMT[i].scale != sc || TR_FMT[i].div != div || TR_FMT[i].mode != 1) { printf("    entry %u scale %d/%d div %d/%d\n", i, TR_FMT[i].scale, sc, TR_FMT[i].div, div); ok = 0; }
     }
-    CHECK("rows 16..29: decimals from OV_DEF (peak boost as boost)", ok);
+    CHECK("rows 16..30: decimals from OV_DEF (peak boost as boost)", ok);
 
     /* ---------------- display scaling of 0..15 = the old poller's formulas ---------------- */
     { long h, baro; int bad = 0;                            /* boost: old (abs - baro) * 29 / 200, new ((abs - baro) * 29 / 20) / 10 */
@@ -85,6 +86,10 @@ int main(int argc, char **argv) {
     tr_fill(TR_MAF, &f, &r);    CHECK("air mass 613 kg/h (rounded)", r.act == 613 && r.scale == 1);
     tr_fill(TR_GEAR, &f, &r);   CHECK("gear 4", r.actOk && r.act == 4 && r.scale == 1);
     tr_fill(TR_PEAK_BOOST, &f, &r); CHECK("peak boost 18.3 psi, no min/max of its own", r.actOk && r.act == 183 && r.scale == 10 && !r.seen && !r.hasT);
+    f.val[OV_PEDAL] = 732; f.mn[OV_PEDAL] = 150; f.mx[OV_PEDAL] = 885;
+    tr_fill(TR_PEDAL, &f, &r);  CHECK("pedal 73 % (deci 732 rounded), range 15 .. 89, no target", r.actOk && r.act == 73 && r.scale == 1 && !r.hasT && r.seen && r.lo == 15 && r.hi == 89);
+    { unsigned w = 0, t = 0, x = 0; unsigned char one[1] = { TR_PEDAL }; tr_want(one, 1, &w, &t, &x);
+      CHECK("a Pedal % row wants exactly the pedal value", w == B(OV_PEDAL) && t == 0 && x == 0); }
     tr_fill(TR_AFR, &f, &r);    CHECK("target not fresh -> target cell '--' (hasT, !tgtOk)", r.hasT && !r.tgtOk);
     f.fresh &= ~B(OV_TORQUE); f.seen &= ~B(OV_TORQUE);
     tr_fill(TR_TORQUE, &f, &r); CHECK("value not fresh / never seen -> not ok, no range", !r.actOk && !r.seen && r.show);
@@ -132,9 +137,11 @@ int main(int argc, char **argv) {
     slot[3] = TR_TRANS; gauge_slot_cycle(slot, 3, TR_ROWS, TR_CAT);
     CHECK("Change goes on after Trans temp (15) to the added entries (16 Road speed)", slot[3] == TR_SPEED);
     slot[3] = TR_PEAK_BOOST; gauge_slot_cycle(slot, 3, TR_ROWS, TR_CAT);
-    CHECK("Change wraps after the last entry (29 Peak boost) to 0 Boost", slot[3] == TR_BOOST);
+    CHECK("Change goes on after Peak boost (29) to Pedal % (30)", slot[3] == TR_PEDAL);
+    gauge_slot_cycle(slot, 3, TR_ROWS, TR_CAT);
+    CHECK("Change wraps after the last entry (30 Pedal %) to 0 Boost", slot[3] == TR_BOOST);
     { unsigned n = 0; slot[3] = TR_BOOST; do { gauge_slot_cycle(slot, 3, TR_ROWS, TR_CAT); ++n; } while (slot[3] != TR_BOOST && n < 100);
-      CHECK("a full Change cycle visits 30 entries", n == 30); }
+      CHECK("a full Change cycle visits 31 entries", n == 31); }
 
     /* ---------------- prefs: old files, own / menu fallback ---------------- */
     wr(old, "0 1 2 3 4 5 6 7 8 9 10 11\n");
@@ -144,7 +151,9 @@ int main(int argc, char **argv) {
           gauge_prefs_load(old, back, TR_DEFAULTS, TR_ROWS, TR_CAT) == 1 && back[0] == TR_TRANS && back[1] == TR_KNOCK && back[2] == TR_EMPTY && back[3] == TR_BATT);
     wr(old, "29 16 0 1 2 3 4 5 6 7 8 9\n");
     CHECK("a new rows.prefs with entries 16..29 loads", gauge_prefs_load(old, back, TR_DEFAULTS, TR_ROWS, TR_CAT) == 1 && back[0] == TR_PEAK_BOOST && back[1] == TR_SPEED);
-    wr(old, "30 1 2 3 4 5 6 7 8 9 10 11\n");
+    wr(old, "30 16 0 1 2 3 4 5 6 7 8 9\n");
+    CHECK("a rows.prefs with entry 30 (Pedal %) loads", gauge_prefs_load(old, back, TR_DEFAULTS, TR_ROWS, TR_CAT) == 1 && back[0] == TR_PEDAL);
+    wr(old, "31 1 2 3 4 5 6 7 8 9 10 11\n");
     CHECK("an entry beyond the catalogue -> defaults", gauge_prefs_load(old, back, TR_DEFAULTS, TR_ROWS, TR_CAT) == 0 && !memcmp(back, TR_DEFAULTS, TR_ROWS));
     /* full screen: LOAD menu file -> own file -> defaults; SAVE own file + menu file when its folder exists */
     { char mdir[512], mfile[512], odir[512], ofile[512], gone[512], gfile[512];

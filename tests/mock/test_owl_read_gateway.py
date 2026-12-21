@@ -19,11 +19,11 @@ import re, socket, struct, subprocess, sys, threading, time
 BIN = sys.argv[1] if len(sys.argv) > 1 else "./owl-read-test"
 
 (RPM, SPEED, GEAR, BOOST, PEAK, IAT, MAF, THROTTLE, LOAD, AMBIENT, AFR, LAMBDA, RAIL, STFT, LTFT, TIMING,
- KR, TORQUE, POWER, COOLANT, OILT, OILP, TRANS, BATT, ACCL, ACCQ, CAMIN, CAMEX) = range(28)
+ KR, TORQUE, POWER, COOLANT, OILT, OILP, TRANS, BATT, ACCL, ACCQ, CAMIN, CAMEX, PEDAL) = range(29)
 NAMES = ["RPM", "SPEED", "GEAR", "BOOST", "PEAK_BOOST", "IAT", "MAF", "THROTTLE", "LOAD", "AMBIENT", "AFR", "LAMBDA",
          "RAIL", "STFT", "LTFT", "TIMING", "KNOCK_RETARD", "TORQUE", "POWER", "COOLANT", "OIL_TEMP", "OIL_PRESS",
-         "TRANS", "BATTERY", "ACC_LONG", "ACC_LAT", "CAM_IN", "CAM_EX"]
-ALL = (1 << 28) - 1
+         "TRANS", "BATTERY", "ACC_LONG", "ACC_LAT", "CAM_IN", "CAM_EX", "PEDAL"]
+ALL = (1 << 29) - 1
 TGT = (1 << BOOST) | (1 << AFR) | (1 << LAMBDA) | (1 << RAIL) | (1 << TIMING) | (1 << TORQUE) | (1 << POWER) | (1 << COOLANT)
 
 
@@ -92,6 +92,7 @@ DIDS = {
     0x5532: be16(2000),      # long accel 2000*102/1000 = 204 milli-g
     0x4812: be16(-640),      # lat accel -640*51/320 = -102
     0x4150: bytes(20) + be16(3481),   # gearbox temp from the engine unit: 3481-2731 = 750
+    0x5814: be16(6000),      # accelerator pedal 6000*125/1024 = 732 deci-% (73.2 %)
 }
 OBD = {
     0x0C: be16(20000),       # 5000 rpm (different from the block: proves the source)
@@ -107,8 +108,9 @@ OBD = {
     0x07: bytes([120]),      # long trim -63
     0x0E: bytes([150]),      # timing (150-128)*5 = 110
     0x05: bytes([125]),      # coolant 850
+    0x49: bytes([180]),      # accelerator pedal D 180*1000/255 = 705 deci-%
 }
-SILENT_DIDS = {0x4ABC, 0x5640, 0x5658, 0x5822, 0x586F, 0x5532}
+SILENT_DIDS = {0x4ABC, 0x5640, 0x5658, 0x5822, 0x586F, 0x5532, 0x5814}
 
 DEFAULT = dict(block_refuse=False, multi_ok=True, obd_multi_ok=True, silent=False, egs_ok=True,
                unit_id=bytes([0x0F, 0x26, 0xB4]), cylinders=6, speed_ramp=False, boost_ramp=False,
@@ -262,12 +264,14 @@ PRIMARY = {RPM: 6000, SPEED: 88, GEAR: 4, BOOST: 1450, PEAK: 1450, IAT: 270, MAF
            AMBIENT: 1000, AFR: cdiv(3482 * 1470, 4096), LAMBDA: cdiv(3482 * 125, 512), RAIL: 200,
            STFT: cdiv(138 * 1000, 128) - 1000, LTFT: cdiv(120 * 1000, 128) - 1000, TIMING: 150, KR: -30,
            TORQUE: 2500, POWER: cdiv(2500 * 6000, 71210), COOLANT: 900, OILT: 1100, OILP: 300, TRANS: 900,
-           BATT: 1400, ACCL: cdiv(2000 * 102, 1000), ACCQ: cdiv(-640 * 51, 320), CAMIN: 2500, CAMEX: -1250}
+           BATT: 1400, ACCL: cdiv(2000 * 102, 1000), ACCQ: cdiv(-640 * 51, 320), CAMIN: 2500, CAMEX: -1250,
+           PEDAL: cdiv(6000 * 125, 1024)}
 TARGETS = {BOOST: 1450, AFR: 1470, LAMBDA: 1000, RAIL: 220, TIMING: 150, TORQUE: 3000,
            POWER: cdiv(3000 * 6000, 71210), COOLANT: 950}
 FALLBACK = {RPM: 5000, IAT: 300, THROTTLE: cdiv(128 * 1000, 255), TIMING: 110, COOLANT: 850,       # block refused
             MAF: cdiv(5000 * 9, 25), AFR: cdiv(31130 * 1470, 32768), LAMBDA: (31130 * 1000) >> 15,  # silent DIDs
-            RAIL: 1500, OILT: 200 * 15 // 2 - 480, OILP: (5013 - 1013) // 10, TRANS: 750}
+            RAIL: 1500, OILT: 200 * 15 // 2 - 480, OILP: (5013 - 1013) // 10, TRANS: 750,
+            PEDAL: cdiv(180 * 1000, 255)}                                                         # pedal DID silent -> 01 49
 
 
 def main():
@@ -290,7 +294,7 @@ def main():
     print("== catalogue self-check ==")
     c = subprocess.run([BIN], capture_output=True, text=True, timeout=10)
     print(c.stdout.strip())
-    chk("catalogue: 28 rows, short names <= 9 upper case, ov_format / ov_step / limits", "cat_ok=1" in c.stdout)
+    chk("catalogue: 29 rows, short names <= 9 upper case, ov_format / ov_step / limits", "cat_ok=1" in c.stdout)
 
     print("== A: everything wanted, targets, knock page; engine unit answers all (primary sources) ==")
     a = run(want=ALL, want_tgt=TGT, extras=1, secs=6); all_runs.append(a)
@@ -299,7 +303,7 @@ def main():
         chk("A primary %-12s = %d" % (NAMES[i], exp), v(a, i) == exp and fresh(a, i), "got %d fresh %d" % (v(a, i), fresh(a, i)))
     for i, exp in TARGETS.items():
         chk("A target  %-12s = %d" % (NAMES[i], exp), t(a, i) == exp and (a["fin"].get("tfresh", 0) >> i) & 1, "got %d" % t(a, i))
-    chk("A all 28 fresh", a["fin"].get("fresh") == ALL, "fresh=%x" % a["fin"].get("fresh", 0))
+    chk("A all 29 fresh", a["fin"].get("fresh") == ALL, "fresh=%x" % a["fin"].get("fresh", 0))
     chk("A min == max == value (rpm, oil temp, torque)", all(a["fin"].get("lo%d" % i) == a["fin"].get("hi%d" % i) == PRIMARY[i] for i in (RPM, OILT, TORQUE)))
     chk("A seen = every value except peak boost", a["fin"].get("seen") == ALL & ~bit(PEAK))
     chk("A knock 1-6 = 50..300", [a["fin"].get("k%d" % n) for n in range(1, 7)] == [50, 100, 150, 200, 250, 300])
@@ -330,11 +334,11 @@ def main():
 
     print("== C: engine unit silent on six single values (+ speed ramp) -> fallbacks ==")
     cc = run(want=ALL, want_tgt=TGT, secs=12, silent=True, speed_ramp=True); all_runs.append(cc)
-    for i in (MAF, AFR, LAMBDA, RAIL, OILT, OILP):
+    for i in (MAF, AFR, LAMBDA, RAIL, OILT, OILP, PEDAL):
         chk("C fallback %-10s = %d" % (NAMES[i], FALLBACK[i]), v(cc, i) == FALLBACK[i] and fresh(cc, i), "got %d fresh %d" % (v(cc, i), fresh(cc, i)))
     chk("C acceleration from the speed change (10 km/h per s -> ~283 milli-g)", fresh(cc, ACCL) and 100 <= v(cc, ACCL) <= 800, "got %d" % v(cc, ACCL))
     late = ids_of(cc["log"], after=cc["log"][-1][0] - 3.0)
-    chk("C silent values not asked any more in the last 3 s", not any(d(x) in late for x in SILENT_DIDS), str(sorted(x for x in late if x[6:] in ("4ABC", "5640", "5658", "5822", "586F", "5532"))))
+    chk("C silent values not asked any more in the last 3 s", not any(d(x) in late for x in SILENT_DIDS), str(sorted(x for x in late if x[6:] in ("4ABC", "5640", "5658", "5822", "586F", "5532", "5814"))))
     chk("C AFR target still from the engine unit", t(cc, AFR) == 1470)
 
     print("== D: grouped requests refused (22 and 01) ==")
@@ -375,10 +379,11 @@ def main():
         ("load+trims", bit(LOAD, STFT, LTFT), 0, {ID, o(0x04), o(0x06), o(0x07)}, bit(LOAD, STFT, LTFT)),
         ("afr+target", bit(AFR), bit(AFR), {ID, d(0x5640), d(0x4704)}, bit(AFR)),
         ("coolant target", bit(COOLANT), bit(COOLANT), {ID, d(0x4000), d(0x4310)}, bit(COOLANT)),
+        ("pedal", bit(PEDAL), 0, {ID, d(0x5814)}, bit(PEDAL)),
         ("nothing", 0, 0, {ID}, 0),
     ]
     for name, w, wt, allowed, fr in subsets:
-        g = run(want=w, want_tgt=wt, secs=3); all_runs.append(g)
+        g = run(want=w, want_tgt=wt, secs=3); all_runs.append(g); g["tag"] = name
         got = ids_of(g["log"])
         chk("G %-14s requests only %s" % (name, sorted(allowed - {ID})), got <= allowed and (got >= allowed - {ID} if w else True), str(sorted(got)))
         chk("G %-14s fresh only the wanted (+ its inputs)" % name, (g["fin"].get("fresh", 0) & ~fr) == 0 and (g["fin"].get("fresh", 0) & w) == w,
@@ -389,6 +394,8 @@ def main():
             chk("G power alone = %d" % PRIMARY[POWER], v(g, POWER) == PRIMARY[POWER])
         if name == "coolant target":
             chk("G coolant target = 950", t(g, COOLANT) == 950)
+        if name == "pedal":
+            chk("G pedal alone = %d deci-%% from 22 5814 (not normalised)" % PRIMARY[PEDAL], v(g, PEDAL) == PRIMARY[PEDAL] and fresh(g, PEDAL), "got %d" % v(g, PEDAL))
 
     print("== H: min/max, reset, peak boost ==")
     wh = bit(BOOST, PEAK, RPM)
@@ -445,6 +452,24 @@ def main():
         v(l3, BOOST) == 1450 and l3["fin"].get("lo3") == 1450 and l3["fin"].get("hi3") == 1450 and fresh(l3, AMBIENT))
     l4 = run(want=wb, secs=2, baro_after=None); all_runs.append(l4)
     chk("L4 never answered, 2 s: no boost yet (waits about 3 s)", not fresh(l4, BOOST) and not fresh(l4, AMBIENT))
+
+    print("== P: accelerator pedal (value 28): primary 22 5814, fallback 01 49 after two failures, fast value ==")
+    p1 = run(want=bit(PEDAL), secs=6, silent=True); all_runs.append(p1)
+    chk("P1 engine unit silent on 22 5814 -> pedal %d from OBD 01 49" % FALLBACK[PEDAL], v(p1, PEDAL) == FALLBACK[PEDAL] and fresh(p1, PEDAL), "got %d" % v(p1, PEDAL))
+    p1ids = ids_of(p1["log"])
+    chk("P1 requests only 22 5814 and 01 49", p1ids <= {ID, d(0x5814), o(0x49)} and o(0x49) in p1ids, str(sorted(p1ids)))
+    n5814 = sum(1 for _, e, u in p1["log"] if u == bytes([0x22, 0x58, 0x14]))
+    chk("P1 22 5814 asked exactly twice, then the fallback for this connection", n5814 == 2, "asked %d" % n5814)
+    p2 = run(want=bit(PEDAL, RPM), secs=4); all_runs.append(p2)
+    np_ = sum(1 for _, e, u in p2["log"] if u[0] == 0x22 and any(((u[k] << 8) | u[k + 1]) == 0x5814 for k in range(1, len(u) - 1, 2)))
+    nb = sum(1 for _, e, u in p2["log"] if u == bytes([0x22, 0x40, 0x00]))
+    chk("P2 pedal is a fast value: asked every round (as often as the 22 4000 block)", np_ >= 10 and abs(np_ - nb) <= 1, "pedal %d block %d" % (np_, nb))
+    chk("P2 pedal %d, rpm %d" % (PRIMARY[PEDAL], PRIMARY[RPM]), v(p2, PEDAL) == PRIMARY[PEDAL] and v(p2, RPM) == PRIMARY[RPM])
+    p3 = run(want=bit(PEDAL), secs=3, block_refuse=True, unit_id=bytes([0x0F, 0x99, 0x99])); all_runs.append(p3)
+    chk("P3 unknown engine-unit type does not move the pedal to OBD (not a block value)", v(p3, PEDAL) == PRIMARY[PEDAL] and o(0x49) not in ids_of(p3["log"]))
+    notw = [r for r in all_runs if not (r is p1 or r is p2 or r is p3) and r is not a and r is not b and r is not cc and r is not dd]
+    leak = [r for r in notw if (d(0x5814) in ids_of(r["log"]) or o(0x49) in ids_of(r["log"])) and "pedal" not in r.get("tag", "")]
+    chk("pedal (22 5814 / 01 49) never requested in the %d runs that did not want it" % (len(notw) - sum(1 for r in notw if "pedal" in r.get("tag", ""))), not leak)
 
     print("== all runs: read-only + request size ==")
     svcs = set(u[0] for r in all_runs for _, e, u in r["log"])

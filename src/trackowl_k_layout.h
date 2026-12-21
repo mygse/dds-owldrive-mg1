@@ -13,7 +13,7 @@
 #define TRACKOWL_K_LAYOUT_H
 #define TK_COLOURS             6
 #define TK_ROWS                6
-#define TK_OV_COUNT            28
+#define TK_OV_COUNT            29
 #define TK_ARC_BASE            70000
 #define TK_ARC_RED             70010
 #define TK_ARC_DARK            70011
