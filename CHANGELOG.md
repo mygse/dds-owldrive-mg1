@@ -6,6 +6,46 @@ their own (v1.xx). Newest first.
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
 
+## v2.36 — 2026-12-20 · not yet tested on the car
+
+- **Track Owl (menu page) has a new look.** The sliding tapes are gone: they were hard to read while driving,
+  because the whole scale moved at every redraw. Now the scales stand still. A rev arc runs over the middle of the
+  page in steps of 200 rpm, with the road speed in large digits inside it and a boost bar with a peak mark below.
+  Above 6500 rpm the whole arc flashes red. Left and right are six rows that you choose (Configure gauges); a row is
+  blue while a temperature is cold and red when it is too high. The option menu has a new entry, Reset peaks. Your
+  tape choice and colour are carried over.
+- **One list of values for Tuning Owl and Track Owl.** Both apps now read through one shared reader and offer the
+  same 28 values: engine speed, road speed, gear, boost, peak boost, intake temperature, air mass, throttle, engine
+  load, ambient pressure, AFR, lambda, rail pressure, both fuel trims, timing, knock retard, torque, power, coolant,
+  oil temperature, oil pressure, gearbox temperature, battery voltage, acceleration forward and sideways, and both
+  camshaft positions. The camshaft values have never been checked on a car.
+- The reader asks the car only for the values the open page shows. Where the engine unit does not answer a value,
+  it falls back to the standard OBD value if there is one.
+- **Tuning Owl:** 14 more entries for the rows (Customise), battery voltage with lowest and highest value, ten more
+  lines on the probe page. On a V8 the menu-page knock page now shows cylinders 5 to 8 too.
+- **Tuning Owl, full screen:** the SPEED key is gone, because the reader chooses its own request strategy. The other
+  keys stay where they were. The row choice is also kept in the app's own folder, so it is remembered when only the
+  full-screen version is installed.
+- **Launch Owl:** Clear records now also works while the page is hidden behind the option menu.
+- The full-screen renderer was rebuilt for the new Tuning Owl rows. The pages of the other full-screen apps are
+  unchanged.
+
+## v2.35 — 2026-12-16 · not yet tested on the car
+
+- **Installer: "Check my car".** Asks the car's control units over the ENET cable for every value the apps use and
+  says for each app whether it works, works in part, or does not work. It only reads, needs nothing installed and
+  does not touch the head unit.
+- **Installer: "xDrive switch test"** (issue #1). Sends the switch command from the computer straight to the stability
+  control, reads the mode back and returns to the mode the car was in. Only at 0 km/h in Park. It shows whether the
+  car or the head unit's cable-free link refuses the command.
+- **xDrive Owl:** when the cable-free link answers "busy" and an ENET cable is plugged in, the switch now goes over
+  the cable. Until now the cable was ignored, so trying with the cable in changed nothing.
+- **Tuning Owl:** gearbox oil temperature can be chosen for any row (Customise), menu page and full screen.
+- The cable-free log now says when a request was refused by the head unit's link and not by the control unit.
+- **xDrive Owl, texts** (issue #1): on factory cars the stability control accepts the switch only with the engine
+  off and returns to all-wheel drive at engine start. The app's messages, the installer's switch test and the README
+  now say so. "Busy (NRC 21)" with the engine running means exactly this.
+
 ## v2.34 — 2026-12-13 · not yet tested on the car
 
 - **Track Owl (menu page) has a new look: instrument tapes.** One engine speed tape runs across the top and

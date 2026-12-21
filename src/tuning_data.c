@@ -12,7 +12,7 @@
 #include <string.h>
 #include <unistd.h>
 
-enum { DME = 0x12, DME2 = 0x13 };   /* DME2: the second engine unit of a V8 (one unit per bank) */
+enum { DME = 0x12, DME2 = 0x13, EGS = 0x18 };   /* DME2: the second engine unit of a V8 (one unit per bank) */
 enum { TICK_MS = 120, STALE_MS = 3000, DEAD_MS = 4000 };
 
 static unsigned u16(const unsigned char *p, unsigned o) { return ((unsigned)p[o] << 8) | p[o + 1]; }
@@ -102,7 +102,7 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
                     volatile sig_atomic_t *running, volatile sig_atomic_t *reset) {
     unsigned round = 0, rate_n = 0, slow_i = 0; uint64_t rate_t0 = 0;
     int multi_n = 7, multi_fail = 0;          /* mode 3: identifiers per request in use (the cable-free link carries 16 request bytes = 7), failures at that size */
-    unsigned mis_seen = 0, mis_rot = 0; int mis_fail[8];   /* which misfire counters ever answered / rounds without an answer; knock-page turn */
+    unsigned mis_seen = 0, mis_rot = 0; int mis_fail[8], egs_fail = 0;   /* which misfire counters ever answered / rounds without an answer; knock-page turn */
     tuning_frame L;
     uint64_t last_ms[TS_N];
     sig_atomic_t last_reset = reset ? *reset : 0;
@@ -222,6 +222,13 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
             /* ---- OBD: barometric (boost gauge zero) + rpm cross-check ---- */
             n = SLOW(2) ? hsfz_read_obd(fd, DME, 0x33, b, 1) : -1;
             if (n >= 1) { L.baro_hpa = (int)b[0] * 10; last_ms[TS_BARO] = now; any = 1; }
+            /* ---- gearbox oil temperature, in the turn of the air pressure: the gearbox unit, else (some refuse it) the engine unit ---- */
+            if (SLOW(2)) { int tv = 0, ok = 0;
+              if (egs_fail < 3) { n = hsfz_read_did(fd, EGS, 0xD9D0, b, sizeof b);
+                                  if (n >= 1 && b[0]) { tv = ((int)b[0] - 40) * 10; ok = 1; egs_fail = 0; } else ++egs_fail; }
+              if (!ok) { n = hsfz_read_did(fd, DME, 0x4150, b, sizeof b);
+                         if (n >= 22) { tv = s16(b, 20) - 2731; ok = tv > -390; } }          /* -40 C = "no value" */
+              if (ok) { L.trans_dC = tv; mm_update(&L.mm[MM_TRANS], tv); last_ms[TS_TRANS] = now; any = 1; } }
             n = SLOW(3) ? hsfz_read_obd(fd, DME, 0x0C, b, 2) : -1;
             if (n >= 2) { L.rpm_obd = u16(b, 0) >> 2; last_ms[TS_RPMOBD] = now; any = 1; }
 
@@ -237,7 +244,7 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
 
             L.valid = 0;
             for (i = 0; i < TS_N; ++i) {                 /* values that take turns stay valid for longer */
-                const unsigned lim = (sp >= 1 && (i == TS_F075 || i == TS_4310 || i == TS_BARO || i == TS_RPMOBD || i == TS_MIS7 || i == TS_MIS8 || (i >= TS_MIS1 && i < TS_MIS1 + 6u))) ? 20000u : STALE_MS;
+                const unsigned lim = (sp >= 1 && (i == TS_TRANS || i == TS_F075 || i == TS_4310 || i == TS_BARO || i == TS_RPMOBD || i == TS_MIS7 || i == TS_MIS8 || (i >= TS_MIS1 && i < TS_MIS1 + 6u))) ? 20000u : STALE_MS;
                 if (last_ms[i] && now - last_ms[i] < lim) L.valid |= 1u << i;
             }
             { int batt_ok = (L.batt_cV >= 800 && L.batt_cV <= 1600);
@@ -254,7 +261,7 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
               F->retard_ddeg = L.retard_ddeg; F->torque_tgt_dNm = L.torque_tgt_dNm; F->torque_act_dNm = L.torque_act_dNm;
               F->rpm = L.rpm; F->hp_tgt = L.hp_tgt; F->hp_act = L.hp_act;
               F->cool_tgt_dC = L.cool_tgt_dC; F->cool_act_dC = L.cool_act_dC;
-              F->oilp_tgt_cbar = L.oilp_tgt_cbar; F->oilp_act_cbar = L.oilp_act_cbar; F->oilt_C = L.oilt_C;
+              F->oilp_tgt_cbar = L.oilp_tgt_cbar; F->oilp_act_cbar = L.oilp_act_cbar; F->oilt_C = L.oilt_C; F->trans_dC = L.trans_dC;
               for (i = 0; i < 8; ++i) { F->knock_mVms[i] = L.knock_mVms[i]; F->misfire[i] = L.misfire[i]; }
               F->batt_cV = L.batt_cV; F->rpm_obd = L.rpm_obd;
               F->valid = L.valid; F->layout_ok = L.layout_ok; F->connected = L.connected; F->cyl_absent = L.cyl_absent;
@@ -403,8 +410,21 @@ int tuning_debug_report(const char *host, unsigned port, char *out, unsigned cap
     dbg_one(fd, 0, 0x554A, "retard",   out, cap, &pos);
     dbg_one(fd, 0, 0x5717, "torque-a", out, cap, &pos);
     dbg_one(fd, 0, 0x4310, "cool-t",   out, cap, &pos);
+    dbg_ecu = EGS; dbg_one(fd, 0, 0xD9D0, "trans-egs", out, cap, &pos); dbg_ecu = DME;
+    dbg_one(fd, 0, 0x4150, "trans-dme", out, cap, &pos);
     dbg_one(fd, 0, 0x4B23, "misf-1",   out, cap, &pos);
     dbg_one(fd, 0, 0x4B30, "misf-4",   out, cap, &pos);
+    /* package 29: standard OBD sources the shared reader (owl_read.c) uses for the added rows and as fallbacks */
+    dbg_one(fd, 1, 0x04,   "load-obd", out, cap, &pos);   /* engine load */
+    dbg_one(fd, 1, 0x06,   "stft-obd", out, cap, &pos);   /* fuel trim short */
+    dbg_one(fd, 1, 0x07,   "ltft-obd", out, cap, &pos);   /* fuel trim long */
+    dbg_one(fd, 1, 0x10,   "maf-obd",  out, cap, &pos);   /* air mass (fallback of 22 4ABC) */
+    dbg_one(fd, 1, 0x11,   "tps-obd",  out, cap, &pos);   /* throttle (fallback of the block) */
+    dbg_one(fd, 1, 0x0F,   "iat-obd",  out, cap, &pos);   /* intake temp (fallback of the block) */
+    dbg_one(fd, 1, 0x05,   "cool-obd", out, cap, &pos);   /* coolant (fallback of the block) */
+    dbg_one(fd, 1, 0x0E,   "tim-obd",  out, cap, &pos);   /* timing (fallback of the block) */
+    dbg_one(fd, 1, 0x23,   "rail-obd", out, cap, &pos);   /* rail pressure (fallback of 22 5658) */
+    dbg_one(fd, 1, 0x34,   "lam-obd",  out, cap, &pos);   /* lambda / AFR (fallback of 22 5640) */
     dbg_one(fd, 1, 0x33,   "baro",     out, cap, &pos);
     dbg_one(fd, 1, 0x0C,   "rpm-obd",  out, cap, &pos);
     close(fd);

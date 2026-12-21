@@ -6,7 +6,7 @@
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.34"   /* version of the full-screen line (renderer); bump with versions.json */
+#define VERSION "v2.36"   /* version of the full-screen line (renderer); bump with versions.json */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -43,7 +43,7 @@ static void frame(fs_buf *b, const fs_state *st, const char *name, const char *p
  * and in the emulator taps right of about x 1140 reached no button. */
 static int key_slots(const fs_state *st) {
     switch (st->app) {
-    case FS_APP_TUNING: return 5;
+    case FS_APP_TUNING: return 5;     /* package 29: the SPEED key is gone, its slot stays (empty on the main page) */
     case FS_APP_HEALTH: return 4;
     case FS_APP_XDRIVE: return 2;
     case FS_APP_SPORT:  return 1;
@@ -62,12 +62,19 @@ static void keys(fs_buf *b, const fs_state *st, const char *const *list, int cou
 }
 
 /* ------------------------------------------------ TuningOwl ------------------------------------------------ */
-/* catalogue order = tuning_rows.h TR_*; bar range in display units */
-static const struct { const char *name, *unit; int lo, hi; } TR[15] = {
-    {"Boost", "psi", -15, 30}, {"Intake temp", "\260C", 0, 80}, {"AFR", "", 10, 18}, {"Rail", "bar", 0, 250},
-    {"Timing", "\260", -10, 40}, {"Knock retard", "\260", -8, 2}, {"Torque", "Nm", 0, 800}, {"RPM", "", 0, 7000},
-    {"Power", "hp", 0, 600}, {"Coolant", "\260C", 40, 130}, {"Oil press", "bar", 0, 7}, {"Oil temp", "\260C", 40, 150},
-    {"Battery", "V", 10, 16}, {"Knock max", "V\267ms", 0, 5}, {"", "", 0, 1} };
+/* catalogue order = tuning_rows.h TR_*; bar range in display units (x100 = 1: lo / hi in hundredths of the unit).
+ * 0..15 unchanged; 16..29 (package 29) take their range from OV_DEF (owl_values.c). */
+enum { TR_N = 30 };
+static const struct { const char *name, *unit; int lo, hi, x100; } TR[TR_N] = {
+    {"Boost", "psi", -15, 30, 0}, {"Intake temp", "\260C", 0, 80, 0}, {"AFR", "", 10, 18, 0}, {"Rail", "bar", 0, 250, 0},
+    {"Timing", "\260", -10, 40, 0}, {"Knock retard", "\260", -8, 2, 0}, {"Torque", "Nm", 0, 800, 0}, {"RPM", "", 0, 7000, 0},
+    {"Power", "hp", 0, 600, 0}, {"Coolant", "\260C", 40, 130, 0}, {"Oil press", "bar", 0, 7, 0}, {"Oil temp", "\260C", 40, 150, 0},
+    {"Battery", "V", 10, 16, 0}, {"Knock max", "V\267ms", 0, 5, 0}, {"", "", 0, 1, 0}, {"Trans temp", "\260C", 20, 130, 0},
+    {"Road speed", "km/h", 0, 300, 0}, {"Gear", "", 0, 8, 0}, {"Air mass", "kg/h", 0, 1000, 0}, {"Throttle", "%", 0, 100, 0},
+    {"Engine load", "%", 0, 100, 0}, {"Ambient", "hPa", 800, 1100, 0}, {"Lambda", "", 70, 130, 1},
+    {"Fuel trim short", "%", -25, 25, 0}, {"Fuel trim long", "%", -25, 25, 0}, {"Accel forward", "g", -1, 1, 0},
+    {"Accel sideways", "g", -1, 1, 0}, {"Intake cam", "\260", -60, 60, 0}, {"Exhaust cam", "\260", -60, 60, 0},
+    {"Peak boost", "psi", -15, 30, 0} };
 /* v2.00: Knock / DID probe / Customise stay in the pilot app; only the key that works is drawn */
 static const char *const K_TUNING[] = {"RESET MIN/MAX", "KNOCK", "CUSTOMISE", "DID PROBE"};
 
@@ -120,7 +127,7 @@ static void draw_tuning_customise(fs_buf *b, const fs_state *st) {
     fs_text(b, 28, 74, "LEFT GROUP", 17, DIM, FS_LEFT); fs_text(b, 736, 74, "RIGHT GROUP", 17, DIM, FS_LEFT);
     fs_fill(b, 720, 56, 1, 420, LINE);
     for (i = 0; i < 12; ++i) {
-        int x = i < 6 ? 28 : 736, y = 92 + (i % 6) * 64, idx = clampi(st->n[8 * i], 0, 14);
+        int x = i < 6 ? 28 : 736, y = 92 + (i % 6) * 64, idx = clampi(st->n[8 * i], 0, TR_N - 1);
         fs_fill(b, x, y, 676, 1, LINE);
         if (i == cur) { fs_fill(b, x, y + 8, 676, 50, PANEL); fs_frame(b, x, y + 8, 676, 50, 2, AMBER); }
         snprintf(t, sizeof t, "%d", i % 6 + 1); fs_text(b, x + 18, y + 44, t, 26, DIM, FS_LEFT);
@@ -160,8 +167,10 @@ static void draw_tuning(fs_buf *b, const fs_state *st) {
     }
     fs_fill(b, 720, 56, 1, 420, LINE);
     for (i = 0; i < 12; ++i) {
-        const int *r = &st->n[8 * i]; int idx = clampi(r[0], 0, 14), fl = r[1], sc = r[6] > 0 ? r[6] : 1;
-        int x = i < 6 ? 28 : 736, y = 92 + (i % 6) * 64, bx = x + 450, bw = 226, span = (TR[idx].hi - TR[idx].lo) * sc;
+        const int *r = &st->n[8 * i]; int idx = clampi(r[0], 0, TR_N - 1), fl = r[1], sc = r[6] > 0 ? r[6] : 1;
+        const int los = TR[idx].x100 ? TR[idx].lo * sc / 100 : TR[idx].lo * sc;      /* bar start in value*scale units */
+        int x = i < 6 ? 28 : 736, y = 92 + (i % 6) * 64, bx = x + 450, bw = 226,
+            span = TR[idx].x100 ? (TR[idx].hi - TR[idx].lo) * sc / 100 : (TR[idx].hi - TR[idx].lo) * sc;
         char t[24];
         fs_fill(b, x, y, 676, 1, LINE);
         if (!(fl & 16)) continue;
@@ -170,7 +179,7 @@ static void draw_tuning(fs_buf *b, const fs_state *st) {
         if (fl & 1) { if (fl & 2) fx(t, sizeof t, r[2], sc); else strcpy(t, "--"); fs_text(b, x + 300, y + 42, t, 30, BLUE, FS_RIGHT); }
         if (fl & 4) fx(t, sizeof t, r[3], sc); else strcpy(t, "--");
         fs_text(b, x + 420, y + 46, t, 42, INK, FS_RIGHT);
-#define PX(v) (bx + clampi(((v) - TR[idx].lo * sc) * bw / (span > 0 ? span : 1), 0, bw))
+#define PX(v) (bx + clampi(((v) - los) * bw / (span > 0 ? span : 1), 0, bw))
         fs_fill(b, bx, y + 28, bw, 6, TRACK);
         if (fl & 8) {
             fs_fill(b, PX(r[4]), y + 28, PX(r[5]) - PX(r[4]) + 1, 6, FAINT);
@@ -188,10 +197,7 @@ static void draw_tuning(fs_buf *b, const fs_state *st) {
         if (fl & 4) fs_fill(b, PX(r[3]) - 2, y + 22, 4, 18, AMBER);
 #undef PX
     }
-    { char sp[24]; const char *kk[5];                 /* fifth key: speed mode (x7 / x5 / x3 = values per request in mode 3) */
-      kk[0] = K_TUNING[0]; kk[1] = K_TUNING[1]; kk[2] = K_TUNING[2]; kk[3] = K_TUNING[3]; kk[4] = sp;
-      if (st->n[116] == 3 && st->n[118] > 0) snprintf(sp, sizeof sp, "SPEED 3 x%d", st->n[118]); else snprintf(sp, sizeof sp, "SPEED %d", clampi(st->n[116], 0, 3));
-      keys(b, st, kk, 5); }
+    keys(b, st, K_TUNING, 4);                         /* package 29: no SPEED key (the shared reader picks its request form); fifth slot empty */
 }
 
 /* ------------------------------------------------ HealthOwl ------------------------------------------------ */

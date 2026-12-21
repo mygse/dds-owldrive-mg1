@@ -42,12 +42,13 @@ else:
         BACKUPS = os.path.normpath(os.path.join(BASE, "..", "work", "hu_backups"))
 PORTABLE = FROZEN or os.path.isfile(os.path.join(BASE, "car_install.py"))
 sys.path.insert(0, BASE)
+import compat_check as cc                                 # noqa: E402
 import car_install as ci                                  # noqa: E402  (the tested installer core)
 
 if SOURCE is None:
     SOURCE = ci.DEF["source"]
 TOKEN = secrets.token_urlsafe(18)
-ACTIONS = ("check", "apply", "backup", "restore", "probe", "bridge-log", "fs-log")
+ACTIONS = ("check", "apply", "backup", "restore", "compat", "xdrive-test", "probe", "bridge-log", "fs-log")
 
 
 class Job:
@@ -157,6 +158,29 @@ class FakeCar:
         pass
 
 
+class FakeLink:
+    """The car's control units for --demo: a complete six-cylinder xDrive car standing in Park."""
+    def __init__(self):
+        self.mode = 1
+
+    def ask(self, ecu, u, wait=2.5):
+        key = u.hex().upper()
+        fixed = {"22F150": "62F1500F2100" if ecu == 0x29 else "62F1500F26B4", "010D": "410D00", "22DA2E": "62DA2E0000", "225542": "62554204"}
+        if key in fixed:
+            return bytes.fromhex(fixed[key])
+        if u[0] == 0x2E:
+            self.mode = u[3]
+            return b"\x6e" + u[1:3]
+        if key == "22DBE1":
+            return b"\x62\xdb\xe1" + bytes([self.mode])
+        if key in ("22D9D0", "22F101"):
+            return bytes([0x7F, 0x22, 0x31])
+        return bytes([u[0] + 0x40]) + (u[1:3] if u[0] == 0x22 else u[1:2]) + b"\x01" * 60
+
+    def close(self):
+        pass
+
+
 def link_local():
     return ci.local_link_addrs()
 
@@ -247,10 +271,12 @@ def build_argv(req):
 
 def run_job(action, argv, demo):
     old = sys.argv, sys.stdout, sys.stderr, ci.Car
+    old_run = cc.run
     sys.argv, sys.stdout, sys.stderr = ["car_install"] + argv, JOB, JOB
     if demo:
         import hashlib
         ci.Car = FakeCar
+        cc.run = lambda gw, srcs, test=False: old_run(gw, srcs, test, opener=lambda g, s: (FakeLink(), "demo"), pause=0.02)
         old_fw = ci.FW_OURS, ci.load_profiles          # the simulated head unit has its own framework "files"
         fake = lambda extra: tuple(hashlib.sha256(b"DEMO framework " + n.encode() + extra).hexdigest() for n in ci.FW_NAMES)
         ci.FW_OURS, ci.load_profiles = fake(b""), (lambda: {"N18032I": fake(b" other"), "N18092I": fake(b" other")})
@@ -265,6 +291,7 @@ def run_job(action, argv, demo):
         JOB.write("\nSTOP: unexpected error\n" + traceback.format_exc())
     finally:
         sys.argv, sys.stdout, sys.stderr, ci.Car = old
+        cc.run = old_run
         if demo:
             ci.FW_OURS, ci.load_profiles = old_fw
         with JOB.lock:

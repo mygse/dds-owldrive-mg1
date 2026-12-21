@@ -51,6 +51,11 @@ The page leads through numbered steps. Nothing changes on the car until you conf
 
 <img src="docs/img/installer-overview.png" alt="Installer page: check the car and see what is on the head unit" width="100%">
 
+**Will it work on my car?** With the cable in and the ignition on, "Check my car" asks the control units for every value
+the apps use and lists which apps work. It only reads and needs nothing installed. "xDrive switch test" sends the
+rear-wheel drive command once over the cable, in Park only, and switches back. Both reports can be shared: they contain
+no vehicle number.
+
 **1. Check the car.** This only reads. It identifies the head unit's firmware, framework and screen, and refuses a
 head unit that does not match these apps. The log on the right shows every step.
 

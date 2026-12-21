@@ -1,17 +1,21 @@
-/* TrackOwl (menu page) -- "instrument tapes" (2026-12-13, user-approved concept D; the tile version is
- * libTrackOwl.cpp.tiles_v1). bmw::PluginApp reusing the proven TrackDeck worker (trackdeck_data.c). One engine
- * speed tape + kTapes (7) value tapes; layout math = track_tape.c (host-tested), page + pictures =
- * build/trackowl_tape_gen.py. Tape i shows catalogue value slot_[i] (TD_CAT = 17), chosen on the Configure page
- * and kept in tapes.prefs (8 numbers; the 8th is unused). Numbers are moved with setProperty 20/21 and hidden
- * with property 3: proven in the emulator (51524/95312), NOT yet on the user's framework. READ-ONLY. */
+/* TrackOwl (menu page) -- design K (user-approved 2026-12-20; drawing work/trackowl_redesign/k_full/index.html,
+ * menu() / menuCfg()). The tapes page before it is libTrackOwl.cpp.tapes_v1, the tiles page libTrackOwl.cpp.tiles_v1.
+ * bmw::PluginApp over the shared demand-driven reader owl_read (owl_read.c): it reads only engine speed, road speed,
+ * boost, peak boost and the six chosen row values. Page + pictures = build/trackowl_k_gen.py, which also writes
+ * trackowl_k_layout.h (picture ids, steps, model / action ids), so page and plugin cannot drift. Picture choice,
+ * saved choice and the move from tapes.prefs = trackowl_k_rows.c (host-tested).
+ * Every component is updated ONLY when its picture or text changed since the last update (cache below).
+ * Picture set revision 2: each gauge = a lit base picture + a dim cover picture drawn over it (page order).
+ * Pictures are swapped with updateModel(model, ImageID); the three speed-digit slots and the peak mark are moved
+ * with setProperty 20 and the peak mark hidden with property 3 (the same calls the tapes page used;
+ * emulator-proven there, NOT on the development car). READ-ONLY. */
 #include "plugin_factory.h"
 #include "hsfz_core.h"
 #include "diagnostic_gateway.h"
-#include "trackdeck_data.h"
-#include "trackdial_render.h"
-#include "trackdial_tables.h"       /* TD_CAT, TD_TILES, TD_NAMES, TD_DEFAULTS, TD_THEMES, TD_STEPS, TD_BAR_FIRST */
-#include "gauge_prefs.h"            /* slot selection + persistence, host-tested */
-#include "track_tape.h"             /* tape layout math, host-tested */
+#include "owl_read.h"
+#include "owl_values.h"
+#include "trackowl_k_rows.h"
+#include "trackowl_k_layout.h"
 #include <pthread.h>
 #include <signal.h>
 #include <stdio.h>
@@ -21,33 +25,26 @@ namespace {
 const unsigned kPoll = 0x54444C47u;          /* "TDLG" */
 const unsigned kDataUpdateMessage = 0x40000003u;
 const unsigned kGatewayPort = 6801u;
-const unsigned kUiPeriodMs = 250u;
-const unsigned kShiftRpm = 6500u;            /* shift-light set point for the worker */
+const unsigned kUiPeriodMs = 150u;
 const char kGatewayFile[] = "/var/opt/hmi/data/ID5/Plugins/TrackOwl/gateway-ip.txt";
-const char kPrefsFile[]   = "/var/opt/hmi/data/ID5/Plugins/TrackOwl/tapes.prefs";    /* new page, new defaults: not the old gauges.prefs */
-/* ---- page layout: must match build/trackowl_tape_gen.py ---- */
-const unsigned kTapes = 7u;
-const int kRpmCx = 620, kRpmNumY = 24, kTapeX0 = 40, kTapeCy = 258;
-const unsigned kImgVT = 64100u, kImgHT = 64200u, kImgVF = 64300u, kImgHF = 64400u;
-/* Accent colours of this page. Red, Orange and Blue are not offered: red / blue are the 'too high' and 'cold'
- * colours and orange is too close to red (user 2026-12-13). Amber is the default. Value = colour row of the frame pictures in trackowl_tape_gen.py. */
-const unsigned kThemes = 6u;
-const char *const kThemeName[6] = {"Amber", "Green", "Cyan", "Magenta", "Purple", "White"};
-const unsigned char kThemeFrame[6] = {4, 2, 3, 8, 9, 1};
-const unsigned char kTapeDefaults[TD_TILES] = {2, 0, 16, 4, 5, 3, 7, 0};   /* SPEED BOOST OIL-TEMP COOLANT TRANS OIL-P AFR; the 8th number is the frame colour (0 = Amber) */
-inline int tapeX(unsigned i) { return kTapeX0 + (int)((i * 1010u + 3u) / 6u); }   /* 150 wide, 18.33 apart */
+const char kRowsFile[]    = "/var/opt/hmi/data/ID5/Plugins/TrackOwl/rows.prefs";     /* design K: six value ids + colour */
+const char kTapesFile[]   = "/var/opt/hmi/data/ID5/Plugins/TrackOwl/tapes.prefs";    /* read once, to move the old choice over */
+const char *const kThemeName[TK_COLOURS] = {"Amber", "Green", "Cyan", "Magenta", "Purple", "White"};   /* same numbering as the tapes page */
+const unsigned kPeakHoldTicks = 3u;          /* after Reset peaks: keep the mark hidden while the reader clears it */
 
-struct PollCtx {
+inline unsigned bit(unsigned id) { return 1u << id; }
+
+struct ReadCtx {
     char host[16];
     unsigned port;
-    track_frame *frame;
-    volatile sig_atomic_t *cancel;
+    owl_frame *frame;
+    volatile sig_atomic_t *running;
+    volatile unsigned *want;
     volatile sig_atomic_t *reset;
-    unsigned shift;
 };
-extern "C" void *trackdial_thread(void *arg) {
-    PollCtx *c = static_cast<PollCtx *>(arg);
-    trackdeck_poll_run(c->host, c->port, c->frame, c->cancel, c->shift, c->reset);
+extern "C" void *trackowl_reader(void *arg) {
+    ReadCtx *c = static_cast<ReadCtx *>(arg);
+    owl_read_run(c->host, c->port, c->frame, c->running, c->want, 0, 0, c->reset);   /* no targets, no extras */
     delete c;
     return 0;
 }
@@ -56,76 +53,85 @@ extern "C" void *trackdial_thread(void *arg) {
 class TrackOwl : public bmw::PluginApp {
     pthread_t tid_;
     bool active_;
-    volatile sig_atomic_t cancel_;
+    volatile sig_atomic_t running_;
     volatile sig_atomic_t resetReq_;
-    track_frame frame_;
+    volatile unsigned want_;
+    owl_frame frame_;
     unsigned generation_;
-    unsigned char slot_[TD_TILES];   /* tape i shows catalogue value slot_[i] (the first kTapes entries are used) */
+    unsigned char rows_[TK_ROWS];
     unsigned color_;
-    unsigned visMask_;               /* visible-state mask (bits: 100 main / 104 color / 105 config); poll iff != 0 */
+    unsigned visMask_;               /* visible-state mask (bits: 100 main / 104 colour / 105 configure); read iff != 0 */
+    int flash_;                      /* shift flash phase, flips once per screen update above the shift point */
+    unsigned peakHold_;
 
     /* what the page shows now: only differences are sent to the HMI */
-    struct Num { int vis, pos; char text[12]; };
-    struct Tape { unsigned ticks, frame; char value[16]; Num num[TT_HNUM]; };
-    Tape rpm_, tape_[7];
+    unsigned img_[TKI_N];
+    int digX_[3];
+    char rpmTxt_[12], boostTxt_[16], rowTxt_[TK_ROWS][16];
+    int peakVis_, peakX_;
     void invalidate() {
-        memset(&rpm_, 0xff, sizeof rpm_); memset(tape_, 0xff, sizeof tape_);
-        rpm_.value[0] = 1; rpm_.value[1] = 0;
-        for (unsigned i = 0; i < kTapes; ++i) { tape_[i].value[0] = 1; tape_[i].value[1] = 0; }
+        for (unsigned i = 0; i < (unsigned)TKI_N; ++i) img_[i] = 0xFFFFFFFFu;
+        for (unsigned i = 0; i < 3u; ++i) digX_[i] = -100000;
+        for (unsigned k = 0; k < TK_ROWS; ++k) { rowTxt_[k][0] = 1; rowTxt_[k][1] = 0; }
+        rpmTxt_[0] = 1; rpmTxt_[1] = 0; boostTxt_[0] = 1; boostTxt_[1] = 0;
+        peakVis_ = -1; peakX_ = -100000;
+    }
+    void updateWant() {
+        unsigned w = bit(OV_RPM) | bit(OV_SPEED) | bit(OV_BOOST) | bit(OV_PEAK_BOOST);
+        for (unsigned k = 0; k < TK_ROWS; ++k) w |= bit(rows_[k]);
+        want_ = w;
     }
 
-    bool onVis(const bmw::Parcel &e, unsigned bit) {
+    bool onVis(const bmw::Parcel &e, unsigned b) {
         bool vis; if (!e.readBool(vis)) return true;
-        unsigned nm = vis ? (visMask_ | bit) : (visMask_ & ~bit);
+        unsigned nm = vis ? (visMask_ | b) : (visMask_ & ~b);
         if (nm == visMask_) return true;
         visMask_ = nm;
         if (visMask_) {
-            if (!active_) { invalidate(); startPoller(); render(); postPoll(); }
-        } else stopPoller();
+            if (!active_) { invalidate(); startReader(); render(); postPoll(); }
+        } else stopReader();
         return true;
     }
     bool onVisMain(const bmw::Parcel &e) { return onVis(e, 1u); }
-    bool onVisCfg (const bmw::Parcel &e) { return onVis(e, 2u); }
-    bool onVisCfg2(const bmw::Parcel &e) { return onVis(e, 4u); }
+    bool onVisCol (const bmw::Parcel &e) { return onVis(e, 2u); }
+    bool onVisCfg (const bmw::Parcel &e) { return onVis(e, 4u); }
 
     void setColorLabel() {
-        char s[48]; snprintf(s, sizeof s, "Gauge color: %s", kThemeName[color_ < kThemes ? color_ : 0u]);
-        updateModel(110u, bmw::BasicString<char>(s));
+        char s[48]; snprintf(s, sizeof s, "Gauge color: %s", kThemeName[color_ < TK_COLOURS ? color_ : 0u]);
+        updateModel(TK_M_COLOR_LBL, bmw::BasicString<char>(s));
     }
     void setConfigLabel(unsigned k) {
-        char s[48]; snprintf(s, sizeof s, "%u: %s", k + 1u, TD_NAMES[slot_[k]]);
-        updateModel(120u + k, bmw::BasicString<char>(s));
+        char s[48]; snprintf(s, sizeof s, "Row %u: %s", k + 1u, OV_DEF[rows_[k] < OV_COUNT ? rows_[k] : 0].name);
+        updateModel(TK_M_CFG0 + k, bmw::BasicString<char>(s));
     }
-    void setName(unsigned k) { updateModel(200u + 10u * k + 6u, bmw::BasicString<char>(TT_DEF[slot_[k]].name)); }
+    void save() { tk_prefs_save(kRowsFile, rows_, color_); }
 
     template <unsigned Cc> bool changeColor(const bmw::Parcel &) {
-        if (Cc < kThemes) {
-            color_ = Cc; slot_[kTapes] = (unsigned char)Cc;      /* remembered in the 8th number of tapes.prefs */
-            gauge_prefs_save(kPrefsFile, slot_, (unsigned)TD_TILES);
-            setColorLabel(); invalidate(); render();
-        }
+        if (Cc < TK_COLOURS) { color_ = Cc; save(); setColorLabel(); render(); }
         return true;
     }
-    template <unsigned K> bool cycleSlot(const bmw::Parcel &) {
-        if (K < kTapes) {
-            gauge_slot_cycle(slot_, K, (unsigned)TD_TILES, (unsigned)TD_CAT);
-            setName(K); setConfigLabel(K);
-            gauge_prefs_save(kPrefsFile, slot_, (unsigned)TD_TILES);
-            invalidate(); render();
-        }
+    template <unsigned K> bool changeRow(const bmw::Parcel &) {
+        if (K < TK_ROWS) { tk_row_change(rows_, K); updateWant(); save(); setConfigLabel(K); render(); }
         return true;
     }
-    bool resetSlots(const bmw::Parcel &) {
-        gauge_slots_reset(slot_, kTapeDefaults, (unsigned)TD_TILES);
-        slot_[kTapes] = (unsigned char)color_;                    /* Reset is about the gauges, not the colour */
-        for (unsigned i = 0; i < kTapes; ++i) { setName(i); setConfigLabel(i); }
-        gauge_prefs_save(kPrefsFile, slot_, (unsigned)TD_TILES);
-        invalidate(); render();
+    bool resetDefaults(const bmw::Parcel &) {
+        unsigned keep = color_;
+        tk_rows_defaults(rows_, 0);
+        color_ = keep;                                            /* Reset is about the rows, not the colour */
+        updateWant(); save();
+        for (unsigned k = 0; k < TK_ROWS; ++k) setConfigLabel(k);
+        render();
+        return true;
+    }
+    bool resetPeaks(const bmw::Parcel &) {
+        resetReq_ = resetReq_ + 1;                                /* the reader clears min / max and the peak boost */
+        peakHold_ = kPeakHoldTicks;
+        render();
         return true;
     }
 
-    track_frame snapshot() {
-        track_frame f; unsigned s0, s1; int tries = 0;
+    owl_frame snapshot() {
+        owl_frame f; unsigned s0, s1; int tries = 0;
         do { s0 = frame_.seq; f = frame_; s1 = frame_.seq; ++tries; }
         while ((s0 & 1u || s0 != s1) && tries < 6);
         return f;
@@ -135,16 +141,6 @@ class TrackOwl : public bmw::PluginApp {
         post(bmw::Message(kDataUpdateMessage, d), kUiPeriodMs);
     }
 
-    /* one moving number text: component id, its text model, the axis property (20 = x, 21 = y) */
-    void showNum(Num &was, unsigned comp, unsigned model, unsigned axis, const tt_num &n, int pos) {
-        int vis = n.visible ? 1 : 0;
-        if (vis && strcmp(was.text, n.text)) {
-            updateModel(model, bmw::BasicString<char>(n.text));
-            strncpy(was.text, n.text, sizeof was.text - 1); was.text[sizeof was.text - 1] = 0;
-        }
-        if (vis && was.pos != pos) { bmw::Parcel p; p.writeUInt32((unsigned)pos); setProperty(comp, axis, p); was.pos = pos; }
-        if (was.vis != vis) { bmw::Parcel v(vis != 0); setProperty(comp, 3u, v); was.vis = vis; }
-    }
     void showPic(unsigned &was, unsigned model, unsigned image) {
         if (was != image) { updateModel(model, bmw::ImageID(image)); was = image; }
     }
@@ -152,96 +148,85 @@ class TrackOwl : public bmw::PluginApp {
         if (strcmp(was, txt)) { updateModel(model, bmw::BasicString<char>(txt)); strncpy(was, txt, cap - 1); was[cap - 1] = 0; }
     }
 
-    void render() {
-        track_frame f = snapshot();
-        const unsigned normal = kThemeFrame[color_ < kThemes ? color_ : 0u];
-        /* ---- engine speed across the top ---- */
-        { long raw; unsigned phase = 0; tt_num num[TT_HNUM]; char txt[16];
-          int ok = trackdial_raw(&f, 1u, &raw);
-          if (ok) { tt_rpm(raw, &phase, num); tt_fmt(txt, sizeof txt, raw, 1, 0); }
-          else { for (unsigned n = 0; n < (unsigned)TT_HNUM; ++n) num[n].visible = 0; snprintf(txt, sizeof txt, "--"); }
-          unsigned col = !ok ? 7u : tt_state(1u, raw) == TT_HOT ? 6u : normal;
-          showPic(rpm_.ticks, 60u, kImgHT + phase);
-          showPic(rpm_.frame, 67u, kImgHF + col);
-          showText(rpm_.value, sizeof rpm_.value, 68u, txt);
-          for (unsigned n = 0; n < (unsigned)TT_HNUM; ++n) {
-              int w = (int)strlen(num[n].text) * 19;                       /* centre the number on its mark */
-              showNum(rpm_.num[n], 310u + n, 61u + n, 20u, num[n], kRpmCx + num[n].rel - w / 2);
-          } }
-        /* ---- the seven tapes ---- */
-        for (unsigned i = 0; i < kTapes; ++i) {
-            const unsigned cat = slot_[i], c = 400u + 10u * i, m = 200u + 10u * i;
-            long raw; unsigned phase = 0; tt_num num[TT_VNUM]; char txt[16];
-            int ok = trackdial_raw(&f, cat, &raw);
-            if (ok) { tt_vertical(cat, raw, &phase, num); tt_fmt(txt, sizeof txt, raw, TT_DEF[cat].div, TT_DEF[cat].dec); }
-            else { for (unsigned n = 0; n < (unsigned)TT_VNUM; ++n) num[n].visible = 0; snprintf(txt, sizeof txt, "--"); }
-            int st = ok ? tt_state(cat, raw) : TT_NONE;
-            unsigned col = st == TT_NONE ? 7u : st == TT_COLD ? 5u : st == TT_HOT ? 6u : normal;
-            showPic(tape_[i].ticks, m, kImgVT + phase);
-            showPic(tape_[i].frame, m + 4u, kImgVF + col * 8u + tt_unit_index(cat));
-            showText(tape_[i].value, sizeof tape_[i].value, m + 5u, txt);
-            for (unsigned n = 0; n < (unsigned)TT_VNUM; ++n)
-                showNum(tape_[i].num[n], c + 1u + n, m + 1u + n, 21u, num[n], kTapeCy + num[n].rel - 24);
-        }
+    void moveX(int &was, unsigned comp, int x) {
+        if (was != x) { bmw::Parcel p; p.writeUInt32((unsigned)x); setProperty(comp, 20u, p); was = x; }
     }
 
-    bool startPoller() {
+    /* picture choice for every component = tk_page (trackowl_k_rows.c, host-tested); here only the differences */
+    void render() {
+        const owl_frame f = snapshot();
+        tk_page_t p;
+        if (peakHold_) --peakHold_;
+        tk_page(&f, rows_, color_, &flash_, peakHold_ != 0u, &p);
+        for (unsigned i = 0; i < (unsigned)TKI_N; ++i) showPic(img_[i], tk_img_model(i), p.img[i]);
+        for (unsigned i = 0; i < 3u; ++i) moveX(digX_[i], TK_C_DIG0 + i, p.dig_x[i]);   /* only when the digit count changes */
+        if (p.peak_vis) moveX(peakX_, TK_C_PEAK, p.peak_x);
+        if (p.peak_vis != peakVis_) { bmw::Parcel v(p.peak_vis != 0); setProperty(TK_C_PEAK, 3u, v); peakVis_ = p.peak_vis; }
+        showText(rpmTxt_, sizeof rpmTxt_, TK_M_RPM, p.rpm);
+        showText(boostTxt_, sizeof boostTxt_, TK_M_BOOST_TXT, p.boost);
+        for (unsigned k = 0; k < TK_ROWS; ++k)
+            showText(rowTxt_[k], sizeof rowTxt_[k], TK_M_ROW0 + k * TK_M_ROW_STEP + TK_M_ROW_VALUE, p.row[k]);
+    }
+
+    bool startReader() {
         if (active_) return true;
         const DiagnosticGateway gw(kGatewayFile);
-        PollCtx *c = new PollCtx;
+        ReadCtx *c = new ReadCtx;
         memset(c, 0, sizeof *c);
         strncpy(c->host, gw.host(), sizeof c->host - 1);
-        c->port = kGatewayPort; c->frame = &frame_; c->cancel = &cancel_; c->reset = &resetReq_; c->shift = kShiftRpm;
-        cancel_ = 1;
-        if (pthread_create(&tid_, 0, trackdial_thread, c) != 0) { delete c; return false; }
+        c->port = kGatewayPort; c->frame = &frame_; c->running = &running_; c->want = &want_; c->reset = &resetReq_;
+        running_ = 1;
+        if (pthread_create(&tid_, 0, trackowl_reader, c) != 0) { delete c; return false; }
         active_ = true;
         return true;
     }
-    void stopPoller() {
+    void stopReader() {
         ++generation_;
-        cancel_ = 0;
+        running_ = 0;
         if (active_) { pthread_join(tid_, 0); active_ = false; }
     }
 
 public:
     TrackOwl(bmw::IDispatcher &d, bmw::BasicString<char> name, unsigned maj, unsigned min,
-              bmw::RHMIInterfaceVersion v, const bmw::Bundle &cfg, const bmw::Bundle &res)
+             bmw::RHMIInterfaceVersion v, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, v, cfg, res),
-          tid_(0), active_(false), cancel_(1), resetReq_(0), generation_(0), color_(0), visMask_(0u) {
+          tid_(0), active_(false), running_(0), resetReq_(0), want_(0u), generation_(0), color_(0), visMask_(0u),
+          flash_(0), peakHold_(0u) {
         memset(&frame_, 0, sizeof frame_);
-        gauge_slots_reset(slot_, kTapeDefaults, (unsigned)TD_TILES);
+        tk_rows_defaults(rows_, &color_);
+        updateWant();
         invalidate();
     }
-    virtual ~TrackOwl() { stopPoller(); }
-    virtual bool onFinalize() { stopPoller(); return true; }
+    virtual ~TrackOwl() { stopReader(); }
+    virtual bool onFinalize() { stopReader(); return true; }
 
     virtual bool onInit() {
         hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
-        stopPoller();
+        stopReader();
         memset(&frame_, 0, sizeof frame_);
-        gauge_prefs_load(kPrefsFile, slot_, kTapeDefaults, (unsigned)TD_TILES, (unsigned)TD_CAT);
-        color_ = slot_[kTapes] < kThemes ? slot_[kTapes] : 0u;
+        tk_prefs_load(kRowsFile, kTapesFile, rows_, &color_);   /* rows.prefs, else the tapes page's choice, else defaults */
+        updateWant();
         invalidate();
-        for (unsigned i = 0; i < kTapes; ++i) { setName(i); setConfigLabel(i); }
+        for (unsigned k = 0; k < TK_ROWS; ++k) setConfigLabel(k);
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         typedef bool (*H)(void *, const bmw::Parcel &);
-        static const H colorH[6] = {
+        static const H colorH[TK_COLOURS] = {
             &Action::execImpl<TrackOwl, &TrackOwl::changeColor<0> >, &Action::execImpl<TrackOwl, &TrackOwl::changeColor<1> >,
             &Action::execImpl<TrackOwl, &TrackOwl::changeColor<2> >, &Action::execImpl<TrackOwl, &TrackOwl::changeColor<3> >,
             &Action::execImpl<TrackOwl, &TrackOwl::changeColor<4> >, &Action::execImpl<TrackOwl, &TrackOwl::changeColor<5> > };
-        static const H cycleH[7] = {
-            &Action::execImpl<TrackOwl, &TrackOwl::cycleSlot<0> >, &Action::execImpl<TrackOwl, &TrackOwl::cycleSlot<1> >,
-            &Action::execImpl<TrackOwl, &TrackOwl::cycleSlot<2> >, &Action::execImpl<TrackOwl, &TrackOwl::cycleSlot<3> >,
-            &Action::execImpl<TrackOwl, &TrackOwl::cycleSlot<4> >, &Action::execImpl<TrackOwl, &TrackOwl::cycleSlot<5> >,
-            &Action::execImpl<TrackOwl, &TrackOwl::cycleSlot<6> > };
+        static const H rowH[TK_ROWS] = {
+            &Action::execImpl<TrackOwl, &TrackOwl::changeRow<0> >, &Action::execImpl<TrackOwl, &TrackOwl::changeRow<1> >,
+            &Action::execImpl<TrackOwl, &TrackOwl::changeRow<2> >, &Action::execImpl<TrackOwl, &TrackOwl::changeRow<3> >,
+            &Action::execImpl<TrackOwl, &TrackOwl::changeRow<4> >, &Action::execImpl<TrackOwl, &TrackOwl::changeRow<5> > };
         Action a; a.m_obj = this;
-        for (unsigned c = 0; c < kThemes; ++c) { a.m_exec = colorH[c]; addHandler(40u + c, a); }
-        for (unsigned k = 0; k < kTapes; ++k) { a.m_exec = cycleH[k]; addHandler(90u + k, a); }   /* 90..96: never the numbers of data models */
-        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::resetSlots>; addHandler(48u, a);
+        for (unsigned c = 0; c < TK_COLOURS; ++c) { a.m_exec = colorH[c]; addHandler(TK_A_COLOUR0 + c, a); }
+        for (unsigned k = 0; k < TK_ROWS; ++k) { a.m_exec = rowH[k]; addHandler(TK_A_CHANGE0 + k, a); }   /* 90..95: never data-model numbers */
+        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::resetDefaults>; addHandler(TK_A_RESET_DEFAULTS, a);
+        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::resetPeaks>;    addHandler(TK_A_RESET_PEAKS, a);
         a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisMain>; addHandler(100u, 11u, a); addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
-        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisCfg>;  addHandler(104u, 11u, a); addHandler(104u, 1u, a);
-        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisCfg2>; addHandler(105u, 11u, a); addHandler(105u, 1u, a);
-        visMask_ = 0u;          /* reading starts when the page is entered or shown */
+        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisCol>;  addHandler(104u, 11u, a); addHandler(104u, 1u, a);
+        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisCfg>;  addHandler(105u, 11u, a); addHandler(105u, 1u, a);
+        visMask_ = 0u;          /* reading starts when a page is entered or shown */
         setColorLabel();
         render();
         postPoll();

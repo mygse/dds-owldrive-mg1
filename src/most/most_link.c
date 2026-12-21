@@ -46,6 +46,7 @@ struct most_ctx {
     int have_client, have_target;
     int registry_lacks_key;  /* decides NO_TARGET over NO_SERVER at the open timeout */
     int route_refused;       /* outer 7F 31 to the request in flight */
+    int route_nrc;           /* its third byte, -1 when the frame had none (log only) */
     int disconnected, thread_exited, closing;
     int waiting, reply_ready, pending_seen;
     uint8_t req[REQ_MAX];
@@ -231,7 +232,7 @@ static void h_report(void *u, uint16_t fkt, uint8_t op, const uint8_t *p, size_t
     }
     if (!m->waiting || m->reply_ready) goto out;
     if (n >= 5 && p[2] == 0x7F && p[3] == 0x31 && p[4] == 0x78) { m->pending_seen = 1; wake(); goto out; }
-    if (n >= 4 && p[2] == 0x7F && p[3] == 0x31) { m->route_refused = 1; wake(); goto out; }
+    if (n >= 4 && p[2] == 0x7F && p[3] == 0x31) { m->route_refused = 1; m->route_nrc = n >= 5 ? (int)p[4] : -1; wake(); goto out; }
     if (most_tunnel_parse(p + 2, n - 2, MOST_ROUTINE, inner, m->resp_cap, &ilen) != 0) goto out;
     r = uds_check(m->req, m->req_len, inner, ilen);
     if (r == UDS_MISMATCH) goto out;   /* a reply to some other request */
@@ -398,6 +399,8 @@ enum most_rc most_request_wait(uint8_t ecu, const uint8_t *uds, size_t uds_len,
     pthread_mutex_unlock(&g_mu);
     return rc;
 }
+
+int most_refusal_code(void) { int c; pthread_mutex_lock(&g_mu); c = g_most.route_nrc; pthread_mutex_unlock(&g_mu); return c; }
 
 enum most_rc most_request(uint8_t ecu, const uint8_t *uds, size_t uds_len,
                           uint8_t *resp, size_t resp_cap, size_t *resp_len)

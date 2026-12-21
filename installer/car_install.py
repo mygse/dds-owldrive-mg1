@@ -563,6 +563,8 @@ def main():
     ap = argparse.ArgumentParser(description="Light one-login installer for the NBT-Evo apps.")
     ap.add_argument("--apps", help="comma list (HealthOwl,TuningOwl,...) or 'all'")
     ap.add_argument("--probe", action="store_true", help="read-only: run the cable-free tunnel self test on the car (no install)")
+    ap.add_argument("--compat", action="store_true", help="read-only: ask the car's control units over the ENET cable which apps can work (no head unit, no install)")
+    ap.add_argument("--xdrive-test", action="store_true", help="send the xDrive switch command over the ENET cable (Park, 0 km/h only), read the result, switch back")
     ap.add_argument("--fs-log", action="store_true", help="read-only: show the full-screen renderer log from the car (no install)")
     ap.add_argument("--bridge-log", action="store_true", help="read-only: show the diagbridge log from the car (no install)")
     ap.add_argument("--source", default=DEF["source"], help="deploy folder holding the app subfolders")
@@ -586,6 +588,12 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="connect + gate-check + list; write nothing")
     args = ap.parse_args()
 
+    if args.compat or args.xdrive_test:          # straight to the car's gateway: no SSH login needed
+        import compat_check
+        srcs = local_link_addrs() if args.bind.lower() == "auto" else [args.bind]
+        if compat_check.run(args.gateway, srcs, args.xdrive_test) is None:
+            sys.exit(1)
+        return
     if args.probe or args.bridge_log or args.fs_log:
         print("Connecting (one login)...")
         car = connect(args)

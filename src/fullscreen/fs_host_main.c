@@ -41,6 +41,21 @@ int main(int argc, char **argv) {
         "torque-a 22 5717 OK 14 00", "cool-t   22 4310 OK 27 D8", "oil      22 F075 OK 00 00 00 0C 1C 0E E3", "baro     01 33 OK 65"};
       for (i = 0; i < 12; ++i) strcpy(s.s[i], ln[i]); }
     s.page = 3; s.n[113] = 0; s.n[114] = 2; s.n[115] = 2; s.focus = 1; fs_screen_draw(&b, &s); save(dir, "tuningdeck_probe");
+    /* package 29: the rows added with the shared value list (16..29), the longer Customise list, a V8 knock page */
+    init(&s, FS_APP_TUNING); s.n[117] = 84;
+    row(&s, 0, 16, 12, 0, 126, 0, 184, 1);       row(&s, 1, 17, 12, 0, 4, 1, 6, 1);         row(&s, 2, 18, 12, 0, 612, 18, 803, 1);
+    row(&s, 3, 19, 12, 0, 63, 0, 100, 1);        row(&s, 4, 20, 12, 0, 71, 14, 96, 1);      row(&s, 5, 21, 12, 0, 1004, 1002, 1013, 1);
+    row(&s, 6, 22, 15, 86, 85, 78, 101, 100);    row(&s, 7, 23, 12, 0, -23, -78, 47, 10);   row(&s, 8, 24, 12, 0, 31, 23, 39, 10);
+    row(&s, 9, 25, 12, 0, 35, -82, 51, 100);     row(&s, 10, 26, 12, 0, -12, -94, 88, 100); row(&s, 11, 29, 4, 0, 184, 0, 0, 10);
+    fs_screen_draw(&b, &s); save(dir, "tuningdeck_newrows");
+    row(&s, 10, 27, 12, 0, 125, -31, 287, 10);   row(&s, 11, 28, 12, 0, -96, -150, 12, 10);
+    fs_screen_draw(&b, &s); save(dir, "tuningdeck_newrows2");
+    s.page = 2; s.n[112] = 7; s.focus = 1; fs_screen_draw(&b, &s); save(dir, "tuningdeck_customise_new");
+    { static const int kn[8] = {120, 340, 95, 1450, 210, 60, 180, 75}, mi[8] = {0, 0, 0, 3, 0, 0, 1, 0};
+      init(&s, FS_APP_TUNING); s.page = 1;
+      for (i = 0; i < 6; ++i) { s.n[100 + i] = kn[i]; s.n[106 + i] = mi[i]; }
+      s.n[120] = kn[6]; s.n[121] = kn[7]; s.n[122] = mi[6]; s.n[123] = mi[7];
+      fs_screen_draw(&b, &s); save(dir, "tuningdeck_knock_v8"); }
 
     init(&s, FS_APP_HEALTH);
     s.n[0] = 23; s.n[1] = 3; s.n[2] = 18; s.n[3] = 2; s.n[4] = 2; s.n[5] = 2; s.n[6] = 5; s.n[124] = 5; s.n[69] = 26; { int k; for (k = 0; k < 26; ++k) { s.n[70 + k] = k; s.n[8 + k] = 0; } s.n[8 + 23] = -2; s.n[8 + 24] = -2; s.n[8 + 25] = -2; }

@@ -23,6 +23,7 @@ enum { TS_4000, TS_F02C, TS_4AB0, TS_4205, TS_56C1, TS_5658, TS_4704, TS_5640,
        TS_F075,   /* 0xF075 live oil block (oil temp off5 + oil press actual off3) — primary over F02C */
        TS_MIS7, TS_MIS8,   /* V8: misfire counters of cylinders 7 and 8 */
        TS_4000B,           /* V8: block 0x4000 of the second engine unit (knock of cylinders 5-8) */
+       TS_TRANS,           /* gearbox oil temperature */
        TS_N };
 
 /* Session min/max channels (index into frame.mm[]) — one per ACTUAL (the project notes: min/max on actuals). */
@@ -30,7 +31,7 @@ enum { MM_BOOST, MM_IAT, MM_AFR, MM_RAIL, MM_TIMING, MM_RETARD, MM_TORQUE, MM_RP
        MM_OILP, MM_OILT, MM_KN1, MM_KN2, MM_KN3, MM_KN4, MM_KN5, MM_KN6,
        MM_MIS1, MM_MIS2, MM_MIS3, MM_MIS4, MM_MIS5, MM_MIS6,
        MM_KN7, MM_KN8, MM_MIS7, MM_MIS8,   /* V8 (appended: the indices above stay as they were) */
-       MM_N };
+       MM_TRANS, MM_N };
 /* index helpers for cylinder k = 0..7 */
 #define TUNING_MM_KN(k)  ((k) < 6 ? MM_KN1 + (k) : MM_KN7 + (k) - 6)
 #define TUNING_MM_MIS(k) ((k) < 6 ? MM_MIS1 + (k) : MM_MIS7 + (k) - 6)
@@ -61,6 +62,7 @@ typedef struct {
     int oilp_tgt_cbar;            /* 0xF02C@4 STAT_P_OEL_SOLL u16 *0.1 kPa -> centi-bar (raw/10); target only on F02C */
     int oilp_act_cbar;            /* actual: 0xF075@3 STAT_OEL_DRK s16 hPa (PRIMARY) else 0xF02C@6, both ->centi-bar (raw/10) */
     int oilt_C;                   /* actual: 0xF075@5 STAT_OEL_TEMP s16 (raw-2731)/10 K->degC (PRIMARY) else 0xF02C@2 raw-60; else CDS */
+    int trans_dC;                 /* gearbox oil: EGS 0xD9D0 u8-40, else DME 0x4150@20 s16-2731 -> deci-degC */
 
     /* ---- Page 2: per-cylinder knock + misfire ---- */
     int knock_mVms[8];            /* 0x4000@31+4n STAT_KLOPFWERT u32 *0.05/65536 V*ms -> milli-V*ms (raw/1311); -1 n/a.

@@ -145,7 +145,7 @@ def build_source():
     out = fresh(os.path.join(DIST, "OwlDriveInstaller-source"))
     for f in ("deck_installer.py", "index.html", "apps.json"):
         shutil.copy2(os.path.join(HERE, f), out)
-    for f in ("car_install.py", "versions.json", "framework_profiles.json"):
+    for f in ("car_install.py", "compat_check.py", "versions.json", "framework_profiles.json"):
         shutil.copy2(os.path.join(CORE, f), out)
     n = copy_apps(os.path.join(out, "apps"))
     write(os.path.join(out, "OwlDrive Installer.command"), LAUNCHER, True)
@@ -164,7 +164,7 @@ def build_program():
            "--add-data", os.path.join(HERE, "apps.json") + sep + ".",
            "--add-data", os.path.join(CORE, "versions.json") + sep + ".",
            "--add-data", os.path.join(CORE, "framework_profiles.json") + sep + ".",
-           "--hidden-import", "car_install"]
+           "--hidden-import", "car_install", "--hidden-import", "compat_check"]
     if SYSTEM == "windows" and os.path.isfile(os.path.join(HERE, "dds.ico")):
         cmd += ["--icon", os.path.join(HERE, "dds.ico")]
     subprocess.run(cmd + [os.path.join(HERE, "deck_installer.py")], check=True)

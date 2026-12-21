@@ -162,6 +162,10 @@ boost = [c for c in copies() if c["name"] == "BoostDeck" and (c["session"], c["n
 check("copy of an app with a sub-folder is complete, absent app reported", "not on the car   NotThere" in text and bool(boost)
       and os.path.isfile(os.path.join(call("/api/backups")[1]["folder"], boost[0]["session"], "BoostDeck", "layouts", "1280x480.xml")))
 
+ok, text = job({"action": "compat"})
+check("compatibility check: a verdict for every app, nothing sent", ok and all("] " + t in text for t in ("Sport Owl", "Track Owl", "Tuning Owl", "Engine Owl FS", "Launch Owl", "Health Owl", "xDrive Owl, live page", "xDrive Owl, switch", "Exhaust Owl")) and "Only read requests" in text, text[-600:])
+ok, text = job({"action": "xdrive-test"})
+check("xDrive switch test: switches, switches back, says so", ok and "to rear-wheel drive: accepted" in text and "back to all-wheel drive: accepted" in text and "THE SWITCH WORKS" in text, text[-600:])
 ok, text = job({"action": "probe"})
 check("link test without a car program says NOT TESTED, never a failed link", ok and "NOT TESTED" in text and "did not come up" not in text)
 ok, text = job({"action": "fs-log"})

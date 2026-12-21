@@ -46,7 +46,7 @@
       </hmiState>
       <hmiState id="101" parentId="100" text="Confirm rear-wheel drive">
         <components>
-          <label id="204" text="Car stationary and in Park. Rear-wheel drive lasts until the next ignition cycle, then all-wheel drive is restored automatically." />
+          <label id="204" text="Car stationary and in Park. On most cars: engine off, and all-wheel drive returns when the engine is started or the ignition is cycled." />
           <button id="205" action="22" text="Confirm rear-wheel drive" />
           <label id="206" model="50" />
         </components>

@@ -106,6 +106,14 @@ a { color: var(--info); }
     </section>
 
     <section>
+      <h2><b>&#10003;</b> Will it work on my car?</h2>
+      <p>Asks the car's control units over the ENET cable for every value the apps use and says which apps work. Ignition on. It only reads, needs nothing installed and does not touch the head unit.</p>
+      <div class="row"><button id="b-compat">Check my car</button><button id="b-xtest">xDrive switch test</button><button id="b-xyes" class="primary" hidden>Yes, switch and switch back</button><button id="b-xno" hidden>Cancel</button></div>
+      <div id="compat" style="display:grid;gap:6px;margin-top:12px"></div>
+      <div class="status" id="st-compat">Not checked yet.</div>
+    </section>
+
+    <section>
       <h2><b>2</b> On the head unit now</h2>
       <p>Every app folder found on the head unit, from this installer or any other. Decide for each one whether it stays. Apps from other installers are left alone unless you choose Remove, and a copy is saved on this computer before one is removed.</p>
       <div id="have"><div class="status">Check the car to see what is installed.</div></div>
@@ -338,7 +346,7 @@ a { color: var(--info); }
     $("count").textContent = ins.length + " of " + info.apps.length + " selected";
     $("b-apply").hidden = false; $("b-yes").hidden = true; $("b-no").hidden = true;
     $("b-apply").disabled = busy || !gateOk || clash.length > 0 || (!ins.length && !rem.length);
-    ["b-check", "b-probe", "b-bridge-log", "b-fs-log"].forEach(function (b) { $(b).disabled = busy; });
+    ["b-check", "b-compat", "b-xtest", "b-probe", "b-bridge-log", "b-fs-log"].forEach(function (b) { $(b).disabled = busy; });
     if (!busy && gateOk) {
       if (clash.length) status("st-apply", "bad", "Two apps want the same menu slot. Resolve it above.");
       else if (!ins.length && !rem.length) status("st-apply", "", "Nothing to change. Tick an app in step 3 or choose Remove in step 2.");
@@ -443,9 +451,31 @@ a { color: var(--info); }
       run({ action: action }, "st-tools", ttl, function (ok, text) { status("st-tools", ok ? (/did not come up|no .*log yet|WARNING/.test(text) ? "" : "ok") : "bad", ok ? good(text) : stopReason(text)); });
     });
   }
-  tool("b-probe", "probe", "Cable-free test", function (t) { return /tunnel: UP/.test(t) ? "The internal route is UP on this car. Each OK line in the log is a control unit that can be read with nothing in the OBD port." : "The internal route did not come up. Copy the log and send it."; });
+  tool("b-probe", "probe", "Cable-free test", function (t) { return /tunnel: UP|LINK IS UP/.test(t) ? "The internal route is UP on this car. Each OK line in the log is a control unit that can be read with nothing in the OBD port." : "The internal route did not come up. Copy the log and send it."; });
   tool("b-bridge-log", "bridge-log", "Cable-free log", function () { return "Shown in the log on the right."; });
   tool("b-fs-log", "fs-log", "Full-screen log", function () { return "Shown in the log on the right."; });
+  $("b-compat").addEventListener("click", function () {
+    $("compat").textContent = "";
+    run({ action: "compat" }, "st-compat", "Check my car", function (ok, text) {
+      var n = 0, word = { YES: "works", PARTLY: "works in part", NO: "does not work", UNCLEAR: "no clear answer", TEST: "needs a test" };
+      text.split("\n").forEach(function (ln) {
+        var m = /^  \[(\w+)\s*\] (.{22}) (.*)$/.exec(ln); if (!m) return; n++;
+        var r = el("div"), b = el("b", "", m[2].trim() + ": " + (word[m[1]] || m[1]));
+        b.style.color = m[1] === "YES" ? "var(--ok)" : m[1] === "NO" ? "var(--bad)" : "inherit";
+        r.appendChild(b); r.appendChild(el("span", "", "  " + m[3].replace(/^(works, |does not work: )/, ""))); r.lastChild.style.color = "var(--dim)"; $("compat").appendChild(r);
+      });
+      status("st-compat", ok && n ? "ok" : "bad", ok && n ? "Checked. The log on the right is the full report; it contains no vehicle number and can be shared." : stopReason(text));
+    });
+  });
+  function xask(on) { $("b-xtest").hidden = on; $("b-xyes").hidden = !on; $("b-xno").hidden = !on; }
+  $("b-xtest").addEventListener("click", function () { xask(true); status("st-compat", "", "This sends the switch command to the stability control: the car goes to the other drive mode for a moment and back. Engine running or ignition on, standing still, selector in Park, foot on the brake. Go ahead?"); });
+  $("b-xno").addEventListener("click", function () { xask(false); status("st-compat", "", "Nothing was sent."); });
+  $("b-xyes").addEventListener("click", function () {
+    xask(false);
+    run({ action: "xdrive-test" }, "st-compat", "xDrive switch test", function (ok, text) {
+      var i = text.lastIndexOf("==>"); status("st-compat", ok && /THE SWITCH WORKS/.test(text) ? "ok" : "bad", ok && i >= 0 ? text.slice(i + 3).replace(/\s+/g, " ").trim() : stopReason(text));
+    });
+  });
 
   $("b-copy").addEventListener("click", function () {
     var b = $("b-copy");

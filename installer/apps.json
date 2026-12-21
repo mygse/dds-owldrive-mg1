@@ -18,7 +18,7 @@
    "line": "pilot",
    "desc": "Live torque split picture, plus the RWD / AWD switch.",
    "sends": true,
-   "note": "The RWD / AWD switch needs the cable and the car in Park."
+   "note": "The switch needs the car standing in Park. Not every car takes it without the cable: run the xDrive switch test."
   },
   {
    "id": "SportOwl",
@@ -30,7 +30,7 @@
    "id": "TrackOwl",
    "title": "Track Owl",
    "line": "pilot",
-   "desc": "Eight round gauges you choose yourself."
+   "desc": "Engine speed tape and seven value tapes you choose yourself."
   },
   {
    "id": "ExhaustOwl",
@@ -61,7 +61,9 @@
    "id": "XDriveOwlFS",
    "title": "xDrive Owl FS",
    "line": "fs",
-   "desc": "Full-screen live torque split. Display only."
+   "desc": "Full-screen live torque split, plus the RWD / AWD switch.",
+   "sends": true,
+   "note": "The switch needs the car standing in Park. Not every car takes it without the cable: run the xDrive switch test."
   },
   {
    "id": "SportOwlFS",

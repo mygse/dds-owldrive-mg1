@@ -236,7 +236,7 @@ def main():
     expect("S7i three write attempts", len(wrote_2e(reqs)) == 3)
     reqs, rc, out = run("set", 0, base(lmv=1, nm=100, speed=0, park=(0, 6), busy=99))
     print("[S7j] always busy:", repr(out), "rc=%s" % rc)
-    expect("S7j gives up with a busy message", rc == -1 and "busy" in out.lower())
+    expect("S7j gives up and names the refusal and the engine", rc == -1 and "nrc 21" in out.lower() and "engine off" in out.lower())
     expect("S7j six write attempts, no more", len(wrote_2e(reqs)) == 6)
 
     # S8 SET AWD when already AWD -> no-op --------------------------------------------------------

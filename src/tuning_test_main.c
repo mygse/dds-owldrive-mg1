@@ -1,6 +1,17 @@
-/* Host test driver for tuning_data: runs the poller on a thread against a mock gateway for a few
- * seconds, then prints the final frame for the Python harness to assert. Host-only (gcc + pthread). */
+/* Host test driver for Tuning Owl on the shared reader (package 29, 2026-12-20). Replaces the driver of the old
+ * poller (tuning_poll_run, no longer used by the apps; previous driver = tuning_test_main.c.pre_owl).
+ * Runs owl_read on a thread against the python mock gateway (tools/test_owl_read_gateway.py, driven by
+ * tools/test_tuning_owl_gateway.py) with the request masks the PLUGINS compute (tr_want over the rows), then prints
+ * tr_fill() of every catalogue entry and the knock-page cells, so the harness checks what the pages would show.
+ *   args (as test_owl_read_gateway.run passes them): --host H --port P --secs S --want M --want-tgt M --extras M
+ *                                                   [--reset-at S]   (--want2 / --switch-at are ignored)
+ *   env TUNING_ROWS = "all" (every catalogue entry) or a comma list of catalogue numbers: the rows of the page;
+ *                     their tr_want() masks are OR-ed with --want / --want-tgt / --extras.
+ *   env TUNING_PROBE = 1: run the one-shot DID probe (tuning_debug_report) instead and print its report.
+ * Output lines "pre" / "fin": connected=, want=, wtgt=, ext=, per entry i: s<i> h<i> to<i> t<i> ao<i> a<i> se<i>
+ * lo<i> hi<i> sc<i>, per cylinder c (1..8): kc<c> mc<c> kl<c> kh<c>. Host only (gcc + pthread). */
 #include "tuning_data.h"
+#include "tuning_rows.h"
 #include <pthread.h>
 #include <signal.h>
 #include <stdio.h>
@@ -8,61 +19,64 @@
 #include <string.h>
 #include <unistd.h>
 
-static tuning_frame F;
-static volatile sig_atomic_t run = 1;
-static volatile sig_atomic_t reset = 0;
+static owl_frame F;
+static volatile sig_atomic_t run = 1, reset_req = 0;
+static volatile unsigned want, want_tgt, extras;
 static char HOST[64]; static unsigned PORT;
 
-static void *th(void *a) { (void)a; tuning_poll_run(HOST, PORT, &F, &run, &reset); return 0; }
+static void *th(void *a) { (void)a; owl_read_run(HOST, PORT, &F, &run, &want, &want_tgt, &extras, &reset_req); return 0; }
+
+static void snap(const char *tag) {
+    owl_frame c; unsigned i, s;
+    do { s = F.seq; memcpy(&c, (const void *)&F, sizeof c); } while ((s & 1u) || s != F.seq);   /* seqlock read */
+    printf("%s connected=%d want=%u wtgt=%u ext=%u ncyl=%d rate=%d\n", tag, c.connected, want, want_tgt, extras, c.ncyl, c.rate_x10);
+    for (i = 0; i < (unsigned)TR_CAT; ++i) {
+        tr_row r; tr_fill(i, &c, &r);
+        printf("%s s%u=%d h%u=%d to%u=%d t%u=%d ao%u=%d a%u=%d se%u=%d lo%u=%d hi%u=%d sc%u=%d\n", tag,
+               i, r.show, i, r.hasT, i, r.tgtOk, i, r.tgt, i, r.actOk, i, r.act, i, r.seen, i, r.lo, i, r.hi, i, r.scale);
+    }
+    printf("%s", tag);
+    for (i = 0; i < 8u; ++i) { int k, m, lo, hi; tr_knock_cell(&c, i, &k, &m, &lo, &hi);
+                               printf(" kc%u=%d mc%u=%d kl%u=%d kh%u=%d", i + 1, k, i + 1, m, i + 1, lo, i + 1, hi); }
+    printf("\n");
+    fflush(stdout);
+}
+
+static unsigned num(const char *s) { return (unsigned)strtoul(s, 0, 0); }
 
 int main(int argc, char **argv) {
-    const char *host = "127.0.0.1"; unsigned port = 0, secs = 4, reset_at = 0; int i, probe = 0, speed = 0, page = 0;
+    const char *host = "127.0.0.1", *rows = getenv("TUNING_ROWS"), *probe = getenv("TUNING_PROBE");
+    unsigned port = 0, secs = 4, reset_at = 0, w = 0, wt = 0, x = 0; int i;
+    pthread_t t;
     for (i = 1; i < argc; ++i) {
         if      (!strcmp(argv[i], "--host") && i + 1 < argc) host = argv[++i];
-        else if (!strcmp(argv[i], "--port") && i + 1 < argc) port = (unsigned)atoi(argv[++i]);
-        else if (!strcmp(argv[i], "--secs") && i + 1 < argc) secs = (unsigned)atoi(argv[++i]);
-        else if (!strcmp(argv[i], "--reset-at") && i + 1 < argc) reset_at = (unsigned)atoi(argv[++i]);
-        else if (!strcmp(argv[i], "--probe")) probe = 1;
-        else if (!strcmp(argv[i], "--speed") && i + 1 < argc) speed = atoi(argv[++i]);
-        else if (!strcmp(argv[i], "--page") && i + 1 < argc) page = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--port") && i + 1 < argc) port = num(argv[++i]);
+        else if (!strcmp(argv[i], "--secs") && i + 1 < argc) secs = num(argv[++i]);
+        else if (!strcmp(argv[i], "--reset-at") && i + 1 < argc) reset_at = num(argv[++i]);
+        else if (!strcmp(argv[i], "--want") && i + 1 < argc) w = num(argv[++i]);
+        else if (!strcmp(argv[i], "--want-tgt") && i + 1 < argc) wt = num(argv[++i]);
+        else if (!strcmp(argv[i], "--extras") && i + 1 < argc) x = num(argv[++i]);
     }
+    if (rows && rows[0]) {                                   /* the page's rows -> masks, exactly as the plugins do */
+        unsigned char list[TR_CAT]; unsigned n = 0;
+        if (!strcmp(rows, "all")) { for (n = 0; n < (unsigned)TR_CAT; ++n) list[n] = (unsigned char)n; }
+        else { const char *p = rows; while (*p && n < (unsigned)TR_CAT) { list[n++] = (unsigned char)strtoul(p, (char **)&p, 10); if (*p == ',') ++p; } }
+        tr_want(list, n, &w, &wt, &x);
+    }
+    want = w; want_tgt = wt; extras = x;
     strncpy(HOST, host, sizeof HOST - 1); PORT = port;
-    memset(&F, 0, sizeof F);
-    tuning_set_mode(speed, page);
-    if (probe) {   /* one-shot DID-probe smoke test (the at-car debug readout) against the mock gateway */
-        char buf[4096]; buf[0] = 0;
-        tuning_debug_report(HOST, PORT, buf, sizeof buf, &run);
+    if (!port) { printf("fin want=%u wtgt=%u ext=%u\n", want, want_tgt, extras); return 0; }   /* masks only */
+    if (probe && probe[0] == '1') {                          /* the at-car DID probe against the mock */
+        static char buf[4096]; buf[0] = 0;                   /* the apps' buffer size: the report must fit */
+        printf("probe rc=%d\n", tuning_debug_report(HOST, PORT, buf, sizeof buf, &run));
         fputs(buf, stdout);
         return 0;
     }
-    pthread_t t; if (pthread_create(&t, 0, th, 0)) { puts("thread fail"); return 1; }
-    if (reset_at > 0 && reset_at < secs) { sleep(reset_at); reset++; sleep(secs - reset_at); }
-    else sleep(secs);
+    memset(&F, 0, sizeof F);
+    if (pthread_create(&t, 0, th, 0)) { puts("thread fail"); return 1; }
+    { unsigned el = 0;
+      while (el < secs) { sleep(1); ++el; if (reset_at && el == reset_at) { snap("pre"); reset_req++; } } }
     run = 0; pthread_join(t, 0);
-    printf("connected=%d valid=%u layout_ok=%d rpm=%u rpm_obd=%u batt_cV=%d "
-           "boost_tgt_hpa=%d boost_act_hpa=%d baro_hpa=%d iat_dC=%d "
-           "afr_tgt_x100=%d afr_act_x100=%d rail_tgt_dbar=%d rail_act_dbar=%d "
-           "timing_tgt_ddeg=%d timing_act_ddeg=%d retard_ddeg=%d "
-           "torque_tgt_dNm=%d torque_act_dNm=%d hp_tgt=%d hp_act=%d "
-           "cool_tgt_dC=%d cool_act_dC=%d oilp_tgt_cbar=%d oilp_act_cbar=%d oilt_C=%d "
-           "k1=%d k2=%d k3=%d k4=%d k5=%d k6=%d m1=%d m2=%d m3=%d m4=%d m5=%d m6=%d\n",
-           F.connected, F.valid, F.layout_ok, F.rpm, F.rpm_obd, F.batt_cV,
-           F.boost_tgt_hpa, F.boost_act_hpa, F.baro_hpa, F.iat_dC,
-           F.afr_tgt_x100, F.afr_act_x100, F.rail_tgt_dbar, F.rail_act_dbar,
-           F.timing_tgt_ddeg, F.timing_act_ddeg, F.retard_ddeg,
-           F.torque_tgt_dNm, F.torque_act_dNm, F.hp_tgt, F.hp_act,
-           F.cool_tgt_dC, F.cool_act_dC, F.oilp_tgt_cbar, F.oilp_act_cbar, F.oilt_C,
-           F.knock_mVms[0], F.knock_mVms[1], F.knock_mVms[2], F.knock_mVms[3], F.knock_mVms[4], F.knock_mVms[5],
-           F.misfire[0], F.misfire[1], F.misfire[2], F.misfire[3], F.misfire[4], F.misfire[5]);
-    printf("mm boost_lo=%d boost_hi=%d afr_lo=%d afr_hi=%d rpm_lo=%d rpm_hi=%d "
-           "oilt_lo=%d oilt_hi=%d oilt_seen=%d kn1_lo=%d kn1_hi=%d kn1_seen=%d "
-           "mis1_lo=%d mis1_hi=%d hp_lo=%d hp_hi=%d\n",
-           F.mm[MM_BOOST].lo, F.mm[MM_BOOST].hi, F.mm[MM_AFR].lo, F.mm[MM_AFR].hi,
-           F.mm[MM_RPM].lo, F.mm[MM_RPM].hi, F.mm[MM_OILT].lo, F.mm[MM_OILT].hi, F.mm[MM_OILT].seen,
-           F.mm[MM_KN1].lo, F.mm[MM_KN1].hi, F.mm[MM_KN1].seen, F.mm[MM_MIS1].lo, F.mm[MM_MIS1].hi,
-           F.mm[MM_HP].lo, F.mm[MM_HP].hi);
-    printf("cyl cyl_absent=%u cylinders=%d k7=%d k8=%d m7=%d m8=%d kn8_hi=%d valid_u2=%u\n", F.cyl_absent, F.cylinders,
-           F.knock_mVms[6], F.knock_mVms[7], F.misfire[6], F.misfire[7], F.mm[MM_KN8].hi, (F.valid >> TS_4000B) & 1u);
-    printf("speed speed=%d multi=%d rate_x10=%u\n", F.speed, F.multi, F.rate_x10);
+    snap("fin");
     return 0;
 }

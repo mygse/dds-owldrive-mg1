@@ -1,7 +1,9 @@
 /* TuningOwl — NBT Evo HMI plugin (bmw::PluginApp). READ-ONLY live-tuning monitor for the car's Bosch
  * MG1 DME (DME8FF_R, B58). Shows Target/Requested vs Actual (+ session Min/Max) per tuning parameter,
  * over two pages: "Tuning" (air/fuel/spark | power/vitals) and "Knock" (per-cyl knock + misfire).
- * Data runs IN-PROCESS on a poller thread (tuning_data.c over the shared hsfz_core, 42861 lease).
+ * Data runs IN-PROCESS on a reader thread: since package 29 (2026-12-20) the shared demand-driven reader owl_read
+ * (owl_read.c over the shared hsfz_core, 42861 lease), told by tr_want() which values the visible page shows.
+ * tuning_data.c is linked only for the one-shot DID probe (tuning_debug_report).
  * UDS service 0x22 + OBD 0x01 only — no writes, no actuation. Signal map: the project notes.
  *
  * Redesign 2026-11-30 (the project notes 13): no logging; navigation buttons are on the pages; the 12 main-page
@@ -18,7 +20,8 @@
 #include "report_pager.h"
 #include "gw_resolve.h"
 #include "gw_lease.h"            /* 42861 gateway lease for the one-shot DID probe (coexist with other apps) */
-#include "tuning_data.h"
+#include "tuning_data.h"          /* tuning_debug_report (DID probe page) */
+#include "owl_read.h"             /* the shared live reader (package 29) */
 #include "tuning_rows.h"
 #include "gauge_prefs.h"         /* row selection persistence (host-tested) */
 #include "cds_ext.h"
@@ -43,14 +46,15 @@ const unsigned kNameImage0 = 58100u;        /* + TR_* index; build/tuning_art_ge
 struct PollCtx {
     char host[16];
     unsigned port;
-    tuning_frame *frame;
+    owl_frame *frame;
     volatile sig_atomic_t *cancel;
     volatile sig_atomic_t *reset;
+    volatile unsigned *want, *wantTgt, *extras;
 };
 
 extern "C" void *tuning_thread(void *arg) {
     PollCtx *c = static_cast<PollCtx *>(arg);
-    tuning_poll_run(c->host, c->port, c->frame, c->cancel, c->reset);
+    owl_read_run(c->host, c->port, c->frame, c->cancel, c->want, c->wantTgt, c->extras, c->reset);
     delete c;
     return 0;
 }
@@ -105,7 +109,8 @@ class TuningOwl : public bmw::PluginApp {
     bool active_;
     volatile sig_atomic_t cancel_;
     volatile sig_atomic_t resetReq_;
-    tuning_frame frame_;
+    volatile unsigned want_, wantTgt_, extras_;   /* what the reader reads (tr_want of the visible page) */
+    owl_frame frame_;
     unsigned generation_;
     unsigned char slot_[TR_ROWS];            /* catalogue value (TR_*) shown in each row */
     unsigned nameImg_[TR_ROWS];              /* image id last sent per row (0 = none yet) */
@@ -178,12 +183,22 @@ class TuningOwl : public bmw::PluginApp {
         unsigned nm = vis ? (visMask_ | bit) : (visMask_ & ~bit);
         if (nm == visMask_) return true;
         visMask_ = nm;
+        updateWant();
         if (visMask_) { if (!active_) { startPoller(); render(); postPoll(); } }
         else stopPoller();
         return true;
     }
     bool onVisMain(const bmw::Parcel &e) { return onVis(e, 1u); }   /* "Tuning" page, hmiState 100 */
     bool onVisMore(const bmw::Parcel &e) { return onVis(e, 2u); }   /* "Knock" sub-page, hmiState 101 */
+
+    /* What the reader reads: the twelve rows while the Tuning page is visible (their targets where a row shows one,
+     * the knock data when a "Knock max" row is among them), the knock data while the Knock page is visible. */
+    void updateWant() {
+        unsigned w = 0u, t = 0u, x = 0u;
+        if (visMask_ & 1u) tr_want(slot_, (unsigned)TR_ROWS, &w, &t, &x);
+        if (visMask_ & 2u) x |= OWL_X_KNOCK;
+        want_ = w; wantTgt_ = t; extras_ = x;
+    }
 
     /* ---- Customise page (103): choose the value of each row and move rows; saved on every change ---- */
     void showNames() {
@@ -203,6 +218,7 @@ class TuningOwl : public bmw::PluginApp {
     }
     void cfgChanged(const char *note) {
         gauge_prefs_save(kPrefsFile, slot_, (unsigned)TR_ROWS);
+        updateWant();
         showNames(); showCfg(note);
     }
     bool cfgNext(const bmw::Parcel &) { cursor_ = cursor_ + 1u >= (unsigned)TR_ROWS ? 0u : cursor_ + 1u; showCfg("Row selected."); return true; }
@@ -221,8 +237,8 @@ class TuningOwl : public bmw::PluginApp {
         return true;
     }
 
-    tuning_frame snapshot() {
-        tuning_frame f; unsigned s0, s1; int tries = 0;
+    owl_frame snapshot() {
+        owl_frame f; unsigned s0, s1; int tries = 0;
         do { s0 = frame_.seq; f = frame_; s1 = frame_.seq; ++tries; }
         while ((s0 & 1u || s0 != s1) && tries < 6);
         return f;
@@ -234,11 +250,9 @@ class TuningOwl : public bmw::PluginApp {
     }
 
     void render() {
-        tuning_frame f = snapshot();
+        owl_frame f = snapshot();
         char b[112];
-        int v = f.valid;
-        int f4000 = (v & (1 << TS_4000)) != 0, ff02c = (v & (1 << TS_F02C)) != 0;
-        int ff075 = (v & (1 << TS_F075)) != 0, oil_ok = ff02c || ff075;
+        const int coolOk = (f.fresh >> OV_COOLANT) & 1u, oilOk = (f.fresh >> OV_OIL_TEMP) & 1u;
 
         /* ---- Page 1: 12 customisable rows. Each value COLUMN of a group is ONE 6-line text (models 100 + g*4 + c;
          *      c = 0 target, 1 actual, 2 min, 3 max): the HMI draws a fixed 49 px per line, matching the name pictures.
@@ -255,9 +269,9 @@ class TuningOwl : public bmw::PluginApp {
                     if (w.hasT) { if (w.tgtOk) cellnum(cell[0], sizeof cell[0], w.tgt, w.scale); else strcpy(cell[0], "--"); }
                     if (w.actOk) cellnum(cell[1], sizeof cell[1], w.act, w.scale); else strcpy(cell[1], "--");
                     if (w.seen) { cellnum(cell[2], sizeof cell[2], w.lo, w.scale); cellnum(cell[3], sizeof cell[3], w.hi, w.scale); }
-                    /* CDS cable-free fallback: override the ACTUAL cell when the gateway value is stale */
-                    if (idx == (unsigned)TR_COOL && !f4000 && (cdsGot_ & 1u)) snprintf(cell[1], sizeof cell[1], "%d*", cdsCoolC_);
-                    if (idx == (unsigned)TR_OILT && !oil_ok && (cdsGot_ & 2u)) snprintf(cell[1], sizeof cell[1], "%d*", cdsOilC_);
+                    /* CDS cable-free fallback: override the ACTUAL cell when the gateway value is not fresh */
+                    if (idx == (unsigned)TR_COOL && !coolOk && (cdsGot_ & 1u)) snprintf(cell[1], sizeof cell[1], "%d*", cdsCoolC_);
+                    if (idx == (unsigned)TR_OILT && !oilOk && (cdsGot_ & 2u)) snprintf(cell[1], sizeof cell[1], "%d*", cdsOilC_);
                 }
                 for (unsigned c = 0; c < 4u; ++c) {
                     int n = snprintf(col[c] + len[c], sizeof col[c] - len[c], "%s%s", cell[c][0] ? cell[c] : " ", k < 5u ? "\n" : "");
@@ -268,19 +282,18 @@ class TuningOwl : public bmw::PluginApp {
             for (unsigned c = 0; c < 4u; ++c) setcol(g * 4u + c, col[c]);
         }
 
-        /* ---- Page 2: per-cylinder knock + misfire ---- */
-        if (f.cylinders == 8) {
+        /* ---- Page 2: per-cylinder knock + misfire (tr_knock_cell: -1 no fresh value, -2 no such cylinder) ---- */
+        if (f.ncyl == 8) {
             /* V8 (two engine units): the page has six lines per column, so the first four carry two cylinders each */
-            const int f4000b = (v & (1u << TS_4000B)) != 0;
             for (unsigned i = 0; i < 6; ++i) {
                 if (i >= 4u) { set(70u + i, " "); set(80u + i, " "); continue; }
-                const int k1 = f4000 ? f.knock_mVms[i] : -1, k2 = f4000b ? f.knock_mVms[4u + i] : -1;
+                int k1, m1, l1, h1, k2, m2, l2, h2;
+                tr_knock_cell(&f, i, &k1, &m1, &l1, &h1); tr_knock_cell(&f, 4u + i, &k2, &m2, &l2, &h2);
                 char a1[16], a2[16];
                 if (k1 >= 0) snprintf(a1, sizeof a1, "%d.%03d", k1 / 1000, k1 % 1000); else snprintf(a1, sizeof a1, "--");
                 if (k2 >= 0) snprintf(a2, sizeof a2, "%d.%03d", k2 / 1000, k2 % 1000); else snprintf(a2, sizeof a2, "--");
                 snprintf(b, sizeof b, "Knock cyl%u / %u  %s / %s V*ms", i + 1, i + 5, a1, a2);
                 set(70u + i, b);
-                const int m1 = (v & (1u << TUNING_TS_MIS(i))) ? f.misfire[i] : -1, m2 = (v & (1u << TUNING_TS_MIS(4u + i))) ? f.misfire[4u + i] : -1;
                 if (m1 >= 0) snprintf(a1, sizeof a1, "%d", m1); else snprintf(a1, sizeof a1, "--");
                 if (m2 >= 0) snprintf(a2, sizeof a2, "%d", m2); else snprintf(a2, sizeof a2, "--");
                 snprintf(b, sizeof b, "Misfire cyl%u / %u  %s / %s", i + 1, i + 5, a1, a2);
@@ -288,25 +301,25 @@ class TuningOwl : public bmw::PluginApp {
             }
         } else
         for (unsigned i = 0; i < 6; ++i) {
-            if (f.cyl_absent & (1u << i)) { set(70u + i, " "); set(80u + i, " "); continue; }   /* engine has no such cylinder */
-            int kv = f.knock_mVms[i];
-            if (f4000 && kv >= 0) {
+            int kv, mis, lo, hi;
+            tr_knock_cell(&f, i, &kv, &mis, &lo, &hi);
+            if (kv == -2) { set(70u + i, " "); set(80u + i, " "); continue; }   /* engine has no such cylinder */
+            if (kv >= 0) {
                 char mm[40]; mm[0] = 0;
-                if (f.mm[MM_KN1 + i].seen) snprintf(mm, sizeof mm, "   [%d.%03d..%d.%03d]",
-                    f.mm[MM_KN1 + i].lo / 1000, f.mm[MM_KN1 + i].lo % 1000, f.mm[MM_KN1 + i].hi / 1000, f.mm[MM_KN1 + i].hi % 1000);
+                if (lo >= 0 && hi >= 0) snprintf(mm, sizeof mm, "   [%d.%03d..%d.%03d]", lo / 1000, lo % 1000, hi / 1000, hi % 1000);
                 snprintf(b, sizeof b, "Knock cyl%u  %d.%03d V*ms%s", i + 1, kv / 1000, kv % 1000, mm);
             } else snprintf(b, sizeof b, "Knock cyl%u  --", i + 1);
             set(70u + i, b);
-            int mis = f.misfire[i];
-            if ((v & (1 << (TS_MIS1 + i))) && mis >= 0) snprintf(b, sizeof b, "Misfire cyl%u  %d", i + 1, mis);
+            if (mis >= 0) snprintf(b, sizeof b, "Misfire cyl%u  %d", i + 1, mis);
             else snprintf(b, sizeof b, "Misfire cyl%u  --", i + 1);
             set(80u + i, b);
         }
         /* page-2 alert: any knock integral above a conservative attention level, or any misfire counted */
         { int warn = 0, mis = 0; unsigned i;
-          for (i = 0; i < 8; ++i) { if (f.cyl_absent & (1u << i)) continue;
-                                    if (f4000 && f.knock_mVms[i] > 1000) warn = 1;
-                                    if ((v & (1u << TUNING_TS_MIS(i))) && f.misfire[i] > 0) mis = 1; }
+          for (i = 0; i < 8; ++i) { int kv, mv, lo, hi; tr_knock_cell(&f, i, &kv, &mv, &lo, &hi);
+                                    if (kv == -2) continue;
+                                    if (kv > 1000) warn = 1;
+                                    if (mv > 0) mis = 1; }
           if (warn || mis) snprintf(b, sizeof b, ">> watch: %s%s%s <<", warn ? "KNOCK" : "", warn && mis ? " + " : "", mis ? "MISFIRE" : "");
           else snprintf(b, sizeof b, "Knock/misfire: nominal");
           set(69u, b); }
@@ -319,6 +332,7 @@ class TuningOwl : public bmw::PluginApp {
         memset(c, 0, sizeof *c);
         gw_resolve(kGatewayFile, c->host);   /* file's IP if valid, else "auto" -> hsfz_core HSFZ discovery */
         c->port = kGatewayPort; c->frame = &frame_; c->cancel = &cancel_; c->reset = &resetReq_;
+        c->want = &want_; c->wantTgt = &wantTgt_; c->extras = &extras_;
         cancel_ = 1;
         if (pthread_create(&tid_, 0, tuning_thread, c) != 0) { delete c; return false; }
         active_ = true;
@@ -364,7 +378,7 @@ public:
     TuningOwl(bmw::IDispatcher &d, bmw::BasicString<char> name, unsigned maj, unsigned min,
                bmw::RHMIInterfaceVersion vv, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, vv, cfg, res),
-          tid_(0), active_(false), cancel_(1), resetReq_(0), generation_(0), cursor_(0u),
+          tid_(0), active_(false), cancel_(1), resetReq_(0), want_(0u), wantTgt_(0u), extras_(0u), generation_(0), cursor_(0u),
           visMask_(0u), cdsCoolC_(0), cdsOilC_(0), cdsGot_(0), cdsSub_(false),
           dtid_(0), dactive_(false), dpipe_(-1), dgen_(0), dcancel_(1), dused_(0), dpage_(0) {
         memset(&frame_, 0, sizeof frame_);   /* visMask_=1: Tuning page visible at launch */
@@ -397,6 +411,7 @@ public:
         resetReq_ = 0;
         visMask_ = 0u;          /* reading starts when the page is entered or shown */
         gauge_prefs_load(kPrefsFile, slot_, TR_DEFAULTS, (unsigned)TR_ROWS, (unsigned)TR_CAT);
+        updateWant();
         memset(nameImg_, 0, sizeof nameImg_);
         memset(colTxt_, 0x7f, sizeof colTxt_);   /* force the first send */
         cursor_ = 0u;

@@ -171,6 +171,9 @@ static size_t tunnel_uds(unsigned ecu, const uint8_t *uds, size_t n, uint8_t *re
         if (rc == MOST_REPLY && rlen > 0) return rlen;
         if (rc == MOST_CLOSED) { *closed = 1; return 0; }
         nrc = rc == MOST_NOROUTE ? 0x21 : 0x25;
+#ifndef DIAGBRIDGE_DEMO
+        if (rc == MOST_NOROUTE) logf_("next line: refused by the head unit's link (code %02X), NOT by ecu %02X", (unsigned)most_refusal_code() & 0xFFu, ecu);
+#endif
     }
     resp[0] = 0x7F; resp[1] = uds[0]; resp[2] = nrc;
     return 3;

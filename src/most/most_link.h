@@ -36,6 +36,8 @@ enum most_rc most_request_wait(uint8_t ecu, const uint8_t *uds, size_t uds_len,
                                uint8_t *resp, size_t resp_cap, size_t *resp_len, unsigned timeout_ms);
 /* How many late answers of unanswered requests were dropped so far (see most_link.c). For the log. */
 void most_late_counts(unsigned *refusals, unsigned *replies);
+/* LOCAL ADDITION: the reason byte of the last MOST_NOROUTE, -1 when there was none. For the log. */
+int most_refusal_code(void);
 /* most_request_wait with the open's timeout and a reply cap of 64. */
 enum most_rc most_request(uint8_t ecu, const uint8_t *uds, size_t uds_len,
                           uint8_t *resp, size_t resp_cap, size_t *resp_len);

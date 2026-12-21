@@ -158,7 +158,24 @@ class LaunchOwl : public bmw::PluginApp {
     bool doMode100200(const bmw::Parcel &) { return setMode(LT_100_200); }
     bool doMode060(const bmw::Parcel &)    { return setMode(LT_0_60); }
     bool doMode60130(const bmw::Parcel &)  { return setMode(LT_60_130); }
-    bool doClear(const bmw::Parcel &)      { ++clear_; return true; }
+    /* Clear the records of the selected mode. The reader handles the request while it runs. While it is stopped
+     * (page not shown, e.g. behind the option menu) it would start with this request already counted as done
+     * (launch_poll_run takes the counter's current value as its baseline), so the clear is done here. 2026-12-19. */
+    bool doClear(const bmw::Parcel &) {
+        ++clear_;
+        if (!active_) {
+            launch_records r[LT_MODE_COUNT];
+            int m = (int)mode_;
+            launch_prefs_load(kPrefsFile, 0, r);                 /* zeroes r first; a missing file leaves zeros */
+            if (m >= 0 && m < LT_MODE_COUNT) {
+                r[m].best_ms = r[m].last_ms = r[m].prev_ms = 0;
+                launch_prefs_save(kPrefsFile, m, r);
+            }
+            frame_.best_ms = frame_.last_ms = frame_.prev_ms = 0; frame_.new_best = 0;
+            render();
+        }
+        return true;
+    }
 
     bool onVis(const bmw::Parcel &e) {
         bool vis; if (!e.readBool(vis)) return true;

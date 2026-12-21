@@ -41,7 +41,7 @@ CXXF="-fno-exceptions -fvisibility-inlines-hidden"
 app_sources() {
   case "$1" in
     HealthOwl)    CPP=libHealthOwl.cpp;    CS="hsfz_core.c health_data.c";;
-    TuningOwl)    CPP=libTuningOwl.cpp;    CS="hsfz_core.c tuning_data.c gauge_prefs.c";;
+    TuningOwl)    CPP=libTuningOwl.cpp;    CS="hsfz_core.c owl_values.c owl_read.c tuning_data.c gauge_prefs.c";;   # shared reader (package 29); tuning_data.c = DID probe only
     EngineDeck)    CPP=libEngineDeck.cpp;    CS="hsfz_core.c engine_data.c";;
     TrackDeck)     CPP=libTrackDeck.cpp;     CS="hsfz_core.c trackdeck_data.c gauge_prefs.c";;
     EcoDeck)       CPP=libEcoDeck.cpp;       CS="hsfz_core.c eco_data.c";;
@@ -52,12 +52,12 @@ app_sources() {
     MHDMapSwitch)  CPP=libMHDMapSwitch.cpp;  CS="hsfz_core.c mhd_map.c";;
     LaunchOwl)    CPP=libLaunchOwl.cpp;    CS="hsfz_core.c launch_data.c launch_timer.c";;
     EngineOwl)    CPP=libEngineOwl.cpp;    CS="hsfz_core.c engine_data.c engine_dial_render.c engine_dial_tables.c gauge_prefs.c";;
-    TrackOwl)     CPP=libTrackOwl.cpp;     CS="hsfz_core.c trackdeck_data.c trackdial_render.c trackdial_tables.c gauge_prefs.c track_tape.c";;
+    TrackOwl)     CPP=libTrackOwl.cpp;     CS="hsfz_core.c owl_values.c owl_read.c trackowl_k_rows.c gauge_prefs.c";;   # design K (2026-12-20), shared reader
     SportOwl)     CPP=libSportOwl.cpp;     CS="hsfz_core.c sport_data.c";;
     # V2 full-screen line (the project notes): same data layers as the pilot + fs_session.h; needs fsrender beside it
     SportOwlFS)   CPP=libSportOwlFS.cpp;   CS="hsfz_core.c sport_data.c";;
     HealthOwlFS)  CPP=libHealthOwlFS.cpp;  CS="hsfz_core.c health_data.c";;
-    TuningOwlFS)  CPP=libTuningOwlFS.cpp;  CS="hsfz_core.c tuning_data.c gauge_prefs.c";;
+    TuningOwlFS)  CPP=libTuningOwlFS.cpp;  CS="hsfz_core.c owl_values.c owl_read.c tuning_data.c gauge_prefs.c";;   # shared reader (package 29); tuning_data.c = DID probe only
     XDriveOwlFS)      CPP=libXDriveOwlFS.cpp;      CS="hsfz_core.c xdrive_live.c xdrive_g30.c";;
     TrackOwlFS)   CPP=libTrackOwlFS.cpp;   CS="hsfz_core.c trackdeck_data.c trackdial_render.c trackdial_tables.c gauge_prefs.c";;
     EngineOwlFS)  CPP=libEngineOwlFS.cpp;  CS="hsfz_core.c engine_data.c engine_dial_render.c engine_dial_tables.c gauge_prefs.c";;
