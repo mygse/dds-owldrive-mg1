@@ -48,8 +48,23 @@
 
 ## What's new
 
+Since 2026-12-27 every app has its own version number, which moves only when that app changes:
+
+| App | Menu page | Full screen |
+| --- | --- | --- |
+| Sport Owl | v1.18 | v2.40 |
+| Track Owl | v1.24 | v2.41 |
+| Tuning Owl | v1.21 | v2.41 |
+| Health Owl | v1.17 | v2.40 |
+| xDrive Owl | v1.20 | v2.40 |
+| Dyno Owl | - | v2.41 |
+| Launch Owl | v1.14 | - |
+| Exhaust Owl | v1.12 | - |
+
 | Version | In short | On the car |
 | --- | --- | --- |
+| **2026-12-27, second build** (every app, see the table above) | Health Owl can clear stored faults, one unit or all, only standing in Park. All apps pause themselves after three quick iDrive restarts in a row. Install all apps together | not yet tested |
+| **2026-12-27** (Track Owl 1.23 / 2.40, Tuning Owl 1.20 / 2.40, Dyno Owl 2.40) | Fix: single values went blank for up to half a minute after a short pause of the link; gearbox temperature from the right source | not yet tested |
 | **v2.37** | New app Dyno Owl: records a full-throttle pull and shows torque, power, boost and timing against engine speed. It replaces Engine Owl. Accelerator pedal as a value in Tuning Owl and Track Owl; xDrive switch re-checks Park before every repeat | not yet tested |
 | **v2.36** | Track Owl (menu page): rev arc, large speed, boost bar and six rows in place of the tapes; Tuning Owl and Track Owl share one list of 28 values; Launch Owl: Clear records fix | not yet tested |
 | **v2.35** | Installer: "Check my car" says which apps work on your car, plus an xDrive switch test; Tuning Owl: gearbox temperature | not yet tested |
@@ -75,7 +90,7 @@ The full list is in [CHANGELOG.md](CHANGELOG.md). "Tested" means driven on the d
 
 - **No cable, no dongle, no phone.** The apps read the car through the head unit's own internal diagnostic link.
 - **Made for the MG1.** Boost target against actual, rail pressure, timing, knock per cylinder.
-- **Reads only**, unless you press a button and confirm it (two apps can send a command).
+- **Reads only**, unless you press a button and confirm it (three apps can send a command).
 - **Open.** MIT licence; sources, tests and the installer are all here.
 
 ## The apps
@@ -212,17 +227,38 @@ before and after a change. Full screen only. From v2.37; it replaces Engine Owl.
 Reads the stored faults of the car's control units. **Primary scan** asks the twelve main units and is quick;
 **Full scan** asks every unit the car can have. Also as a menu page.
 
+**Clearing faults** (not yet tested on a car): one unit, or all units that showed faults in a full scan.
+
+- It works only while the car stands in Park. Speed and selector are read again before every single unit, by the app and
+  by the link program.
+- It asks twice, on different spots of the screen.
+- Afterwards it scans again by itself. Only that scan decides what counts as cleared; a fault that is still present comes
+  back. A unit that gives no answer is never asked a second time.
+- What is lost: the stored details of a fault (when, how often, at which values). Take photos first if a workshop needs
+  them. Clearing the engine unit also starts the emission self-tests over, so do not do it shortly before an emissions test.
+- BMW keeps a second, hidden list in many units. Health Owl does not touch it.
+
 <img src="docs/img/health.png" alt="Health Owl, full screen: fault scan (drawn with sample values)" width="100%">
 
 <details>
-<summary>More pages: vehicle info</summary>
+<summary>More pages: clearing faults, vehicle info</summary>
 <br>
+<img src="docs/img/health-clear.png" alt="Health Owl: confirm page before clearing (drawn with sample values)" width="100%">
+<img src="docs/img/health-result.png" alt="Health Owl: result after clearing and scanning again (drawn with sample values)" width="100%">
 <img src="docs/img/health-info.png" alt="Health Owl: vehicle info" width="100%">
 </details>
 
 > This picture is drawn with sample values. Fault descriptions are BMW's texts and are not part of this project,
 > so Health Owl shows the codes. If you have BMW's workshop software, `tools/gen_dtc_text.py` builds the description
 > files from your own installation.
+
+### If iDrive keeps restarting
+
+BMW counts crashes of the head unit and wipes its data folder, with every installed app, when there were too many. To stay
+clear of that, all OwlDrive apps count too: a start of iDrive that ends within a minute adds one, a normal start takes one
+away. At three the apps pause. Each then shows only a short notice and starts nothing; RESUME brings them back, or one
+normal start of iDrive does. At five there is no RESUME any more. The installer shows the count and can reset it.
+This lowers the risk. It does not cover crashes that come after more than a minute.
 
 ### Launch Owl and Exhaust Owl
 
@@ -297,7 +333,8 @@ Not on the list:
 | v2.29 to v2.37: the rear-wheel drive switch without the ENET cable, live pages during a short silence, one boost reading, the new Track Owl menu page, the shared value list of Tuning Owl and Track Owl, Dyno Owl | Tested against simulated control units, not yet confirmed on the road |
 | Any other engine unit, a four-cylinder, a car without xDrive | Not tested on a car |
 
-Apps that can send a command to the car, only when you press their button and confirm: xDrive Owl and Exhaust Owl.
+Apps that can send a command to the car, only when you press their button and confirm: Health Owl (clearing faults),
+xDrive Owl and Exhaust Owl.
 Everything else only reads.
 
 </details>

@@ -6,7 +6,7 @@ LOG="$A/tests/out/_health_host.txt"
 {
   echo "=== compile host test (gcc) ==="
   gcc -O2 -std=gnu11 -Wall -I "$A/src" \
-    "$A/src/hsfz_core.c" "$A/src/health_data.c" "$A/src/health_test_main.c" -o "$OUT/health-test"
+    "$A/src/hsfz_core.c" "$A/src/health_data.c" "$A/src/health_clear.c" "$A/src/health_test_main.c" -o "$OUT/health-test"
   echo "gcc rc=$?"
   if [ -x "$OUT/health-test" ]; then
     echo "=== run mock fault-scan test ==="

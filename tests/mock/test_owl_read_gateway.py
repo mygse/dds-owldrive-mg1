@@ -91,7 +91,7 @@ DIDS = {
     0x4ABC: be16(2500),      # air mass 2500 deci-kg/h
     0x5532: be16(2000),      # long accel 2000*102/1000 = 204 milli-g
     0x4812: be16(-640),      # lat accel -640*51/320 = -102
-    0x4150: bytes(20) + be16(3481),   # gearbox temp from the engine unit: 3481-2731 = 750
+    0x4650: bytes([164]),    # gearbox temp from the engine unit: 164*15/2-480 = 750
     0x5814: be16(6000),      # accelerator pedal 6000*125/1024 = 732 deci-% (73.2 %)
 }
 OBD = {
@@ -177,8 +177,8 @@ def run(want=0, want_tgt=0, extras=0, secs=4, reset_at=0, want2=None, switch_at=
                         if cfg["cylinders"] == 8 and uds == bytes([0x22, 0x40, 0x00]):
                             rep = bytes([0x62, 0x40, 0x00]) + bytes(p4000b)
                     elif ecu == 0x18:                                  # gearbox unit
-                        if cfg["egs_ok"] and uds == bytes([0x22, 0xD9, 0xD0]):
-                            rep = bytes([0x62, 0xD9, 0xD0, 130])       # (130-40)*10 = 900
+                        if cfg["egs_ok"] and uds == bytes([0x22, 0xDA, 0x12]):
+                            rep = bytes([0x62, 0xDA, 0x12, 0, 138])    # (138-48)*10 = 900
                     elif ecu == 0x12 and uds[0] == 0x22 and len(uds) == 3:
                         did = (uds[1] << 8) | uds[2]
                         if cfg["silent"] and did in SILENT_DIDS:
@@ -319,7 +319,7 @@ def main():
     chk("A grouped 01 requests used, at most 6 PIDs", multi01 and max(len(u) - 1 for u in multi01) <= 6, "n=%d" % len(multi01))
     chk("A first round: single requests before any group", a["log"] and min(el for el, e, u in a["log"] if len(u) > 3 or (u[0] == 1 and len(u) > 2)) >
         min(el for el, e, u in a["log"] if u == bytes([0x22, 0x40, 0x00])))
-    chk("A gearbox fallback 22 4150 not asked while the gearbox answers", d(0x4150) not in ids_of(a["log"]))
+    chk("A gearbox fallbacks not asked while the gearbox unit answers", not ({d(0x4650), d(0x4150), "18:22:D9D0"} & ids_of(a["log"])))
 
     print("== B: engine unit refuses the 22 4000 block -> OBD fallbacks ==")
     b = run(want=ALL, want_tgt=TGT, secs=6, block_refuse=True); all_runs.append(b)
@@ -351,12 +351,12 @@ def main():
 
     print("== E: gearbox unit refuses its temperature ==")
     e = run(want=bit(TRANS), secs=5, egs_ok=False); all_runs.append(e)
-    chk("E gearbox temp %d from the engine unit (22 4150)" % FALLBACK[TRANS], v(e, TRANS) == FALLBACK[TRANS] and fresh(e, TRANS))
-    # the reader gives up after 3 failed rounds (tuning_data rule); hsfz_core's own mute already skips the 3rd on the wire
+    chk("E gearbox temp %d from the engine unit (22 4650)" % FALLBACK[TRANS], v(e, TRANS) == FALLBACK[TRANS] and fresh(e, TRANS))
+    # each refused source is asked once, then left alone (gearbox_temp.h)
     egs_n = sum(1 for _, ec, _ in e["log"] if ec == 0x18)
-    chk("E gearbox unit asked 2-3 times, then left alone (none after 1.5 s)", 2 <= egs_n <= 3 and
+    chk("E gearbox unit asked once per source, then left alone (none after 1.5 s)", egs_n == 2 and
         not any(el > 1.5 and ec == 0x18 for el, ec, _ in e["log"]), "asked %d" % egs_n)
-    chk("E nothing else requested", ids_of(e["log"]) <= {ID, "18:22:D9D0", d(0x4150)}, str(ids_of(e["log"])))
+    chk("E nothing else requested", ids_of(e["log"]) <= {ID, "18:22:DA12", "18:22:D9D0", d(0x4650)}, str(ids_of(e["log"])))
 
     print("== F: unknown engine-unit type -> block values start on OBD ==")
     blockfb = bit(RPM, IAT, THROTTLE, TIMING, COOLANT)
@@ -408,9 +408,9 @@ def main():
     chk("H2 after reset: rpm min/max re-seeded 6000", h2["fin"].get("lo0") == 6000 and h2["fin"].get("hi0") == 6000)
 
     print("== I: freshness ends when the page stops wanting a value ==")
-    i1 = run(want=bit(GEAR, RPM), want2=bit(RPM), switch_at=2, secs=6); all_runs.append(i1)
+    i1 = run(want=bit(GEAR, RPM), want2=bit(RPM), switch_at=2, secs=13); all_runs.append(i1)
     chk("I gear fresh before the switch", fresh(i1, GEAR, "pre") == 1)
-    chk("I gear no longer fresh 4 s later (3 s hold), value kept", fresh(i1, GEAR) == 0 and v(i1, GEAR) == 4)
+    chk("I gear no longer fresh 11 s later (8 s hold), value kept", fresh(i1, GEAR) == 0 and v(i1, GEAR) == 4)
     chk("I rpm still fresh", fresh(i1, RPM) == 1 and v(i1, RPM) == 6000)
     chk("I gear not requested after the switch", not any(el > 2.6 and u == bytes([0x22, 0x56, 0x4F]) for el, e, u in i1["log"]) and
         any(el < 2.0 and u == bytes([0x22, 0x56, 0x4F]) for el, e, u in i1["log"]))

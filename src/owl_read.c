@@ -10,15 +10,18 @@
 #include "hsfz_core.h"
 #include "gw_session.h"
 #include "minmax.h"
+#include "gearbox_temp.h"
 #include <poll.h>
 #include <stdint.h>
 #include <string.h>
 #include <unistd.h>
 
-enum { DME = 0x12, DME2 = 0x13, EGS = 0x18 };                     /* tuning_data.c:15 */
+enum { DME = 0x12, DME2 = 0x13 };                                 /* tuning_data.c:15 */
 enum { TICK_MS = 120, FAST_MS = 3000, SLOW_MS = 20000, DEAD_MS = 4000,   /* tuning_data.c:16, :247 */
        G_WINDOW_MS = 250,                                         /* sport_data.c:14 */
-       EGS_GIVE_UP = 3,                                           /* tuning_data.c:227 (egs_fail < 3) */
+       HOLD_MS = 8000,                                            /* a value keeps its last reading this long (trackdeck_data.c STALE_MS); FAST_MS with OWL_X_STRICT */
+       FB_RETRY_MS = 15000,                                       /* a source that worked before is tried again this often */
+       QUIET_MS = 1000,                                           /* an unanswered group that took longer: no single requests this round */
        FB_AFTER = 2,                                              /* primary failed twice in a row -> OBD fallback */
        AMB_ASSUME_MS = 3000, AMB_ASSUMED_HPA = 1013 };            /* ambient silent 3 s -> boost against 1013 hPa (package 29, C3) */
 
@@ -55,6 +58,9 @@ static const unsigned MIS_DID[8] = { 0x4B23, 0x4B24, 0x4B25, 0x4B30, 0x4B31, 0x4
 #define BLOCK_FB  (B(OV_RPM) | B(OV_IAT) | B(OV_THROTTLE) | B(OV_TIMING) | B(OV_COOLANT))
 #define HAS_FB    (BLOCK_FB | B(OV_MAF) | B(OV_AFR) | B(OV_LAMBDA) | B(OV_RAIL) | B(OV_OIL_TEMP) | B(OV_OIL_PRESS) | B(OV_ACC_LONG) | B(OV_PEDAL))
 /* values that take turns (one slot per round) and stay fresh for 20 s (tuning_data.c:135, :247) */
+#define TEMP_VALS (B(OV_COOLANT) | B(OV_IAT))      /* read every round, but slow by nature: may stay for 20 s as well */
+/* raw FFFF = 'not available' for these unsigned values (car 2026-12-25: 22 5640 -> FFFF with the engine off) */
+#define NA_SLOTS ((1u << D_BOOST) | (1u << D_BOOST_T) | (1u << D_AFR) | (1u << D_AFR_T) | (1u << D_RAIL) | (1u << D_RAIL_T) | (1u << D_MAF) | (1u << D_OILT2) | (1u << D_OILP2))
 #define SLOW_VALS (B(OV_OIL_TEMP) | B(OV_OIL_PRESS) | B(OV_AMBIENT) | B(OV_TRANS))
 enum { SL_OILT, SL_OILP, SL_COOLT, SL_AMB, SL_TRANS, SL_N };
 
@@ -63,18 +69,27 @@ enum { SL_OILT, SL_OILP, SL_COOLT, SL_AMB, SL_TRANS, SL_N };
  * cable-free link carries at most 16 request bytes = 7 identifiers, tuning_data.c:104). A group that is not answered
  * whole is read again one by one; when those single reads all answer, the group form itself was the problem: two such
  * rounds step the size down (tuning_data.c:202). A value that also fails alone is a bad value, not a bad group: the
- * size stays. First round of a connection: single requests only (tuning_data.c:46-51 / sport_data.c:67). */
-static unsigned fetch_dids(int fd, unsigned want, unsigned char *v, int *multi_n, int *multi_fail, int grouped_ok, int *any) {
-    unsigned idx[D_N], n = 0, i, first = 0, got = 0;
+ * size stays. First round of a connection: single requests only (tuning_data.c:46-51 / sport_data.c:67).
+ * A value that fails alone while another one of its group answers is asked alone from then on (*alone), so it cannot
+ * spoil the group of the others again. A group that ran into a time-out is not followed by single requests the first
+ * time (*quiet), and later only until a value that is known to exist fails as well: the link is silent, and each of
+ * them would cost another time-out (package 33). */
+static unsigned fetch_dids(int fd, unsigned want, unsigned char *v, int *multi_n, int *multi_fail, unsigned *alone, int *quiet, int grouped_ok, int *any) {
+    unsigned idx[D_N], n = 0, ng, i, first = 0, got = 0;
     unsigned char b[16];
-    for (i = 0; i < (unsigned)D_N; ++i) if (want & (1u << i)) idx[n++] = i;
+    for (i = 0; i < (unsigned)D_N; ++i) if (want & ~*alone & (1u << i)) idx[n++] = i;
+    ng = n;                                                               /* these may share a request */
+    for (i = 0; i < (unsigned)D_N; ++i) if (want & *alone & (1u << i)) idx[n++] = i;
     while (first < n && hsfz_run_ok()) {
-        unsigned cnt = n - first, k, m = 0, refused = 0, singles_ok = 1, tried_group = 0;
+        unsigned cnt = first < ng ? ng - first : 1u, k, m = 0, refused = 0, singles_ok = 1, tried_group = 0, bad = 0, okn = 0;
         if (grouped_ok && *multi_n > 1 && cnt > 1u) {
             hsfz_item it[7]; unsigned char gv[7 * 4];
             if (cnt > (unsigned)*multi_n) cnt = (unsigned)*multi_n;
             for (k = 0; k < cnt; ++k) it[k] = DIDS[idx[first + k]];
-            m = hsfz_read_group(fd, DME, 0, it, cnt, gv, &refused);
+            { const uint64_t t0 = hsfz_mono_ms();
+              m = hsfz_read_group(fd, DME, 0, it, cnt, gv, &refused);
+              if (m || refused) *quiet = 0;
+              else if (hsfz_mono_ms() - t0 >= (uint64_t)QUIET_MS && (!(*quiet & 1) || (*quiet & 4))) { *quiet |= 1; break; } }
             tried_group = 1;
             if (refused) m = 0;                                   /* reply of the wrong shape: do not build on it */
             for (k = 0; k < cnt; ++k) if (m & (1u << k)) { memcpy(v + 4 * idx[first + k], gv + 4 * k, it[k].len); got |= 1u << idx[first + k]; }
@@ -85,9 +100,10 @@ static unsigned fetch_dids(int fd, unsigned want, unsigned char *v, int *multi_n
             const unsigned s = idx[first + k];
             if (got & (1u << s)) continue;
             { int r = hsfz_read_did(fd, DME, DIDS[s].id, b, sizeof b);
-              if (r >= (int)DIDS[s].len) { memcpy(v + 4 * s, b, DIDS[s].len); got |= 1u << s; *any = 1; }
-              else singles_ok = 0; }
+              if (r >= (int)DIDS[s].len) { memcpy(v + 4 * s, b, DIDS[s].len); got |= 1u << s; *any = 1; ++okn; *alone &= ~(1u << s); }
+              else { singles_ok = 0; bad |= 1u << s; if (hsfz_unit_quiet(DME)) { if (okn) *alone |= bad; return got; } } }
         }
+        if (tried_group && (okn || m)) *alone |= bad;
         if (tried_group && singles_ok && ++*multi_fail >= 2) {
             *multi_n = *multi_n == 7 ? 5 : *multi_n == 5 ? 3 : 0; *multi_fail = 0;
         }
@@ -99,27 +115,32 @@ static unsigned fetch_dids(int fd, unsigned want, unsigned char *v, int *multi_n
 /* ======================= requests: OBD, grouped like trackdeck_data.c:149-173 ======================= */
 /* First round single; then up to six PIDs per request; a refusal (or a partial answer) switches groups off for the
  * rest of this reader run, two unanswered groups in a row switch them off for this connection. */
-static unsigned fetch_obd(int fd, unsigned want, unsigned char *v, int *group_off, int *obd_fail, int grouped_ok, int *any) {
+static unsigned fetch_obd(int fd, unsigned want, unsigned char *v, int *group_off, int *obd_fail, int *quiet, int grouped_ok, int *any) {
     unsigned idx[O_N], n = 0, i, first = 0, got = 0;
     unsigned char b[8];
     for (i = 0; i < (unsigned)O_N; ++i) if (want & (1u << i)) idx[n++] = i;
     while (first < n && hsfz_run_ok()) {
-        unsigned cnt = n - first, k, m = 0, refused = 0;
+        unsigned cnt = n - first, k, m = 0, refused = 0, unanswered = 0;
         if (grouped_ok && !*group_off && *obd_fail < 2 && cnt > 1u) {
             hsfz_item it[6]; unsigned char gv[6 * 4];
             if (cnt > 6u) cnt = 6u;
             for (k = 0; k < cnt; ++k) it[k] = OBDS[idx[first + k]];
-            m = hsfz_read_group(fd, DME, 1, it, cnt, gv, &refused);
+            { const uint64_t t0 = hsfz_mono_ms();
+              m = hsfz_read_group(fd, DME, 1, it, cnt, gv, &refused);
+              if (m || refused) *quiet = 0;
+              else if (hsfz_mono_ms() - t0 >= (uint64_t)QUIET_MS && (!(*quiet & 2) || (*quiet & 4))) { *quiet |= 2; break; } }   /* the link is silent: next round */
             if (m == (1u << cnt) - 1u && !refused) {
                 for (k = 0; k < cnt; ++k) { memcpy(v + 4 * idx[first + k], gv + 4 * k, it[k].len); got |= 1u << idx[first + k]; }
                 *obd_fail = 0; *any = 1; first += cnt; continue;
             }
-            if (refused || m) *group_off = 1; else ++*obd_fail;   /* trackdeck_data.c:164-165 */
+            if (refused || m) *group_off = 1; else unanswered = 1;   /* counted below, only when single requests do work */
         } else cnt = 1;
         for (k = 0; k < cnt; ++k) {
             const unsigned s = idx[first + k];
             int r = hsfz_read_obd(fd, DME, OBDS[s].id, b, 4);
-            if (r >= (int)OBD_MIN[s]) { memset(v + 4 * s, 0, 4); memcpy(v + 4 * s, b, (unsigned)r > 4u ? 4u : (unsigned)r); got |= 1u << s; *any = 1; }
+            if (r >= (int)OBD_MIN[s]) { memset(v + 4 * s, 0, 4); memcpy(v + 4 * s, b, (unsigned)r > 4u ? 4u : (unsigned)r); got |= 1u << s; *any = 1;
+                                          if (unanswered) { ++*obd_fail; unanswered = 0; } }
+            else if (hsfz_unit_quiet(DME)) return got;                /* silent link: next round */
         }
         first += cnt;
     }
@@ -146,7 +167,7 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
     owl_frame L;
     uint64_t vms[OV_COUNT], tms[OV_COUNT], kms[8], mms[8], rate_t0 = 0;
     unsigned i, tgt_mask = 0, rate_n = 0, slow_i = 0, mis_seen = 0, mis_rot = 0;
-    int multi_n = 7, multi_fail = 0, obd_group_off = 0, egs_fail = 0, mis_fail[8];   /* reader-run scope, as tuning_data.c:104-105 */
+    int multi_n = 7, multi_fail = 0, obd_group_off = 0, mis_fail[8];   /* reader-run scope, as tuning_data.c:104-105 */
     int baro_hpa = 0;                         /* ambient pressure, 0 = not read yet (trackdeck_data.c:21) */
     mm_t kmm[8];
     sig_atomic_t last_reset = reset_req ? *reset_req : 0;
@@ -159,7 +180,7 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
     hsfz_set_cancel(running);
 
     while (hsfz_run_ok()) {
-        unsigned fb = 0, rounds = 0; int fail[OV_COUNT], obd_fail = 0, have_g = 0, g_speed = 0; uint64_t g_at = 0;
+        unsigned fb = 0, prim_ok = 0, alone = 0, rounds = 0; uint64_t fb_retry = 0; int fail[OV_COUNT], obd_fail = 0, quiet = 0, dry = 0, have_g = 0, g_speed = 0; uint64_t g_at = 0; unsigned round_ms = 0;
         uint64_t amb_t0 = 0;          /* first ask for the ambient pressure on this connection while it was never read (0 = not asked) */
         L.connected = 0; publish_connected(frame, 0);
         fd = gw_session_open(&S, host, port);                         /* tuning_data.c:121 */
@@ -177,7 +198,7 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
             const unsigned w  = want ? (*want & ALL_VALS) : 0u;
             unsigned wt = want_tgt ? (*want_tgt & tgt_mask) : 0u;
             const unsigned x  = extras ? *extras : 0u;
-            unsigned need, rd, att, dm = 0, om = 0, gotv = 0, gott = 0, dgot = 0, ogot = 0;
+            unsigned need, rd, att, na = 0, dm = 0, om = 0, gotv = 0, gott = 0, dgot = 0, ogot = 0;
             unsigned char blk[128], dv[D_N * 4], ov[O_N * 4], b[64];
             /* ambient never answered, asked for AMB_ASSUME_MS: boost and its target are computed against 1013 hPa; the
              * ambient value itself is NOT published (stays not fresh) and is asked again in its slow slot */
@@ -221,6 +242,12 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
               if (take & (1u << SL_TRANS)) rd |= B(OV_TRANS);
               if (!(take & (1u << SL_COOLT))) wt &= ~B(OV_COOLANT); }
 
+            /* a source that has worked on this connection and was left for its fallback gets another chance now and then:
+             * one failure sends the value back to the fallback (package 33; before, the change lasted until a reconnect) */
+            if ((fb & prim_ok) && now >= fb_retry) {
+                for (i = 0; i < (unsigned)OV_COUNT; ++i) if (fb & prim_ok & B(i)) fail[i] = FB_AFTER - 1;
+                fb &= ~prim_ok; fb_retry = now + FB_RETRY_MS;
+            }
             /* ---- sources: engine unit first, the OBD fallback once switched ---- */
 #define PRIM(id) ((rd & B(id)) && !(fb & B(id)))
 #define FALL(id) ((rd & B(id)) && (fb & B(id)))
@@ -258,12 +285,17 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
 
             /* ---- 22 4000 block: rpm, cams, intake, coolant, timing, throttle, torque request, battery, knock ---- */
             if (need_blk) {
+                const uint64_t t0 = hsfz_mono_ms();
                 asked = 1;
                 nblk = hsfz_read_did(fd, DME, 0x4000, blk, sizeof blk);
+                /* the round before brought nothing and this request ran into a time-out too: the link is still silent, so
+                 * leave the rest of the round out and publish (the ages of the values stay honest during an outage) */
+                if (nblk < 0 && dry && hsfz_mono_ms() - t0 >= (uint64_t)QUIET_MS) { dm = 0; om = 0; rd &= ~B(OV_TRANS); }
                 if (nblk >= 27) { blk_ok = 1; any = 1; }                    /* tuning_data.c:145 */
             }
             if (blk_ok) {
-                if (PRIM(OV_RPM))      { L.val[OV_RPM]      = (long)(u16(blk, 6) >> 1);            gotv |= B(OV_RPM); }       /* tuning_data.c:146 */
+                if (PRIM(OV_RPM) && u16(blk, 6) != 0xFFFFu) {   /* FFFF = not available: counts as not read */
+                                         L.val[OV_RPM]      = (long)(u16(blk, 6) >> 1);            gotv |= B(OV_RPM); }       /* tuning_data.c:146 */
                 if (PRIM(OV_IAT))      { L.val[OV_IAT]      = (long)blk[14] * 75 / 10 - 480;       gotv |= B(OV_IAT); }       /* tuning_data.c:147 */
                 if (PRIM(OV_COOLANT))  { L.val[OV_COOLANT]  = s16(blk, 15) - 2731;                 gotv |= B(OV_COOLANT); }   /* tuning_data.c:148 */
                 if (PRIM(OV_TIMING))   { L.val[OV_TIMING]   = s16(blk, 17);                        gotv |= B(OV_TIMING); }    /* tuning_data.c:149 */
@@ -275,7 +307,13 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
             }
 
             /* ---- plain engine-unit values ---- */
-            if (dm) { asked = 1; dgot = fetch_dids(fd, dm, dv, &multi_n, &multi_fail, rounds > 0u, &any); }
+            if (dry && !any) quiet |= 4;                                 /* nothing at all since the last round: one time-out per round is enough */
+            if (dm) { asked = 1; dgot = fetch_dids(fd, dm, dv, &multi_n, &multi_fail, &alone, &quiet, rounds > 0u, &any); }
+            for (i = 0; i < (unsigned)D_N; ++i)                          /* answered, but 'not available': no value, and no reason for a fallback */
+                if ((dgot & NA_SLOTS & (1u << i)) && u16(dv, 4 * i) == 0xFFFFu) {
+                    dgot &= ~(1u << i);
+                    na |= i == D_AFR ? B(OV_AFR) | B(OV_LAMBDA) : i == D_RAIL ? B(OV_RAIL) : i == D_MAF ? B(OV_MAF) : 0u;
+                }
 #define DG(s) (dgot & (1u << (s)))
             if (DG(D_GEAR)) { int g = dv[4 * D_GEAR]; if (g >= 1 && g <= 8) { L.val[OV_GEAR] = g; gotv |= B(OV_GEAR); } }   /* xdrive_live.c:111 */
             if (DG(D_BOOST))   { abs_hpa = (int)(u16(dv, 4 * D_BOOST) * 20u / 256u); have_abs = 1; }                  /* trackdeck_data.c:28, tuning_data.c:62 */
@@ -302,7 +340,8 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
             if (DG(D_PEDAL))   { L.val[OV_PEDAL] = (long)s16(dv, 4 * D_PEDAL) * 125 / 1024;         gotv |= B(OV_PEDAL); }      /* raw*100/8192 % -> deci-%, NOT normalised */
 
             /* ---- OBD ---- */
-            if (om) { asked = 1; ogot = fetch_obd(fd, om, ov, &obd_group_off, &obd_fail, rounds > 0u, &any); }
+            if (dry && !any && hsfz_unit_quiet(DME)) { om = 0; rd &= ~B(OV_TRANS); }     /* still silent: publish now */
+            if (om) { asked = 1; ogot = fetch_obd(fd, om, ov, &obd_group_off, &obd_fail, &quiet, rounds > 0u, &any); }
 #define OG(s) (ogot & (1u << (s)))
             if (OG(O_RPM))   { L.val[OV_RPM]   = (long)(u16(ov, 4 * O_RPM) >> 2);           gotv |= B(OV_RPM); }       /* tuning_data.c:233 */
             if (OG(O_SPEED)) { L.val[OV_SPEED] = ov[4 * O_SPEED];                           gotv |= B(OV_SPEED); }     /* trackdeck_data.c:169 */
@@ -321,14 +360,10 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
             if (OG(O_COOL))  { L.val[OV_COOLANT] = ((long)ov[4 * O_COOL] - 40) * 10;        gotv |= B(OV_COOLANT); }   /* trackdeck_data.c:48 */
             if (OG(O_PEDAL)) { L.val[OV_PEDAL] = (long)ov[4 * O_PEDAL] * 1000 / 255;        gotv |= B(OV_PEDAL); }     /* PID 49: A*100/255 % -> deci-% */
 
-            /* ---- gearbox oil temperature: the gearbox unit, else the engine unit (tuning_data.c:226-231) ---- */
-            if (rd & B(OV_TRANS)) { int tv = 0, ok = 0, n;
+            /* ---- gearbox oil temperature: sources and their order in gearbox_temp.h ---- */
+            if ((rd & B(OV_TRANS)) && !quiet) { int tv = 0;              /* not while the link is silent */
                 asked = 1;
-                if (egs_fail < EGS_GIVE_UP) { n = hsfz_read_did(fd, EGS, 0xD9D0, b, sizeof b);
-                                              if (n >= 1 && b[0]) { tv = ((int)b[0] - 40) * 10; ok = 1; egs_fail = 0; } else ++egs_fail; }
-                if (!ok) { n = hsfz_read_did(fd, DME, 0x4150, b, sizeof b);
-                           if (n >= 22) { tv = s16(b, 20) - 2731; ok = tv > -390; } }    /* -40 C = "no value" */
-                if (ok) { L.val[OV_TRANS] = tv; gotv |= B(OV_TRANS); any = 1; } }
+                if (gearbox_temp_read(fd, &tv)) { L.val[OV_TRANS] = tv; gotv |= B(OV_TRANS); any = 1; } }
 
             /* ---- derived values ---- */
             { const int bz = baro_hpa ? baro_hpa : amb_assumed ? (int)AMB_ASSUMED_HPA : 0;   /* gauge zero */
@@ -394,39 +429,47 @@ int owl_read_run(const char *host, unsigned port, owl_frame *frame, volatile sig
 
             /* ---- link alive / dead (tuning_data.c:242-243); an idle round (nothing wanted) keeps the link ---- */
             if (any || !asked) last_ok = now;
+            dry = asked && !any;
             /* ---- primary failed twice in a row while the link itself is alive -> its fallback for this connection.
              *      "alive" = something answered this round, or the link helper does not call it dead ---- */
             if (att) {
                 const int alive = any || !hsfz_link_dead(hsfz_mono_ms(), last_ok, DEAD_MS);
                 for (i = 0; i < (unsigned)OV_COUNT; ++i) {
                     if (!(att & B(i))) continue;
-                    if (gotv & B(i)) fail[i] = 0;
+                    if (gotv & B(i)) { fail[i] = 0; prim_ok |= B(i); }
+                    else if (na & B(i)) fail[i] = 0;
+                    else if ((prim_ok & B(i)) && !any) continue;                          /* nothing answered at all: the link, not this source */
                     else if (alive && ++fail[i] >= FB_AFTER) {
-                        fb |= B(i);
+                        fb |= B(i); fb_retry = now + FB_RETRY_MS;
                         if (i == OV_AFR || i == OV_LAMBDA) fb |= B(OV_AFR) | B(OV_LAMBDA);    /* one read for both */
                     }
                 }
             }
             if (!any && asked && hsfz_link_dead(now, last_ok, DEAD_MS)) break;
 
-            /* ---- timestamps, min/max, freshness ---- */
+            /* ---- timestamps, min/max, freshness: all at the END of the round, a round can take seconds ---- */
+            { const uint64_t tnow = hsfz_mono_ms();
+            unsigned hold = HOLD_MS;
+            if (any) round_ms = (unsigned)(tnow - now);
+            if (2u * round_ms > hold) hold = 2u * round_ms < (unsigned)SLOW_MS ? 2u * round_ms : (unsigned)SLOW_MS;   /* slow link: two rounds */
             for (i = 0; i < (unsigned)OV_COUNT; ++i) {
                 if (gotv & B(i)) {
-                    vms[i] = now;
+                    vms[i] = tnow;
                     if (i != OV_PEAK_BOOST) {
                         if (!(L.seen & B(i))) { L.mn[i] = L.mx[i] = L.val[i]; L.seen |= B(i); }
                         else { if (L.val[i] < L.mn[i]) L.mn[i] = L.val[i]; if (L.val[i] > L.mx[i]) L.mx[i] = L.val[i]; }
                     }
                 }
-                if (gott & B(i)) tms[i] = now;
+                if (gott & B(i)) tms[i] = tnow;
             }
             L.fresh = 0; L.tfresh = 0;
             for (i = 0; i < (unsigned)OV_COUNT; ++i) {
-                const unsigned lim  = (SLOW_VALS & B(i)) ? (unsigned)SLOW_MS : (unsigned)FAST_MS;
-                const unsigned tlim = i == OV_COOLANT ? (unsigned)SLOW_MS : (unsigned)FAST_MS;   /* coolant target takes turns */
-                if (vms[i] && now - vms[i] < lim)  L.fresh  |= B(i);
-                if (tms[i] && now - tms[i] < tlim) L.tfresh |= B(i);
-            }
+                const unsigned fast = (x & OWL_X_STRICT) ? (unsigned)FAST_MS : hold;
+                const unsigned lim  = ((SLOW_VALS | ((x & OWL_X_STRICT) ? 0u : TEMP_VALS)) & B(i)) ? (unsigned)SLOW_MS : fast;
+                const unsigned tlim = i == OV_COOLANT ? (unsigned)SLOW_MS : fast;   /* coolant target takes turns */
+                if (vms[i] && tnow - vms[i] < lim)  L.fresh  |= B(i);
+                if (tms[i] && tnow - tms[i] < tlim) L.tfresh |= B(i);
+            } }
             ++rounds;
 
             if (!hsfz_run_ok()) break;

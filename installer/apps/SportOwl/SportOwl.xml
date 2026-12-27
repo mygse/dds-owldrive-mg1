@@ -6,6 +6,9 @@
     <actions>
       <hmiAction id="10" target="100" />
       <raAction id="23" />
+<!-- pause notice: build/pause_page_gen.py -->
+<raAction id="9972" />
+<!-- /pause notice -->
     </actions>
     <models>
       <imageIdModel id="995" imageId="59990" />     <!-- DDS Performance wordmark (build/brand_pilot.py) -->
@@ -29,6 +32,9 @@
       <raDataModel id="53" modelType="Richtext" />
       <raDataModel id="54" modelType="Richtext" />
       <raDataModel id="55" modelType="Richtext" />
+<!-- pause notice: build/pause_page_gen.py -->
+<raDataModel id="970" modelType="Richtext" /><raDataModel id="971" modelType="Richtext" />
+<!-- /pause notice -->
     </models>
     <hmiStates>
       <hmiState id="100" text="Sport Owl">
@@ -99,6 +105,10 @@
           <image id="9950" model="995">
             <properties><property id="20" value="30" /><property id="21" value="409" /><property id="9" value="133" /><property id="10" value="36" /><property id="3" value="true" /></properties>
           </image>
+<!-- pause notice: build/pause_page_gen.py -->
+<label id="9981" model="970"><properties><property id="20" value="40" /><property id="21" value="78" /><property id="9" value="1200" /><property id="10" value="220" /><property id="3" value="false" /></properties></label>
+<button id="9982" text="" model="971" action="9972"><properties><property id="20" value="40" /><property id="21" value="300" /><property id="9" value="300" /><property id="10" value="56" /><property id="3" value="false" /></properties></button>
+<!-- /pause notice -->
         </components>
       </hmiState>
     </hmiStates>

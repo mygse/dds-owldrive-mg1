@@ -1,12 +1,13 @@
 /* fs_screens.c - the six approved V2 screens (spec = work/v2_design/deck-v2-designs.html, approved 2026-12-02).
  * Coordinates are the spec's 1440x540 panel pixels. Stateless: draws one full frame from an fs_state. */
 #include "fs_state.h"
+#include "fs_versions.h"   /* every app's own version, generated from build/deploy/versions.json */
 #include <stdio.h>
 #include <string.h>
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
-#define VERSION "v2.37"   /* version of the full-screen line (renderer); bump with versions.json */
+const char fs_renderer_build[] = FS_RENDERER_BUILD;   /* written to the renderer's log at start */
 extern const fs_img fs_img_logo;      /* DDS Performance wordmark, in the header of every page */
 extern const fs_img fs_img_xdrive, fs_img_xdrive_front, fs_img_xdrive_rear;
 extern const int fs_xd_front_x, fs_xd_front_y, fs_xd_rear_x, fs_xd_rear_y;
@@ -32,7 +33,7 @@ static void frame(fs_buf *b, const fs_state *st, const char *name, const char *p
     if (page && page[0]) { upper(u, page, sizeof u); fs_text(b, x0 + w + 24, 30, u, 19, DIM, FS_LEFT); }
     fs_disc(b, 1272, 23, 5, (st->flags & FS_FLAG_LIVE) ? OKC : FAINT, 255);
     fs_text(b, 1284, 30, (st->flags & FS_FLAG_LIVE) ? "LIVE" : (st->flags & FS_FLAG_IDLE) ? "READY" : "NO LINK", 19, DIM, FS_LEFT);
-    fs_text(b, 1412, 30, VERSION, 19, DIM, FS_RIGHT);
+    fs_text(b, 1412, 30, fs_app_version(st->app), 19, DIM, FS_RIGHT);
     if (st->flags & FS_FLAG_UNVERIFIED) fs_text(b, 1240, 29, "ENGINE UNIT NOT VERIFIED \267 VALUES MAY BE WRONG", 15, AMBER, FS_RIGHT);
     else if (st->flags & FS_FLAG_FAMILY) fs_text(b, 1240, 29, "ENGINE UNIT CHECKED IN FILES ONLY \267 NOT YET DRIVEN", 15, DIM, FS_RIGHT);
     fs_fill(b, 0, 44, 1440, 1, LINE);
@@ -44,10 +45,11 @@ static void frame(fs_buf *b, const fs_state *st, const char *name, const char *p
 static int key_slots(const fs_state *st) {
     switch (st->app) {
     case FS_APP_TUNING: return 5;     /* package 29: the SPEED key is gone, its slot stays (empty on the main page) */
-    case FS_APP_HEALTH: return 4;
+    case FS_APP_HEALTH: return 5;     /* package 34: fifth key CLEAR FAULTS */
     case FS_APP_XDRIVE: return 2;
     case FS_APP_SPORT:  return 1;
     case FS_APP_DYNO:   return 5;     /* Dyno Owl (2026-12-21) */
+    case FS_APP_LIGHT:  return FSL_KEYS;   /* Light Owl (2026-12-25) */
     default:            return 3;     /* Track Owl, Engine Owl */
     }
 }
@@ -61,6 +63,9 @@ static void keys(fs_buf *b, const fs_state *st, const char *const *list, int cou
         fs_text(b, x + (w - 12) / 2, 519, list[i], 19, i == st->focus ? INK : DIM, FS_CENTER);
     }
 }
+
+void fs_page_frame(fs_buf *b, const fs_state *st, const char *name, const char *page) { frame(b, st, name, page); }
+void fs_page_keys(fs_buf *b, const fs_state *st, const char *const *list, int count) { keys(b, st, list, count); }
 
 /* ------------------------------------------------ TuningOwl ------------------------------------------------ */
 /* catalogue order = tuning_rows.h TR_*; bar range in display units (x100 = 1: lo / hi in hundredths of the unit).
@@ -203,7 +208,7 @@ static void draw_tuning(fs_buf *b, const fs_state *st) {
 
 /* ------------------------------------------------ HealthOwl ------------------------------------------------ */
 #include "../health_units.h"   /* HU_SHORT: the candidate control units */
-static const char *const K_HEALTH[] = {"PRIMARY SCAN", "FULL SCAN", "NEXT", "VEHICLE INFO"};
+static const char *const K_HEALTH[] = {"PRIMARY SCAN", "FULL SCAN", "NEXT", "VEHICLE INFO", "CLEAR FAULTS"};
 
 static const char *const K_HEALTH_INFO[] = {"PRIMARY SCAN", "FULL SCAN", "BACK"};
 static void info_row(fs_buf *b, int y, const char *label, const char *value, unsigned colour) {
@@ -230,8 +235,9 @@ static void draw_health_info(fs_buf *b, const fs_state *st) {
     keys(b, st, K_HEALTH_INFO, 3);
 }
 static void draw_health(fs_buf *b, const fs_state *st) {
-    char t[64]; int i, x, cells = clampi(st->n[69], 0, 42), sel = clampi(st->n[4], 0, 41), selu = clampi(st->n[70 + sel], 0, HU_N - 1);
+    char t[64]; int i, x, cells = clampi(st->n[69], 0, 42), sel = clampi(st->n[4], 0, 41), selu = clampi(st->n[70 + sel] & 0xFF, 0, HU_N - 1);
     if (st->page == 1) { draw_health_info(b, st); return; }
+    if (st->page > 1) { fs_health_draw(b, st); return; }
     frame(b, st, "Health Owl", st->n[5] == 1 ? "Scanning" : "Fault scan");
     snprintf(t, sizeof t, "%d", st->n[0]); x = 28 + fs_text(b, 28, 80, t, 34, INK, FS_LEFT) + 10;
     x += fs_text(b, x, 80, "CONTROL UNITS", 17, DIM, FS_LEFT) + 36;
@@ -241,14 +247,7 @@ static void draw_health(fs_buf *b, const fs_state *st) {
     x += fs_text(b, x, 80, "CLEAN", 17, DIM, FS_LEFT) + 36;
     snprintf(t, sizeof t, "%d", st->n[3]); x += fs_text(b, x, 80, t, 34, DIM, FS_LEFT) + 10;
     fs_text(b, x, 80, "NO ANSWER", 17, DIM, FS_LEFT);
-    for (i = 0; i < cells; ++i) {                    /* 7 x 6 tiles: only the units this car has (or may have, before the first scan) */
-        int cx = 28 + (i % 7) * 126, cy = 100 + (i / 7) * 63, c = st->n[8 + i], u = clampi(st->n[70 + i], 0, HU_N - 1);
-        if (c == -1) fs_dash_frame(b, cx, cy, 118, 57, FAINT);
-        else { fs_fill(b, cx, cy, 118, 57, PANEL); fs_frame(b, cx, cy, 118, 57, i == sel && c > 0 ? 2 : 1, i == sel && c > 0 ? AMBER : LINE); }
-        fs_text(b, cx + 9, cy + 24, HU_SHORT[u], 19, c > 0 ? INK : DIM, FS_LEFT);
-        if (c > 0) { snprintf(t, sizeof t, "%d", c); fs_text(b, cx + 110, cy + 49, t, 30, RED, FS_RIGHT); }
-        else fs_text(b, cx + 9, cy + 46, c == -1 ? "no answer" : c == 0 ? "clean" : "not scanned", 15, DIM, FS_LEFT);
-    }
+    fs_health_tiles(b, st, sel);
     fs_fill(b, 912, 56, 1, 420, LINE);
     if (st->n[5] == 0) fs_text(b, 936, 88, "PRIMARY SCAN: the main units. FULL SCAN: all.", 22, DIM, FS_LEFT);
     else if (st->n[5] == 1 && !(st->n[8 + sel] > 0 && cells > 0)) fs_text(b, 936, 88, "Scanning...", 22, DIM, FS_LEFT);
@@ -277,7 +276,7 @@ static void draw_health(fs_buf *b, const fs_state *st) {
                               snprintf(t, sizeof t, "%d-%d OF %d   NEXT SHOWS %s", a, z, st->n[6], z < st->n[124] ? "MORE" : "THE NEXT UNIT");
                               fs_text(b, 936, 468, t, 17, DIM, FS_LEFT); }
     } else fs_text(b, 936, 88, st->n[1] ? "Press NEXT UNIT to pick a unit with faults." : "No fault codes stored.", 22, DIM, FS_LEFT);
-    keys(b, st, K_HEALTH, 4);
+    keys(b, st, K_HEALTH, st->n[125] ? 5 : 4);         /* CLEAR FAULTS only when a finished scan found some */
 }
 
 /* -------------------------------------------------- xDrive -------------------------------------------------- */
@@ -843,14 +842,14 @@ static void draw_dyno(fs_buf *b, const fs_state *st) {
 
 int fs_screen_keys(int app) {
     switch (app) { case FS_APP_TUNING: return 5; case FS_APP_HEALTH: return 2; case FS_APP_XDRIVE: return 2;
-                   case FS_APP_SPORT: return 1; case FS_APP_TRACK: return 3; case FS_APP_ENGINE: return 3; case FS_APP_DYNO: return 5; default: return 0; }
+                   case FS_APP_SPORT: return 1; case FS_APP_TRACK: return 3; case FS_APP_ENGINE: return 3; case FS_APP_DYNO: return 5; case FS_APP_LIGHT: return FSL_KEYS; default: return 0; }
 }
 void fs_screen_draw(fs_buf *b, const fs_state *st) {
     switch (st->app) {
     case FS_APP_TUNING: draw_tuning(b, st); break;   case FS_APP_HEALTH: draw_health(b, st); break;
     case FS_APP_XDRIVE: draw_xdrive(b, st); break;   case FS_APP_SPORT:  draw_sport(b, st); break;
     case FS_APP_TRACK:  draw_track(b, st); break;    case FS_APP_ENGINE: draw_engine(b, st); break;
-    case FS_APP_DYNO:   draw_dyno(b, st); break;
+    case FS_APP_DYNO:   draw_dyno(b, st); break;     case FS_APP_LIGHT:  fs_light_draw(b, st); break;
     default: fs_fill(b, 0, 0, b->w, b->h, BG); break;
     }
 }

@@ -82,7 +82,7 @@ int main(int argc, char **argv)
         const char trace[] = "/dev/shmem/fsrender.log";
         int out = open(trace,O_WRONLY | O_CREAT | O_APPEND,0600);
         if (out >= 0) { dup2(out,STDERR_FILENO); close(out); }
-        fprintf(stderr,"start %ld parent %ld\n",(long)getpid(),(long)getppid());
+        { extern const char fs_renderer_build[]; fprintf(stderr,"fsrender build %s start %ld parent %ld\n",fs_renderer_build,(long)getpid(),(long)getppid()); }
     }
 #endif
     char *end;

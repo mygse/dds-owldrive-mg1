@@ -2,6 +2,7 @@
 #define HEALTH_DATA_H
 #include <signal.h>   /* sig_atomic_t */
 #include "health_units.h"   /* candidate units: HU_N, HU_ADDR, names */
+#include "health_clear.h"   /* clearing (package 34) */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -36,6 +37,28 @@ void health_dtc_dir(const char *dir);        /* the app's own folder: descriptio
                                                 units.prefs (which units this car has) is kept there */
 /* Which candidate units this car has: 1 fitted, 0 not fitted, -1 not known yet. Filled from units.prefs. */
 void health_units_load(signed char present[HS_ECUS]);
+/* ---- package 34 ---- */
+/* the text scan also fills this result (menu page); 0 = no */
+void health_scan_capture(health_result *r);
+/* the menu page's report text from a structured result: summary line, the units with faults, their codes */
+void health_report(const health_result *r, int full, char *out, unsigned cap);
+
+/* One visit to the confirm page: the worker connects, shows speed and gear live, and on `go` clears the prepared units and
+ * scans again. The caller holds the diagnostic lock (gw_lease.h) for the whole time. */
+enum { HL_CONNECTING = 0, HL_ANSWERS, HL_SILENT, HL_NOLINK };
+typedef struct {
+    volatile sig_atomic_t alive;                /* 0 = give up at once (app closed) */
+    volatile sig_atomic_t stop;                 /* 1 = finish the unit in work, then the new scan */
+    volatile sig_atomic_t stop_scan;            /* 1 = end the new scan too (STOP pressed during it) */
+    volatile sig_atomic_t go;                   /* the one press on CLEAR NOW */
+    volatile sig_atomic_t again;                /* Check again: read speed and gear now */
+    volatile int link, guard, speed, gear;      /* HL_*, HG_*, km/h (-1), letter (0) */
+    volatile unsigned guard_seq;                /* counts finished standstill checks */
+    volatile unsigned long guard_ms;            /* when the last good or bad answer came (hsfz_mono_ms, low word) */
+    volatile int done;                          /* 1 = the worker has ended */
+    hc_run run;
+} health_session;
+void health_session_run(const char *host, unsigned port, health_session *s, health_result *res);
 #ifdef __cplusplus
 }
 #endif

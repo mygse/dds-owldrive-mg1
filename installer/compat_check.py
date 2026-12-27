@@ -12,7 +12,9 @@ import struct
 import time
 
 DME, EGS, LMV, DSC = 0x12, 0x18, 0x19, 0x29
-UNIT = {DME: "engine unit", EGS: "gearbox unit", LMV: "transfer case unit", DSC: "stability control"}
+BDC, LAMP_L, LAMP_R = 0x40, 0x43, 0x44
+UNIT = {DME: "engine unit", EGS: "gearbox unit", LMV: "transfer case unit", DSC: "stability control",
+        BDC: "body controller", LAMP_L: "left headlight unit", LAMP_R: "right headlight unit"}
 READ_ONLY = (0x22, 0x01, 0x19)
 KNOWN_DME = {0x0F26B4: "driven on the development car", 0x0F2426: "known type", 0x0F2427: "known type", 0x0F2428: "known type",
              0x0F242A: "known type", 0x0F25A0: "known type", 0x0F25A2: "known type", 0x0F2930: "known type"}
@@ -50,13 +52,16 @@ VALUES = {
     "airmass":  ("air mass", [R(DME, "224ABC", 2), R(DME, "225511", 2)]),
     "g_long":   ("g-meter, acceleration", [R(DME, "225532", 2)]),
     "g_lat":    ("g-meter, cornering", [R(DME, "224812", 2)]),
-    "trans":    ("gearbox temperature", [R(EGS, "22D9D0"), R(DME, "224150", 22)]),
+    "trans":    ("gearbox temperature", [R(EGS, "22DA12", 2), R(EGS, "22D9D0"), R(DME, "224650"), R(DME, "224150", 22)]),
     "gear":     ("gear", [R(DME, "22564F")]),
     "pedal":    ("accelerator pedal", [R(DME, "225814", 2), R(DME, "0149")]),
     "park":     ("Park position", [R(EGS, "22DA2E", 2)]),
     "ratio":    ("gearbox shaft speeds", [R(EGS, "22DA2A", 4)]),
     "mode":     ("drive mode", [R(DSC, "22DBE1")]),
     "front":    ("front axle torque", [R(LMV, "22DB32", 2), R(DSC, "22A155", 2)]),
+    "lamp_l":   ("left headlight values", [R(LAMP_L, "22D7A7", 48)]),
+    "lamp_r":   ("right headlight values", [R(LAMP_R, "22D7A7", 48)]),
+    "level":    ("headlight level the car asks for", [R(BDC, "22D54D", 14)]),
     "faults":   ("fault memory", [R(DME, "1902AF", 0)]),
 }
 # app -> (title, values it cannot work without, values it can do without)
@@ -65,6 +70,7 @@ APPS = [
     ("TrackOwl", "Track Owl", ("rpm", "speed", "coolant"), ("boost", "ambient", "oil_t", "oil_p", "trans", "intake", "timing", "lambda", "railobd")),
     ("TuningOwl", "Tuning Owl", ("block", "boost", "afr", "rail"), ("ambient", "torque", "retard", "boost_t", "afr_t", "rail_t", "timing_t", "cool_t", "oil_t", "oil_p", "trans", "misfire")),
     ("DynoOwlFS", "Dyno Owl", ("rpm", "torque"), ("pedal", "gear", "boost", "boost_t", "ambient", "timing", "retard", "afr", "oil_t", "intake")),
+    ("LightOwlFS", "Light Owl", ("lamp_l", "lamp_r", "level", "speed", "park"), ()),
     ("LaunchOwl", "Launch Owl", ("speed",), ()),
     ("HealthOwl", "Health Owl", ("faults",), ()),
     ("XDriveOwl", "xDrive Owl, live page", ("mode", "front", "rpm", "speed"), ("gear", "torque", "ratio")),

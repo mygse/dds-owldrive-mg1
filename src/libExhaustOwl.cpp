@@ -6,6 +6,8 @@
  * models 81/82/83 swap idle<->active PNGs (set to active only on a CONFIRMED ack). WRITE app (OEM/low-risk).
  */
 #include "plugin_factory.h"
+#define OWP_APP_EXHAUSTOWL
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "diagnostic_gateway.h"
 #include "hsfz_core.h"
 #include "exhaust_flap.h"
@@ -56,6 +58,11 @@ extern "C" void* exhaust_thread(void* arg) {
 }  // namespace
 
 class ExhaustOwlApp : public bmw::PluginApp {
+    friend class OwlPauseUi<ExhaustOwlApp>;
+    OwlPauseUi<ExhaustOwlApp> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() {  }
+    void pauseRestored() {  }
     pthread_t tid_;
     bool active_;
     int pipe_;
@@ -82,6 +89,7 @@ class ExhaustOwlApp : public bmw::PluginApp {
     }
 
     bool runWorker(int mode) {
+        if (pause_.off()) return true;
         if (active_ || pipe_ >= 0) return true;      /* one request at a time */
         ++generation_;
         int channel[2];
@@ -114,28 +122,35 @@ class ExhaustOwlApp : public bmw::PluginApp {
     bool doAuto(const bmw::Parcel&)   { return runWorker(EXHAUST_AUTO); }
     bool doClosed(const bmw::Parcel&) { return runWorker(EXHAUST_CLOSED); }
 
+    bool onPage1(const bmw::Parcel& e)  { bool v; if (e.readBool(v)) pause_.hold(v, true);  return true; }
+    bool onPage11(const bmw::Parcel& e) { bool v; if (e.readBool(v)) pause_.hold(v, false); return true; }
+
 public:
     ExhaustOwlApp(bmw::IDispatcher& d, bmw::BasicString<char> name, unsigned maj, unsigned min,
                    bmw::RHMIInterfaceVersion v, const bmw::Bundle& cfg, const bmw::Bundle& res)
         : PluginApp(d, name, maj, min, v, cfg, res),
           tid_(0), active_(false), pipe_(-1), generation_(0), cancel_(1), used_(0), pendingMode_(EXHAUST_AUTO) {}
-    virtual ~ExhaustOwlApp() { stopWorker(); }
-    virtual bool onFinalize() { stopWorker(); return true; }
+    virtual ~ExhaustOwlApp() { pause_.destroy(); stopWorker(); }
+    virtual bool onFinalize() { pause_.finalize(); stopWorker(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, false);
         stopWorker();
         typedef bmw::Delegate<bool, const bmw::Parcel&> Action;
         Action a; a.m_obj = this;
+        a.m_exec = &Action::execImpl<ExhaustOwlApp, &ExhaustOwlApp::onPage1>;  addHandler(100u, 1u, a);
+        a.m_exec = &Action::execImpl<ExhaustOwlApp, &ExhaustOwlApp::onPage11>; addHandler(100u, 11u, a);
         a.m_exec = &Action::execImpl<ExhaustOwlApp, &ExhaustOwlApp::doOpen>;   addHandler(21u, a);
         a.m_exec = &Action::execImpl<ExhaustOwlApp, &ExhaustOwlApp::doAuto>;   addHandler(22u, a);
         a.m_exec = &Action::execImpl<ExhaustOwlApp, &ExhaustOwlApp::doClosed>; addHandler(23u, a);
         setTiles(EXHAUST_AUTO);     /* flap defaults to ECU/auto control */
         status("Exhaust flap: auto (ECU control).");
+        if (!pause_.off()) pauseStart();
         return true;
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel& data) {
+        if (pause_.message(key, data)) return true;
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
         unsigned gen;
         if (!data.readUInt32(gen)) return false;

@@ -1,16 +1,18 @@
-/* Health Owl FS - V2 full-screen version of HealthOwl (the project notes, approved design 2026-12-02).
- * READ-ONLY fault scan (health_scan_struct: UDS 19 02 per unit; nothing is cleared). PRIMARY SCAN asks the twelve main
- * control units, FULL SCAN every unit the car can have (76 candidates, the fitted ones are remembered).
- * Keys: SCAN (action 21) starts a scan on a worker thread; NEXT UNIT (action 22) moves the selection to the next
- * unit that has faults; VEHICLE INFO (action 23) opens page 1 (VIN, readiness, brake pads, read at the end of the
- * scan). On page 1 the keys are SCAN | BACK (the third key is also BACK). The renderer `fsrender` draws the grid + the selected unit's codes; the RHMI page under it
- * is a plain text fallback (models 50-52). */
+/* Health Owl FS - V2 full-screen version of HealthOwl (the project notes; clearing faults and pause: package 34, designs
+ * work/next_release_design/png 01-11). This file is glue: pages, keys, touch and texts = health_app.c, drawing = fsrender
+ * (fs_health.c, fs_screens.c), reading and clearing = health_data.c / health_clear.c on worker threads.
+ * Keys: actions 31..35 (+ 6031.. = controller focus). Touch-only areas: actions 200.. (health_owl_gen.py, health_zones.h).
+ * The one request that changes something in the car is 14 FF FF FF, sent by health_clear.c hc_send() only. */
 #include "plugin_factory.h"
+#define OWP_APP_HEALTHOWLFS
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "hsfz_core.h"
 #include "gw_resolve.h"
 #include "gw_lease.h"
-#include "health_data.h"
+#include "health_app.h"
+#include "health_zones.h"
 #include "fs_session.h"
+#include <poll.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdio.h>
@@ -19,6 +21,7 @@
 
 namespace {
 const unsigned kPoll = 0x48444632u;          /* "HDF2" */
+const unsigned kKeys = 0x48444B32u;          /* "HDK2" */
 const unsigned kDataUpdateMessage = 0x40000003u;
 const unsigned kGatewayPort = 6801u;
 const unsigned kUiPeriodMs = 150u;
@@ -33,19 +36,42 @@ extern "C" void *healthfs_thread(void *arg) {
     delete c;
     return 0;
 }
+struct RunCtx { char host[16]; unsigned port; health_session *ses; health_result *res; };
+/* holds the diagnostic lock from the confirm page to the end of the new scan, so no other app of ours mixes in */
+extern "C" void *healthfs_session(void *arg) {
+    RunCtx *c = static_cast<RunCtx *>(arg);
+    int lock = -1;
+    while (c->ses->alive && !c->ses->stop && (lock = gw_reserve()) < 0) poll(0, 0, 300);       /* the other app is asked to let go */
+    if (lock >= 0) { health_session_run(c->host, c->port, c->ses, c->res); close(lock); }
+    c->ses->done = 1;
+    delete c;
+    return 0;
+}
 }  // namespace
 
 class HealthOwlFS : public bmw::PluginApp {
-    pthread_t tid_;
-    bool active_, visible_, started_;
+    friend class OwlPauseUi<HealthOwlFS>;
+    OwlPauseUi<HealthOwlFS> pause_;
+    pthread_t tid_, stid_;
+    bool active_, sactive_, visible_, picture_;
     volatile sig_atomic_t cancel_;
+    int full_;
     health_result res_;
-    unsigned generation_, seq_;
-    int sel_, focus_, page_, off_;   /* off_: first fault shown of the selected unit (4 per view) */
+    health_session ses_;
+    health_app app_;
     signed char present_[HS_ECUS];   /* which units this car has (units.prefs): 1 yes, 0 no, -1 not known */
+    unsigned generation_, seq_;
+    int keyset_, keymask_;           /* what BMW's five buttons are set to */
+    bool keyswait_;                  /* the first key alone, for a moment after a page change */
     FsSession session_;
     char txt_[3][96];
+    typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
 
+    void pauseStart() { hsfz_bridge_prewarm(); }      /* the cable-free link is opened once at iDrive start; not during a pause */
+    void pauseEnter() { showVis(true, true); }
+    void pauseRestored() { keymask_ = -1; }
+
+    static uint32_t now() { return (uint32_t)hsfz_mono_ms(); }
     void text(unsigned k, const char *v) {
         if (strncmp(v, txt_[k], sizeof txt_[k]) != 0) {
             updateModel(50u + k, bmw::BasicString<char>(v));
@@ -56,110 +82,101 @@ class HealthOwlFS : public bmw::PluginApp {
         bmw::Parcel d; d.writeUInt32(kPoll); d.writeUInt32(generation_);
         post(bmw::Message(kDataUpdateMessage, d), kUiPeriodMs);
     }
-    void joinScan() { if (active_ && res_.done) { pthread_join(tid_, 0); active_ = false; health_units_load(present_); } }
+
+    /* ---- workers ---- */
+    void joinDone() {
+        if (active_ && res_.done) {
+            pthread_join(tid_, 0); active_ = false; health_units_load(present_);
+            ha_scan_done(&app_, full_, res_.connected && cancel_, now());
+        }
+        if (sactive_ && ses_.done) { pthread_join(stid_, 0); sactive_ = false; }
+    }
     void stopScan() { cancel_ = 0; if (active_) { pthread_join(tid_, 0); active_ = false; } }
+    void closeSession() { ses_.alive = 0; if (sactive_) { pthread_join(stid_, 0); sactive_ = false; } }
+    void startScan(int full) {
+        if (active_ || sactive_ || pause_.off()) return;     /* one job at a time */
+        ScanCtx *c = new ScanCtx; memset(c, 0, sizeof *c);
+        gw_resolve(kGatewayFile, c->host);
+        c->port = kGatewayPort; c->res = &res_; c->cancel = &cancel_; c->full = full; full_ = full;
+        memset(&res_, 0, sizeof res_);
+        health_units_load(present_); for (int i = 0; i < HS_ECUS; ++i) res_.count[i] = present_[i] == 0 ? -3 : -2;
+        cancel_ = 1;
+        if (pthread_create(&tid_, 0, healthfs_thread, c) != 0) { delete c; res_.done = 1; return; }
+        active_ = true;
+    }
+    void openSession() {
+        if (active_ || sactive_ || pause_.off()) return;
+        RunCtx *c = new RunCtx; memset(c, 0, sizeof *c);
+        gw_resolve(kGatewayFile, c->host);
+        c->port = kGatewayPort; c->ses = &ses_; c->res = &res_;
+        memset(&ses_, 0, sizeof ses_); ses_.alive = 1; ses_.speed = -1; ses_.guard = HG_UNREADABLE;
+        hc_prepare(&ses_.run, app_.units, app_.n, res_.count);
+        if (pthread_create(&stid_, 0, healthfs_session, c) != 0) { delete c; ses_.done = 1; return; }
+        sactive_ = true;
+    }
+    /* what the page logic asked for */
+    void work() {
+        const int t = ha_todo(&app_);
+        if (t & HA_DO_CLOSE) closeSession();
+        if (t & HA_DO_STOP) ses_.stop = 1;
+        if (t & HA_DO_STOPSCAN) ses_.stop_scan = 1;
+        if (t & (HA_DO_SCAN | HA_DO_FULL)) startScan((t & HA_DO_FULL) != 0);
+        if (t & HA_DO_OPEN) openSession();
+        if (t & HA_DO_AGAIN) ses_.again = 1;
+        if (t & HA_DO_GO) { if (sactive_) ses_.go = 1; }
+        ha_tick(&app_, now(), active_, sactive_);
+    }
+
+    /* ---- BMW's five buttons: a page starts with the controller on its first key, and keys without a function are skipped ---- */
+    void selectable(int mask) {
+        for (int k = 0; k < 5; ++k) if (keymask_ < 0 || ((keymask_ ^ mask) >> k) & 1) { bmw::Parcel v(((mask >> k) & 1) != 0); setProperty(700u + k, 2u, v); }
+        keymask_ = mask;
+    }
+    void keys() {
+        if (keyset_ != app_.keyset) {
+            keyset_ = app_.keyset; keyswait_ = true; selectable(1);         /* BMW moves its focus to the only key left; the others come back a moment later */
+            bmw::Parcel d; d.writeUInt32(kKeys); d.writeUInt32((unsigned)keyset_);
+            post(bmw::Message(kDataUpdateMessage, d), 300u);
+        } else if (!keyswait_ && keymask_ != ha_keymask(&app_)) selectable(ha_keymask(&app_));
+    }
 
     void render() {
         fs_state st; memset(&st, 0, sizeof st);
-        char b[96];
-        int scanned = 0, faults = 0, clean = 0, silent = 0, i;
-        joinScan();
-        int cells = 0, selCell = 0;
-        for (i = 0; i < HS_ECUS; ++i) {               /* one tile per unit that is fitted or not yet known (at most 42) */
-            int c = res_.count[i];
-            if (c == -3) continue;
-            if (c == -2 && i >= (int)HU_PRIMARY_N && present_[i] != 1) continue;   /* never asked and not known to be fitted: no tile until a full scan */
-            if (c != -2) ++scanned;
-            if (c > 0) ++faults; else if (c == 0) ++clean; else if (c == -1) ++silent;
-            if (cells < 42) { st.n[8 + cells] = c; st.n[70 + cells] = i; ++cells; }
-        }
-        st.n[69] = cells;
-        if (sel_ < 0 || sel_ >= HS_ECUS || res_.count[sel_] <= 0)            /* keep the selection on a unit with faults */
-            for (i = 0; i < HS_ECUS; ++i) if (res_.count[i] > 0) { sel_ = i; break; }
-        if (sel_ < 0 || sel_ >= HS_ECUS) sel_ = 0;
-        st.magic = FS_MAGIC; st.app = FS_APP_HEALTH; st.focus = (short)(page_ == 1 && focus_ > 2 ? 2 : focus_); st.page = (unsigned short)page_; st.seq = ++seq_;
-        st.flags = res_.connected ? FS_FLAG_LIVE : (!started_ ? FS_FLAG_IDLE : 0);
-        st.n[0] = scanned; st.n[1] = faults; st.n[2] = clean; st.n[3] = silent; st.n[4] = 0;
-        st.n[5] = active_ ? 1 : (started_ ? 2 : 0);
-        st.n[6] = res_.count[sel_] > 0 ? res_.count[sel_] : 0;
-        { int stored = st.n[6] < HS_CODES ? st.n[6] : HS_CODES;
-          if (off_ < 0 || off_ >= stored) off_ = 0;
-          st.n[7] = off_; st.n[124] = stored;
-          for (i = 0; i < cells; ++i) if (st.n[70 + i] == sel_) selCell = i;
-          st.n[4] = selCell;
-          for (i = 0; i < 4 && off_ + i < stored; ++i) {
-              int j = off_ + i;
-              snprintf(st.s[i], FS_SLEN, "%02X%02X%02X", res_.code[sel_][j][0], res_.code[sel_][j][1], res_.code[sel_][j][2]);
-              st.n[120 + i] = res_.status[sel_][j];
-              { const char *t = res_.text[sel_][j]; unsigned len = (unsigned)strlen(t), cut = len;
-                if (len > (unsigned)FS_SLEN - 1u) { cut = (unsigned)FS_SLEN - 1u; while (cut > 20u && t[cut] != ' ') --cut; }
-                memcpy(st.s[6 + 2 * i], t, cut); st.s[6 + 2 * i][cut] = 0;
-                while (t[cut] == ' ') ++cut;
-                strncpy(st.s[7 + 2 * i], t + cut, FS_SLEN - 1); st.s[7 + 2 * i][FS_SLEN - 1] = 0;
-                if (strlen(t + cut) > (unsigned)FS_SLEN - 1u) memcpy(st.s[7 + 2 * i] + FS_SLEN - 4, "...", 4); }
-          } }
-        strncpy(st.s[4], HU_LONG[sel_], FS_SLEN - 1);
-        st.n[60] = res_.info; st.n[61] = res_.mil; st.n[62] = res_.obd_dtc; st.n[63] = res_.mon_ready; st.n[64] = res_.mon_total;
-        st.n[65] = res_.pad_front; st.n[66] = res_.pad_rear;
-        if (res_.info) strncpy(st.s[5], res_.vin, FS_SLEN - 1);
-        session_.send(kRoot, st);
-
-        /* plain fallback page */
-        if (page_ == 1) {
-            static const char *const pad[] = { "n/a", "OK", "WORN", "sensor invalid" };
-            if (!res_.info) { text(0u, active_ ? "Vehicle info: scanning..." : "Vehicle info: press Scan first."); text(1u, ""); text(2u, ""); return; }
-            snprintf(b, sizeof b, "VIN %s", res_.vin[0] ? res_.vin : "n/a"); text(0u, b);
-            if (res_.mil < 0) snprintf(b, sizeof b, "Readiness: n/a");
-            else snprintf(b, sizeof b, "Warning lamp %s, %d emission codes, self-tests ready %d of %d", res_.mil ? "ON" : "off", res_.obd_dtc, res_.mon_ready, res_.mon_total);
-            text(1u, b);
-            snprintf(b, sizeof b, "Brake pads: front %s, rear %s", pad[res_.pad_front + 1], pad[res_.pad_rear + 1]); text(2u, b);
-            return;
-        }
-        if (!started_) { text(0u, "Primary: the main units. Full: all (read-only)."); text(1u, ""); text(2u, ""); return; }
-        snprintf(b, sizeof b, "%s %d units: %d with faults, %d clean, %d no answer", active_ ? "Scanning..." : "Scanned", scanned, faults, clean, silent);
-        text(0u, b);
-        if (st.n[6] > 0) {
-            snprintf(b, sizeof b, "# %s: %d code%s", HU_LONG[sel_], st.n[6], st.n[6] == 1 ? "" : "s"); text(1u, b);
-            snprintf(b, sizeof b, "%s %s %s %s", st.s[0], st.n[6] > 1 ? st.s[1] : "", st.n[6] > 2 ? st.s[2] : "", st.n[6] > 3 ? st.s[3] : ""); text(2u, b);
-        } else { text(1u, faults ? "" : (active_ ? "" : "No fault codes stored.")); text(2u, ""); }
+        char l0[96], l1[96], l2[96];
+        joinDone();
+        ha_tick(&app_, now(), active_, sactive_);
+        ha_fill(&app_, &st); st.seq = ++seq_;
+        picture_ = session_.send(kRoot, st);
+        ha_lines(&app_, &st, l0, l1, l2);                 /* plain fallback page */
+        text(0u, l0); text(1u, l1); text(2u, l2);
+        keys();
     }
 
-    bool doScan(const bmw::Parcel &) { return startScan(0); }      /* PRIMARY SCAN */
-    bool doFull(const bmw::Parcel &) { return startScan(1); }      /* FULL SCAN */
-    bool startScan(int full) {
-        joinScan();
-        if (active_) return true;                    /* one scan at a time */
-        ScanCtx *c = new ScanCtx; memset(c, 0, sizeof *c);
-        gw_resolve(kGatewayFile, c->host);
-        c->port = kGatewayPort; c->res = &res_; c->cancel = &cancel_; c->full = full;
-        memset(&res_, 0, sizeof res_);
-        health_units_load(present_); for (int i = 0; i < HS_ECUS; ++i) res_.count[i] = present_[i] == 0 ? -3 : -2;
-        cancel_ = 1; sel_ = -1; off_ = 0; started_ = true;
-        if (pthread_create(&tid_, 0, healthfs_thread, c) != 0) { delete c; res_.done = 1; return true; }
-        active_ = true;
-        return true;
-    }
-    bool doNext(const bmw::Parcel &) {
-        if (page_ == 1) { page_ = 0; return true; }              /* BACK */
-        if (sel_ >= 0 && sel_ < HS_ECUS) {                       /* more faults in this unit: show the next four first */
-            int stored = res_.count[sel_] < HS_CODES ? res_.count[sel_] : HS_CODES;
-            if (off_ + 4 < stored) { off_ += 4; return true; }
-        }
-        off_ = 0;
-        for (int k = 1; k <= HS_ECUS; ++k) { int i = (sel_ + k) % HS_ECUS; if (res_.count[i] > 0) { sel_ = i; break; } }
-        return true;
-    }
-    bool doInfo(const bmw::Parcel &) { page_ = page_ == 1 ? 0 : 1; return true; }   /* VEHICLE INFO / BACK */
-    bool focusInfo(const bmw::Parcel &) { focus_ = 3; return true; }
-    bool focusScan(const bmw::Parcel &) { focus_ = 0; return true; }
-    bool focusFull(const bmw::Parcel &) { focus_ = 1; return true; }
-    bool focusNext(const bmw::Parcel &) { focus_ = 2; return true; }
+    void key(int k) { if (!visible_ || pause_.covering()) return; ha_key(&app_, k, now()); work(); render(); }
+    void zone(int z) { if (!visible_ || !picture_ || pause_.covering()) return; ha_zone(&app_, z, now()); work(); render(); }      /* touch areas belong to the drawn picture */
+    template<int K> bool onKey(const bmw::Parcel &) { key(K); return true; }
+    template<int K> bool onFocus(const bmw::Parcel &) { ha_focus(&app_, K); return true; }
+    template<int Z> bool onZone(const bmw::Parcel &) { zone(Z); return true; }
+    template<int Z, int D> struct Zones { static void add(HealthOwlFS *t) {
+        Action a; a.m_obj = t; a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::template onZone<Z> >;
+        t->addHandler(200u + Z, a); Zones<Z - 1, D>::add(t); } };
+    template<int D> struct Zones<-1, D> { static void add(HealthOwlFS *) {} };
+    template<int K, int D> struct Keys { static void add(HealthOwlFS *t) {
+        Action a; a.m_obj = t;
+        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::template onKey<K> >;   t->addHandler(31u + K, a);
+        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::template onFocus<K> >; t->addHandler(6031u + K, a); Keys<K - 1, D>::add(t); } };
+    template<int D> struct Keys<-1, D> { static void add(HealthOwlFS *) {} };
+
     bool onVis(const bmw::Parcel &e) {
         bool vis; if (!e.readBool(vis)) return true;
+        return showVis(vis, true);
+    }
+    bool showVis(bool vis, bool entered) {
+        if (pause_.hold(vis, entered)) return true;
         if (vis == visible_) return true;
-        visible_ = vis;
-        if (vis) { ++generation_; render(); postPoll(); }
-        else { ++generation_; session_.hide(); }     /* a running scan finishes in the background */
+        visible_ = vis; ++generation_;
+        if (vis) { ha_enter(&app_, now()); work(); render(); postPoll(); }
+        else { ha_leave(&app_); work(); picture_ = false; session_.hide(); }     /* a scan finishes in the background; a clear run stops after the unit in work and scans again */
         return true;
     }
 
@@ -167,37 +184,37 @@ public:
     HealthOwlFS(bmw::IDispatcher &d, bmw::BasicString<char> name, unsigned maj, unsigned min,
                  bmw::RHMIInterfaceVersion vv, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, vv, cfg, res),
-          tid_(0), active_(false), visible_(false), started_(false), cancel_(1), generation_(0), seq_(0), sel_(-1), focus_(0), page_(0), off_(0) {
-        memset(present_, -1, sizeof present_);
-        memset(&res_, 0, sizeof res_); memset(txt_, 0, sizeof txt_);
-        health_units_load(present_); for (int i = 0; i < HS_ECUS; ++i) res_.count[i] = present_[i] == 0 ? -3 : -2;
+          tid_(0), stid_(0), active_(false), sactive_(false), visible_(false), picture_(false), cancel_(1), full_(0), generation_(0), seq_(0), keyset_(-1), keymask_(-1), keyswait_(false) {
+        memset(present_, -1, sizeof present_); memset(txt_, 0, sizeof txt_);
+        memset(&res_, 0, sizeof res_); memset(&ses_, 0, sizeof ses_);
+        ha_init(&app_, &res_, &ses_, present_);
     }
-    virtual ~HealthOwlFS() { stopScan(); session_.hide(); }
-    virtual bool onFinalize() { stopScan(); session_.hide(); return true; }
+    virtual ~HealthOwlFS() { pause_.destroy(); stopScan(); closeSession(); session_.hide(); }
+    virtual bool onFinalize() { pause_.finalize(); stopScan(); closeSession(); session_.hide(); return true; }
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, true);
         health_dtc_dir(kRoot);
-        typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
+        health_units_load(present_); for (int i = 0; i < HS_ECUS; ++i) if (!app_.started) res_.count[i] = present_[i] == 0 ? -3 : -2;
+        Keys<4, 0>::add(this); Zones<HZ_N - 1, 0>::add(this);
         Action a; a.m_obj = this;
-        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::doScan>;    addHandler(21u, a);
-        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::doFull>;    addHandler(24u, a);
-        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::focusFull>; addHandler(6024u, a);
-        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::doNext>;    addHandler(22u, a);
-        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::focusScan>; addHandler(6021u, a);
-        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::focusNext>; addHandler(6022u, a);
-        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::doInfo>;    addHandler(23u, a);
-        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::focusInfo>; addHandler(6023u, a);
-        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::onVis>;     addHandler(100u, 1u, a);   /* event 1 = page really entered (focus); event 11 is only the menu preview (car 2026-12-04) */
-        memset(txt_, 0, sizeof txt_); visible_ = false; page_ = 0;
+        a.m_exec = &Action::execImpl<HealthOwlFS, &HealthOwlFS::onVis>; addHandler(100u, 1u, a);   /* event 1 = page really entered (focus); event 11 is only the menu preview (car 2026-12-04) */
+        memset(txt_, 0, sizeof txt_); visible_ = false;
         text(0u, "Health Owl FS: open, then press Scan.");
+        if (!pause_.off()) pauseStart();
         return true;
     }
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
+        unsigned v;
+        if (key == kKeys) {
+            if (data.readUInt32(v) && (int)v == keyset_) { keyswait_ = false; if (visible_) selectable(ha_keymask(&app_)); }
+            return true;
+        }
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
-        unsigned gen;
-        if (!data.readUInt32(gen)) return false;
-        if (gen != generation_) return true;
+        if (!data.readUInt32(v)) return false;
+        if (v != generation_) return true;
         session_.tick();
+        work();
         render();
         if (visible_) postPoll();
         return true;

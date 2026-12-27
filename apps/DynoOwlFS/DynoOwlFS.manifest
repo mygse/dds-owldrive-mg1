@@ -8,6 +8,7 @@
     <dependencies><pluginAppConnector>
       <type>Etch</type><id>136</id><asyncCallbacks>yes</asyncCallbacks>
     </pluginAppConnector></dependencies>
-    <parameters><DescFile>{pluginDir}/DynoOwlFS.xml</DescFile></parameters>
+    <parameters><DescFile>{pluginDir}/DynoOwlFS.xml</DescFile>
+      <ImageDBFile>{pluginDir}/DynoOwlFS_ALL_Images.zip</ImageDBFile></parameters>
   </config>
 </plugin>

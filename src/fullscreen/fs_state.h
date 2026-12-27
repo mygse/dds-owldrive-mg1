@@ -9,7 +9,7 @@ extern "C" {
 #endif
 
 #define FS_MAGIC 0x46533231u            /* "FS21" */
-enum { FS_APP_TUNING = 1, FS_APP_HEALTH, FS_APP_XDRIVE, FS_APP_SPORT, FS_APP_TRACK, FS_APP_ENGINE, FS_APP_DYNO };
+enum { FS_APP_TUNING = 1, FS_APP_HEALTH, FS_APP_XDRIVE, FS_APP_SPORT, FS_APP_TRACK, FS_APP_ENGINE, FS_APP_DYNO, FS_APP_LIGHT };
 enum { FS_FLAG_LIVE = 1, FS_FLAG_HIDE = 2, FS_FLAG_IDLE = 4, FS_FLAG_UNVERIFIED = 8, FS_FLAG_FAMILY = 16 };   /* FAMILY: unit type checked in BMW's files, not driven */   /* UNVERIFIED: the engine unit is not one the apps were proven on */   /* IDLE: nothing asked yet (header shows READY) */   /* LIVE: data link up.  HIDE: release the screen and exit. */
 enum { FS_N = 128, FS_S = 16, FS_SLEN = 48 };
 /* Dyno Owl per-bin curves (2026-12-21): bins of 100 rpm from FS_DB0 * 100 rpm, FS_DB of them (1000 .. 8999 rpm) */
@@ -94,9 +94,71 @@ enum {
 enum { FSD_L_MAX = 10 };
 #define FSD_NONE (-32768)
 
+/* Light Owl (FS_APP_LIGHT, 2026-12-25): pages and n[] indexes. Angles in 0.01 degree, ages in seconds (-1 = never read),
+ * FSL_NONE = no value. s[0..5] = key labels ("" = empty slot), s[6] = state word, s[7] / s[8] = the two lines under it
+ * (BRIGHTNESS: one line made of s[7] s[8] s[11]), s[9] / s[10] = note beside the left / right lamp's name. */
+enum { FSL_P_LIVE = 0, FSL_P_SAFETY, FSL_P_AIM, FSL_P_DIST, FSL_P_BRI, FSL_P_MOVING, FSL_P_LOST };
+enum {
+    FSL_RUN = 0,        /* 1 = a test runs (header) */
+    FSL_FROM,           /* MOVING / LOST: the page they replace (FSL_P_*) */
+    FSL_STATEC,         /* colour of the state word: 0 white, 1 amber, 2 blue, 3 red */
+    FSL_AGE_L, FSL_AGE_B, FSL_AGE_R,
+    FSL_ASK0, FSL_ASK1, FSL_POS0, FSL_POS1,
+    FSL_HEARD0, FSL_HEARD1,                    /* distribution as the car hears it from the lamps (22 D5E6) */
+    FSL_DIST0, FSL_DIST1,
+    FSL_PWM0, FSL_PWM1, FSL_PWM2, FSL_PWM3,    /* left out 6, left out 10, right out 6, right out 10; same order below */
+    FSL_MA0, FSL_MA1, FSL_MA2, FSL_MA3,
+    FSL_CLS0, FSL_CLS1, FSL_CLS2, FSL_CLS3,
+    FSL_TEMP0, FSL_TEMP1, FSL_TEMP2, FSL_TEMP3,
+    FSL_LEV0, FSL_LEV1, FSL_LEV2, FSL_LEV3,
+    FSL_LOW0, FSL_LOW1, FSL_HIGH0, FSL_HIGH1, FSL_REF0, FSL_REF1,   /* 1 on, 0 off, -1 unknown; HIGH 2 = on, not confirmed by the lamp */
+    FSL_VOLT0, FSL_VOLT1,                      /* 0.1 V, -1 unknown */
+    FSL_HF, FSL_HR, FSL_QUAL, FSL_PITCH, FSL_STLEV, FSL_ERRLEV, FSL_STSWI, FSL_ERRSWI, FSL_CALIB,
+    FSL_SEL,            /* AIM: 0 both, 1 left, 2 right.  BRIGHTNESS: 0 both linked, 1 output 6, 2 output 10 */
+    FSL_ANG,            /* AIM: your angle */
+    FSL_SENT,           /* AIM: 1 = sent, 0 = start angle, 2 = last angle, released */
+    FSL_HOLD,           /* command left, 0.1 s; -1 = none */
+    FSL_HOLDMAX, FSL_LEAD,                     /* command time, renewal point, seconds */
+    FSL_IDLE,           /* seconds to the idle release, -1 none */
+    FSL_CODE0, FSL_CODE1, FSL_CLAMP,           /* high-beam code 0..255 (-1 none); bit 0 / 1 = the code's range ends before the angle */
+    FSL_WHY,            /* why no code: 0 there is one, 1 high beam off, 2 not known */
+    FSL_DRUN, FSL_DNOW, FSL_DSAME,             /* DISTRIBUTION: running column (-1), the car's column (-1), 1 same as table 2 differs 0 unknown */
+    FSL_SET0, FSL_SET1,                        /* BRIGHTNESS: big numbers */
+    FSL_SPEED, FSL_GEAR,                       /* km/h (-1), letter (0) */
+    FSL_C0, FSL_C1, FSL_C2, FSL_C3, FSL_C4,    /* SAFETY: 1 green, 0 amber */
+    FSL_LS0, FSL_LS1,                          /* MOVING / LOST: 0 never driven, 1 stop confirmed, 2 stop sent, not confirmed, 3 ended by its timer */
+    FSL_ENDS,           /* LOST: seconds until a running test has ended by itself, 0 = none running */
+    FSL_SPWM0, FSL_SPWM1, FSL_SPWM2, FSL_SPWM3,   /* high-beam segments: left output 7, 9, right 7, 9: PWM % */
+    FSL_SMA0, FSL_SMA1, FSL_SMA2, FSL_SMA3,       /* the same, mA */
+    FSL_COUNT
+};
+#define FSL_NONE (-32768)
+enum { FSL_KEYS = 6 };
+
+/* Health Owl (package 34): pages. SCAN and INFO keep the layout described at the top. On the pages with tiles n[8 + i] = fault count,
+ * n[70 + i] = unit | FSH_T_* << 8 (what the tile says), n[69] = number of tiles. New pages: s[0..4] = key labels. */
+enum { FSH_P_SCAN = 0, FSH_P_INFO, FSH_P_CHOOSE, FSH_P_CONFIRM, FSH_P_RUN, FSH_P_RESCAN, FSH_P_RESULT, FSH_P_STOPPED };
+enum { FSH_T_COUNT = 0, FSH_T_ACCEPTED, FSH_T_WAITING, FSH_T_CLEARING, FSH_T_REFUSED, FSH_T_SILENT, FSH_T_CLEARED, FSH_T_SCANNING, FSH_T_NOTSENT };
+enum { FSH_K_BACK = 0, FSH_K_REFUSED, FSH_K_SILENT, FSH_K_NOTSENT };                      /* a line of the result list */
+enum { FSH_R_NONE = 0, FSH_R_SPEED, FSH_R_GEAR, FSH_R_ACCEPTED, FSH_R_NOTSENT, FSH_R_BUSY }; /* a row of the STOPPED page */
+enum {
+    FSH_ACC = 0, FSH_REF, FSH_SIL, FSH_TOGO, FSH_NSENT,                   /* RUN / RESCAN header; RESULT: cleared, refused, no answer, came back, not sent */
+    FSH_UNIT = 50, FSH_CODES, FSH_UNITS, FSH_TOTAL, FSH_FULL,             /* CHOOSE */
+    FSH_ALL = 50, FSH_ENGINE, FSH_SPEED, FSH_GEAR, FSH_LINK, FSH_READY,   /* CONFIRM; FSH_LINK: 0 connecting, 1 answers, 2 silent, 3 no link, 4 other app */
+    FSH_AT = 50, FSH_OF, FSH_NOWUNIT, FSH_BAR, FSH_STOPPING,              /* RUN / RESCAN; bar = units done */
+    FSH_LN = 50, FSH_LFIRST, FSH_LTOTAL, FSH_BEFORE, FSH_NOW, FSH_UNKNOWN, FSH_L0 = 56,   /* RESULT: line i at FSH_L0 + 4 * i: unit, FSH_K_*, count, number (NRC) */
+    FSH_BIG = 50, FSH_ROW0 = 51                                           /* STOPPED: colour of the big word (0 red, 1 amber); row i at FSH_ROW0 + 3 * i: FSH_R_*, value, unit */
+};
+/* STOPPED: s[5] big word, s[6..8] three lines, s[9] panel title, s[10] foot line. CONFIRM: s[5] question. */
+
 struct fs_buf_tag;
 #include "fs_draw.h"
 void fs_screen_draw(fs_buf *b, const fs_state *st);   /* draws the whole 1440x540 panel for st->app */
+void fs_light_draw(fs_buf *b, const fs_state *st);    /* fs_light.c */
+void fs_health_draw(fs_buf *b, const fs_state *st);   /* fs_health.c: the pages of package 34 (FSH_P_CHOOSE ..) */
+void fs_health_tiles(fs_buf *b, const fs_state *st, int sel);      /* the grid of control units */
+void fs_page_frame(fs_buf *b, const fs_state *st, const char *name, const char *page);
+void fs_page_keys(fs_buf *b, const fs_state *st, const char *const *list, int count);
 int  fs_screen_keys(int app);                         /* number of on-screen keys of an app's main page */
 
 #ifdef __cplusplus

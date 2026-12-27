@@ -48,7 +48,7 @@ import car_install as ci                                  # noqa: E402  (the tes
 if SOURCE is None:
     SOURCE = ci.DEF["source"]
 TOKEN = secrets.token_urlsafe(18)
-ACTIONS = ("check", "apply", "backup", "restore", "compat", "xdrive-test", "probe", "bridge-log", "fs-log")
+ACTIONS = ("check", "apply", "backup", "restore", "compat", "xdrive-test", "probe", "bridge-log", "fs-log", "pause-reset")
 
 
 class Job:
@@ -100,6 +100,9 @@ class FakeCar:
             f[p + "/TrackDial/libTrackDial.so"] = b"\x7fELFold" * 20
             f[p + "/TrackDial/VERSION"] = b"1.01\n"
             f[p + "/TrackDial/gauges.prefs"] = bytes(range(8))
+            f[ci.pause_file(p)] = ci.pause_record(3)            # our apps are paused after three quick restarts
+            head = b"\0" * 4 + (183).to_bytes(4, "little") + b"\3\0\0\0\1\0" + b"\x12\x34\x56\x78" * 30 + b"\0" * 20       # BMW's crash counter: 15
+            f["/net/hu-omap/fs/sda1/" + ci.CRASH_FILE] = head + (33).to_bytes(4, "little") + b"\0\0\1\0\2\0\3\x0f\0\4\x0e\0\0\0NBTevo_K17052I\5\0\0\0\0"
             f[p + "/ShiftDeck/shift-worker-qnx"] = b"\x7fELFworker" * 30        # a helper program (executable)
 
     def run(self, cmd, data=None, timeout=25):

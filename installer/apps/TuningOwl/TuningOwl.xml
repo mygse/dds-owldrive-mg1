@@ -21,6 +21,9 @@
       <raAction id="63" />
       <raAction id="64" />
       <raAction id="65" />
+<!-- pause notice: build/pause_page_gen.py -->
+<raAction id="9972" />
+<!-- /pause notice -->
     </actions>
     <models>
       <imageIdModel id="996" imageId="59991" />     <!-- DDS Performance wordmark (build/brand_pilot.py) -->
@@ -74,6 +77,9 @@
       <raDataModel id="169" modelType="Richtext" />
       <raDataModel id="170" modelType="Richtext" />
       <raDataModel id="171" modelType="Richtext" />
+<!-- pause notice: build/pause_page_gen.py -->
+<raDataModel id="970" modelType="Richtext" /><raDataModel id="971" modelType="Richtext" />
+<!-- /pause notice -->
     </models>
     <hmiStates>
       <hmiState id="100" text="Tuning Owl">
@@ -243,6 +249,10 @@
           <image id="9960" model="996">
             <properties><property id="20" value="1200" /><property id="21" value="397" /><property id="9" value="28" /><property id="10" value="32" /><property id="3" value="true" /></properties>
           </image>
+<!-- pause notice: build/pause_page_gen.py -->
+<label id="9981" model="970"><properties><property id="20" value="40" /><property id="21" value="78" /><property id="9" value="1200" /><property id="10" value="220" /><property id="3" value="false" /></properties></label>
+<button id="9982" text="" model="971" action="9972"><properties><property id="20" value="40" /><property id="21" value="300" /><property id="9" value="300" /><property id="10" value="56" /><property id="3" value="false" /></properties></button>
+<!-- /pause notice -->
         </components>
       </hmiState>
       <hmiState id="101" parentId="100" text="Tuning Owl - Knock">

@@ -10,6 +10,8 @@
  * with setProperty 20 and the peak mark hidden with property 3 (the same calls the tapes page used;
  * emulator-proven there, NOT on the development car). READ-ONLY. */
 #include "plugin_factory.h"
+#define OWP_APP_TRACKOWL
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "hsfz_core.h"
 #include "diagnostic_gateway.h"
 #include "owl_read.h"
@@ -51,6 +53,11 @@ extern "C" void *trackowl_reader(void *arg) {
 }  // namespace
 
 class TrackOwl : public bmw::PluginApp {
+    friend class OwlPauseUi<TrackOwl>;
+    OwlPauseUi<TrackOwl> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); postPoll(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() { showVis(true, 1u, false); }
+    void pauseRestored() { invalidate(); render(); }
     pthread_t tid_;
     bool active_;
     volatile sig_atomic_t running_;
@@ -84,6 +91,10 @@ class TrackOwl : public bmw::PluginApp {
 
     bool onVis(const bmw::Parcel &e, unsigned b) {
         bool vis; if (!e.readBool(vis)) return true;
+        return showVis(vis, b, false);
+    }
+    bool showVis(bool vis, unsigned b, bool entered) {
+        if (b == 1u && pause_.hold(vis, entered)) return true;
         unsigned nm = vis ? (visMask_ | b) : (visMask_ & ~b);
         if (nm == visMask_) return true;
         visMask_ = nm;
@@ -92,6 +103,7 @@ class TrackOwl : public bmw::PluginApp {
         } else stopReader();
         return true;
     }
+    bool onEnterMain(const bmw::Parcel &e) { bool vis; if (!e.readBool(vis)) return true; return showVis(vis, 1u, true); }
     bool onVisMain(const bmw::Parcel &e) { return onVis(e, 1u); }
     bool onVisCol (const bmw::Parcel &e) { return onVis(e, 2u); }
     bool onVisCfg (const bmw::Parcel &e) { return onVis(e, 4u); }
@@ -154,6 +166,7 @@ class TrackOwl : public bmw::PluginApp {
 
     /* picture choice for every component = tk_page (trackowl_k_rows.c, host-tested); here only the differences */
     void render() {
+        if (pause_.covering()) return;            /* the peak mark switches its own visibility: not while the notice shows */
         const owl_frame f = snapshot();
         tk_page_t p;
         if (peakHold_) --peakHold_;
@@ -169,6 +182,7 @@ class TrackOwl : public bmw::PluginApp {
     }
 
     bool startReader() {
+        if (pause_.off()) return false;
         if (active_) return true;
         const DiagnosticGateway gw(kGatewayFile);
         ReadCtx *c = new ReadCtx;
@@ -197,11 +211,11 @@ public:
         updateWant();
         invalidate();
     }
-    virtual ~TrackOwl() { stopReader(); }
-    virtual bool onFinalize() { stopReader(); return true; }
+    virtual ~TrackOwl() { pause_.destroy(); stopReader(); }
+    virtual bool onFinalize() { pause_.finalize(); stopReader(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, false);
         stopReader();
         memset(&frame_, 0, sizeof frame_);
         tk_prefs_load(kRowsFile, kTapesFile, rows_, &color_);   /* rows.prefs, else the tapes page's choice, else defaults */
@@ -223,17 +237,19 @@ public:
         for (unsigned k = 0; k < TK_ROWS; ++k) { a.m_exec = rowH[k]; addHandler(TK_A_CHANGE0 + k, a); }   /* 90..95: never data-model numbers */
         a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::resetDefaults>; addHandler(TK_A_RESET_DEFAULTS, a);
         a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::resetPeaks>;    addHandler(TK_A_RESET_PEAKS, a);
-        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisMain>; addHandler(100u, 11u, a); addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
+        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisMain>; addHandler(100u, 11u, a);
+        a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onEnterMain>; addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
         a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisCol>;  addHandler(104u, 11u, a); addHandler(104u, 1u, a);
         a.m_exec = &Action::execImpl<TrackOwl, &TrackOwl::onVisCfg>;  addHandler(105u, 11u, a); addHandler(105u, 1u, a);
         visMask_ = 0u;          /* reading starts when a page is entered or shown */
         setColorLabel();
         render();
-        postPoll();
+        if (!pause_.off()) pauseStart();
         return true;
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
         unsigned gen;
         if (!data.readUInt32(gen)) return false;

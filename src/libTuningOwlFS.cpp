@@ -6,6 +6,8 @@
  * saved to the own file and, when the menu-page app's folder exists, to its file too (one shared choice).
  * Keys: five slots as before; the SPEED key (fifth on the main page) and speed.prefs are gone, that slot does nothing. */
 #include "plugin_factory.h"
+#define OWP_APP_TUNINGOWLFS
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "gw_resolve.h"
 #include "tuning_data.h"    /* tuning_debug_report (DID probe page) */
 #include "owl_read.h"       /* the shared live reader (package 29) */
@@ -52,6 +54,11 @@ extern "C" void *tuningfs_probe_thread(void *arg) {
 }  // namespace
 
 class TuningOwlFS : public bmw::PluginApp {
+    friend class OwlPauseUi<TuningOwlFS>;
+    OwlPauseUi<TuningOwlFS> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() { showVis(true, true); }
+    void pauseRestored() {  }
     pthread_t tid_;
     bool active_, visible_;
     volatile sig_atomic_t cancel_, resetReq_;
@@ -141,6 +148,7 @@ class TuningOwlFS : public bmw::PluginApp {
     }
 
     bool startPoller() {
+        if (pause_.off()) return false;
         if (active_) return true;
         PollCtx *c = new PollCtx; memset(c, 0, sizeof *c);
         gw_resolve(kGatewayFile, c->host);
@@ -160,6 +168,7 @@ class TuningOwlFS : public bmw::PluginApp {
     void saveRows() { tr_prefs_save_fs(kOwnPrefs, kPilotPrefs, kPilotDir, slot_); }   /* own file + the menu app's when installed */
     /* key k (0..4) pressed: meaning depends on the page (same order as the labels in fs_screens.c); main page: 4 = nothing */
     void key(int k) {
+        if (pause_.off()) return;
         if (page_ == 0) { if (k == 0) ++resetReq_; else if (k == 1) page_ = 1; else if (k == 2) { page_ = 2; cursor_ = 0; } else if (k == 3) page_ = 3; }
         else if (page_ == 3) {
             if (k == 0 && !pactive_) {                            /* PROBE: free the gateway, read every channel once */
@@ -190,6 +199,10 @@ class TuningOwlFS : public bmw::PluginApp {
     template<int K> bool onFocus(const bmw::Parcel &) { focus_ = K; return true; }
     bool onVis(const bmw::Parcel &e) {
         bool vis; if (!e.readBool(vis)) return true;
+        return showVis(vis, true);
+    }
+    bool showVis(bool vis, bool entered) {
+        if (pause_.hold(vis, entered)) return true;
         if (vis == visible_) return true;
         visible_ = vis;
         if (vis) {
@@ -210,11 +223,11 @@ public:
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_);
         gauge_slots_reset(slot_, TR_DEFAULTS, (unsigned)TR_ROWS);
     }
-    virtual ~TuningOwlFS() { stopPoller(); pcancel_ = 0; if (pactive_) { pthread_join(ptid_, 0); pactive_ = false; } session_.hide(); }
-    virtual bool onFinalize() { stopPoller(); session_.hide(); return true; }
+    virtual ~TuningOwlFS() { pause_.destroy(); stopPoller(); pcancel_ = 0; if (pactive_) { pthread_join(ptid_, 0); pactive_ = false; } session_.hide(); }
+    virtual bool onFinalize() { pause_.finalize(); stopPoller(); session_.hide(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, true);
         stopPoller();
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;
@@ -232,10 +245,12 @@ public:
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_);
         resetReq_ = 0; visible_ = false; page_ = 0; focus_ = 0; cursor_ = 0;
         text(0u, "Tuning Owl FS: open to start.");
+        if (!pause_.off()) pauseStart();
         return true;                                  /* nothing runs until the page is visible */
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
         unsigned gen;
         if (!data.readUInt32(gen)) return false;

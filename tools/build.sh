@@ -40,7 +40,7 @@ CXXF="-fno-exceptions -fvisibility-inlines-hidden"
 # app -> cpp | C sources
 app_sources() {
   case "$1" in
-    HealthOwl)    CPP=libHealthOwl.cpp;    CS="hsfz_core.c health_data.c";;
+    HealthOwl)    CPP=libHealthOwl.cpp;    CS="hsfz_core.c health_data.c health_clear.c health_app.c";;   # package 34: clearing faults
     TuningOwl)    CPP=libTuningOwl.cpp;    CS="hsfz_core.c owl_values.c owl_read.c tuning_data.c gauge_prefs.c";;   # shared reader (package 29); tuning_data.c = DID probe only
     EngineDeck)    CPP=libEngineDeck.cpp;    CS="hsfz_core.c engine_data.c";;
     TrackDeck)     CPP=libTrackDeck.cpp;     CS="hsfz_core.c trackdeck_data.c gauge_prefs.c";;
@@ -56,14 +56,17 @@ app_sources() {
     SportOwl)     CPP=libSportOwl.cpp;     CS="hsfz_core.c sport_data.c";;
     # V2 full-screen line (the project notes): same data layers as the pilot + fs_session.h; needs fsrender beside it
     SportOwlFS)   CPP=libSportOwlFS.cpp;   CS="hsfz_core.c sport_data.c";;
-    HealthOwlFS)  CPP=libHealthOwlFS.cpp;  CS="hsfz_core.c health_data.c";;
+    HealthOwlFS)  CPP=libHealthOwlFS.cpp;  CS="hsfz_core.c health_data.c health_clear.c health_app.c";;
     TuningOwlFS)  CPP=libTuningOwlFS.cpp;  CS="hsfz_core.c owl_values.c owl_read.c tuning_data.c gauge_prefs.c";;   # shared reader (package 29); tuning_data.c = DID probe only
     XDriveOwlFS)      CPP=libXDriveOwlFS.cpp;      CS="hsfz_core.c xdrive_live.c xdrive_g30.c";;
     TrackOwlFS)   CPP=libTrackOwlFS.cpp;   CS="hsfz_core.c trackdeck_data.c trackdial_render.c trackdial_tables.c gauge_prefs.c";;
     EngineOwlFS)  CPP=libEngineOwlFS.cpp;  CS="hsfz_core.c engine_data.c engine_dial_render.c engine_dial_tables.c gauge_prefs.c";;
     DynoOwlFS)    CPP=libDynoOwlFS.cpp;    CS="hsfz_core.c owl_values.c owl_read.c dyno_rec.c dyno_app.c";;   # 2026-12-21: replaces EngineOwlFS (slot 136); dyno_app.c = page / key logic
+    LightOwlFS)   CPP=libLightOwlFS.cpp;   CS="hsfz_core.c light_app.c";;   # 2026-12-25: headlight test app (slot 137); all diagnostics in the separate program lightworker
     Calibration)   CPP=libCalibration.cpp;   CS="";;
     TapeProbe)     CPP=libTapeProbe.cpp;     CS="";;   # emulator-only test plugin, never staged or shipped
+    TouchProbe)    CPP=libTouchProbe.cpp;    CS="";;   # emulator-only (Light Owl touch study), never staged or shipped
+    PauseProbe)    CPP=libPauseProbe.cpp;    CS="";;   # emulator-only (package 34 page / touch study), never staged or shipped
     LayoutProbe)   CPP=libLayoutProbe.cpp;   CS="";;   # dev-only (emulator), not in ALL
     HeadlightAim)  CPP=libHeadlightAim.cpp;  CS="hsfz_core.c headlight_hsfz.c";;
     *) echo "unknown app: $1" >&2; return 1;;
@@ -103,10 +106,18 @@ build_bridge() {
   mkdir -p "$A/build/diagbridge/out"
   cp -f "$nout/diagbridge" "$A/build/diagbridge/out/diagbridge"
   # emulator-only variant with synthetic ECU data (never staged for the car; see diagbridge.c DIAGBRIDGE_DEMO)
-  CC -O2 -DDIAGBRIDGE_DEMO -I"$BSRC" -I"$BSRC/most"      "$BSRC/diagbridge.c" "$BSRC/most/most_link.c" "$BSRC/most/dsi_client.c" "$BSRC/most/most_proto.c" "$BSRC/most/dsi_bind.c"      -lm -lsocket -o "$nout/diagbridge-demo" 2>/dev/null && cp -f "$nout/diagbridge-demo" "$A/build/diagbridge/out/diagbridge-demo"
+  CC -O2 -DDIAGBRIDGE_DEMO -I"$BSRC" -I"$BSRC/most"      "$BSRC/diagbridge.c" "$BSRC/light_sim.c" "$BSRC/most/most_link.c" "$BSRC/most/dsi_client.c" "$BSRC/most/most_proto.c" "$BSRC/most/dsi_bind.c"      -lm -lsocket -o "$nout/diagbridge-demo" 2>/dev/null && cp -f "$nout/diagbridge-demo" "$A/build/diagbridge/out/diagbridge-demo"
   printf "[%-13s] OK  %7s B   needed=%s
 " diagbridge "$(stat -c %s "$nout/diagbridge")"     "$($RE -d "$nout/diagbridge" 2>/dev/null | awk '/NEEDED/{print $NF}' | tr '
 ' ' ')"
+}
+
+# Light Owl's diagnostics program (2026-12-25): lamp commands, standstill guard, timers. Ships beside libLightOwlFS.so only.
+build_lightworker() {
+  local nout="$NATIVE/out/lightworker"; mkdir -p "$nout"
+  CC -O2 -Wall -Wextra -I"$BSRC" "$BSRC/light_worker_main.c" "$BSRC/light_core.c" "$BSRC/hsfz_core.c" -lm -lsocket -o "$nout/lightworker" || { echo "[lightworker] BUILD FAILED"; return 1; }
+  mkdir -p "$A/build/lightworker/out"; cp -f "$nout/lightworker" "$A/build/lightworker/out/lightworker"
+  printf "[%-13s] OK  %7s B   needed=%s\n" lightworker "$(stat -c %s "$nout/lightworker")" "$($RE -d "$nout/lightworker" 2>/dev/null | awk '/NEEDED/{print $NF}' | tr '\n' ' ')"
 }
 
 # The V2 full-screen renderer (the project notes): a standalone QNX executable that owns a QNX Screen window and draws
@@ -114,10 +125,11 @@ build_bridge() {
 # libscreen.so.1 comes from the head-unit system dump (link input only; the car provides it at run time).
 build_fsrender() {
   local nout="$NATIVE/out/fsrender" fs="$NATIVE/fs" link="$NATIVE/link"; mkdir -p "$nout" "$fs" "$link"
+  python3 "$A/build/gen_fs_versions.py" || return 1      # per-app version labels from deploy/versions.json
   cp -f "$A/build/fs/"*.c "$A/build/fs/"*.h "$fs/" 2>/dev/null
   cp -f "$A/work/ext/idrive6-full/nbtevo-system-dump/sda0/lib/libscreen.so.1" "$link/libscreen.so" 2>/dev/null
   [ -f "$link/libscreen.so" ] || { echo "[fsrender] missing libscreen.so.1 link input"; return 1; }
-  CC -D_QNX_SOURCE -O2 -I"$fs" "$fs/fs_render_main.c" "$fs/fs_screens.c" "$fs/fs_draw.c" "$fs/fs_font_data.c" \
+  CC -D_QNX_SOURCE -O2 -I"$fs" "$fs/fs_render_main.c" "$fs/fs_screens.c" "$fs/fs_light.c" "$fs/fs_health.c" "$fs/fs_draw.c" "$fs/fs_font_data.c" \
      "$fs/fs_img_xdrive.c" "$fs/fs_img_logo.c" "$fs/fs_layer_manager.c" -L"$link" -lscreen -lsocket -Wl,--allow-shlib-undefined \
      -o "$nout/fsrender" || { echo "[fsrender] BUILD FAILED"; return 1; }
   mkdir -p "$A/build/fs/out"; cp -f "$nout/fsrender" "$A/build/fs/out/fsrender"
@@ -128,13 +140,14 @@ build_fsrender() {
 # 2026-11-30: EngineDeck TrackDeck EcoDeck SignalScout TyreDeck MHDMapSwitch are ARCHIVED (the project notes 13); still buildable by name.
 ALL="HealthOwl TuningOwl XDriveOwl ExhaustOwl LaunchOwl TrackOwl SportOwl Calibration HeadlightAim"   # EngineOwl (retired 2026-12-04) is still buildable by name
 # V2 full-screen line (the project notes); built with `build.sh $FS fsrender`
-FS="TuningOwlFS HealthOwlFS XDriveOwlFS SportOwlFS TrackOwlFS DynoOwlFS"   # 2026-12-21: DynoOwlFS replaces EngineOwlFS (still buildable by name)
+FS="TuningOwlFS HealthOwlFS XDriveOwlFS SportOwlFS TrackOwlFS DynoOwlFS LightOwlFS lightworker"   # 2026-12-21: DynoOwlFS replaces EngineOwlFS (still buildable by name)
 echo "QNX_HOST=$QNX_HOST  NATIVE=$NATIVE"
 qcc -V >/dev/null 2>&1 || { echo "qcc not found/licensed -- check QNX_HOST/PATH + license"; exit 1; }
 rc=0
 for app in ${@:-$ALL diagbridge}; do
   if [ "$app" = diagbridge ]; then build_bridge || rc=1
   elif [ "$app" = fsrender ]; then build_fsrender || rc=1
+  elif [ "$app" = lightworker ]; then build_lightworker || rc=1
   else build_app "$app" || rc=1; fi
 done
 echo "build.sh done (rc=$rc)"

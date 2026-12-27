@@ -11,6 +11,8 @@
  * them, but its payload format is NOT verified, so it is only SHOWN RAW in the status line (model 55) for a
  * photo at the car — it does not drive the dot yet. */
 #include "plugin_factory.h"
+#define OWP_APP_SPORTOWL
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "hsfz_core.h"
 #include "gw_resolve.h"
 #include "sport_data.h"
@@ -45,6 +47,11 @@ extern "C" void *sport_thread(void *arg) {
 }  // namespace
 
 class SportOwl : public bmw::PluginApp {
+    friend class OwlPauseUi<SportOwl>;
+    OwlPauseUi<SportOwl> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); cdsSubscribe(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() { showVis(true, false); }
+    void pauseRestored() {  }
     pthread_t tid_;
     bool active_;
     volatile sig_atomic_t cancel_;
@@ -172,6 +179,7 @@ class SportOwl : public bmw::PluginApp {
     }
 
     bool startPoller() {
+        if (pause_.off()) return false;
         if (active_) return true;
         PollCtx *c = new PollCtx;
         memset(c, 0, sizeof *c);
@@ -189,9 +197,14 @@ class SportOwl : public bmw::PluginApp {
     }
 
     bool onReset(const bmw::Parcel &) { ++resetReq_; return true; }
+    bool onEnter(const bmw::Parcel &e) { bool vis; if (!e.readBool(vis)) return true; return showVis(vis, true); }
     /* HMI visibility (event 11): poll only while the page is on screen (same pattern as the other apps). */
     bool onVis(const bmw::Parcel &e) {
         bool vis; if (!e.readBool(vis)) return true;
+        return showVis(vis, false);
+    }
+    bool showVis(bool vis, bool entered) {
+        if (pause_.hold(vis, entered)) return true;
         if (vis == visible_) return true;
         visible_ = vis;
         if (vis) { if (!active_) { loadScales(); scaleImg_[0] = scaleImg_[1] = scaleImg_[2] = 0; startPoller(); render(); postPoll(); } }
@@ -207,25 +220,27 @@ public:
         memset(&frame_, 0, sizeof frame_);
         memset(img_, 0, sizeof img_); memset(txt_, 0, sizeof txt_); cdsRaw_[0] = 0;
     }
-    virtual ~SportOwl() { stopPoller(); cdsUnsubscribe(); }
-    virtual bool onFinalize() { stopPoller(); cdsUnsubscribe(); return true; }
+    virtual ~SportOwl() { pause_.destroy(); stopPoller(); cdsUnsubscribe(); }
+    virtual bool onFinalize() { pause_.finalize(); stopPoller(); cdsUnsubscribe(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, false);
         stopPoller();
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;
         a.m_exec = &Action::execImpl<SportOwl, &SportOwl::onReset>; addHandler(23u, a);
-        a.m_exec = &Action::execImpl<SportOwl, &SportOwl::onVis>;   addHandler(100u, 11u, a); addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
+        a.m_exec = &Action::execImpl<SportOwl, &SportOwl::onVis>;   addHandler(100u, 11u, a);
+        a.m_exec = &Action::execImpl<SportOwl, &SportOwl::onEnter>; addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
         memset(&frame_, 0, sizeof frame_);
         memset(img_, 0, sizeof img_); memset(txt_, 0, sizeof txt_); cdsRaw_[0] = 0;
         resetReq_ = 0; visible_ = false;
-        cdsSubscribe();
         render();           /* reading starts when the page is entered or shown, not at iDrive start */
+        if (!pause_.off()) pauseStart();
         return true;
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
         unsigned gen;
         if (!data.readUInt32(gen)) return false;

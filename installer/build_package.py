@@ -74,7 +74,11 @@ Good to know
   - To look at the page without a car, start it with --demo (see Start).
   - The page talks only to this computer and to the head unit. Nothing is sent to the internet.
 %(notes)s
-Apps that can send a command to the car (only when you press their button): xDrive Owl and Exhaust Owl.
+If the apps show "Our apps are paused": iDrive restarted three times within a minute each. Press Resume, or let iDrive run for
+more than a minute, or press End the pause in step 2 of the page. Install all OwlDrive apps of this package together.
+
+Apps that can send a command to the car (only when you press their button): Health Owl (clearing faults, only standing in Park),
+xDrive Owl and Exhaust Owl.
 Everything else only reads.
 """
 START = {

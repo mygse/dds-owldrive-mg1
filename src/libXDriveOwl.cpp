@@ -8,6 +8,8 @@
  * Model 50 = status/result (Richtext). WRITE app (DSC) — at-car execution is user-gated.
  */
 #include "plugin_factory.h"
+#define OWP_APP_XDRIVEOWL
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "diagnostic_gateway.h"   /* DiagnosticGateway */
 #include "hsfz_core.h"            /* hsfz_set_cancel */
 #include "xdrive_g30.h"          /* xdrive_g30_run, XDRIVE_ACTION_* */
@@ -71,6 +73,11 @@ extern "C" void *xdrive_live_thread(void *arg) {
 }  // namespace
 
 class XDriveOwlApp : public bmw::PluginApp {
+    friend class OwlPauseUi<XDriveOwlApp>;
+    OwlPauseUi<XDriveOwlApp> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() {  }
+    void pauseRestored() {  }
     pthread_t tid_;
     bool active_;
     int pipe_;
@@ -103,6 +110,7 @@ class XDriveOwlApp : public bmw::PluginApp {
     }
 
     bool runWorker(int action, unsigned value) {
+        if (pause_.off()) return true;
         if (active_ || pipe_ >= 0) return true;          /* one request at a time */
         ++generation_;
         int channel[2];
@@ -148,6 +156,7 @@ class XDriveOwlApp : public bmw::PluginApp {
         post(bmw::Message(kDataUpdateMessage, d), kLiveUiMs);
     }
     bool startLive() {
+        if (pause_.off()) return false;
         if (live_on_) return true;
         const DiagnosticGateway gw(kGatewayFile);
         LiveCtx* c = new LiveCtx; memset(c, 0, sizeof *c);
@@ -206,6 +215,9 @@ class XDriveOwlApp : public bmw::PluginApp {
         return true;
     }
 
+    bool onPage1(const bmw::Parcel& e)  { bool v; if (e.readBool(v)) pause_.hold(v, true);  return true; }
+    bool onPage11(const bmw::Parcel& e) { bool v; if (e.readBool(v)) pause_.hold(v, false); return true; }
+
 public:
     XDriveOwlApp(bmw::IDispatcher& d, bmw::BasicString<char> name, unsigned maj, unsigned min,
                      bmw::RHMIInterfaceVersion v, const bmw::Bundle& cfg, const bmw::Bundle& res)
@@ -215,23 +227,27 @@ public:
         memset(&lframe_, 0, sizeof lframe_);
         lmode_[0] = lrpm_[0] = lfront_[0] = lpct_[0] = lrear_[0] = lrearnm_[0] = lgear_[0] = lspeed_[0] = 0; lshaft_ = 0u; lrearimg_ = 0u;
     }
-    virtual ~XDriveOwlApp() { stopWorker(); stopLive(); }
-    virtual bool onFinalize() { stopWorker(); stopLive(); return true; }
+    virtual ~XDriveOwlApp() { pause_.destroy(); stopWorker(); stopLive(); }
+    virtual bool onFinalize() { pause_.finalize(); stopWorker(); stopLive(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, false);
         stopWorker(); stopLive();
         typedef bmw::Delegate<bool, const bmw::Parcel&> Action;
         Action a; a.m_obj = this;
+        a.m_exec = &Action::execImpl<XDriveOwlApp, &XDriveOwlApp::onPage1>;  addHandler(100u, 1u, a);
+        a.m_exec = &Action::execImpl<XDriveOwlApp, &XDriveOwlApp::onPage11>; addHandler(100u, 11u, a);
         a.m_exec = &Action::execImpl<XDriveOwlApp, &XDriveOwlApp::doRead>; addHandler(21u, a);
         a.m_exec = &Action::execImpl<XDriveOwlApp, &XDriveOwlApp::doRwd>;  addHandler(22u, a);
         a.m_exec = &Action::execImpl<XDriveOwlApp, &XDriveOwlApp::doAwd>;  addHandler(23u, a);
         a.m_exec = &Action::execImpl<XDriveOwlApp, &XDriveOwlApp::onLiveVis>; addHandler(103u, 11u, a);  /* live screen visibility */
         status("");
+        if (!pause_.off()) pauseStart();
         return true;
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel& data) {
+        if (pause_.message(key, data)) return true;
         if (key == kLivePoll) {                       /* live monitor tick */
             unsigned lg;
             if (!data.readUInt32(lg)) return false;

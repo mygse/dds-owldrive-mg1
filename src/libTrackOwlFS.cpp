@@ -3,6 +3,8 @@
  * are the ones chosen in the pilot app (its gauges.prefs). Template = libSportOwlFS.cpp: fsrender session +
  * plain RHMI fallback text (models 50-52). */
 #include "plugin_factory.h"
+#define OWP_APP_TRACKOWLFS
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "gw_resolve.h"
 #include "trackdeck_data.h"
 #include "trackdial_render.h"
@@ -40,6 +42,11 @@ void valunit(char *dst, const char *txt) {
 }  // namespace
 
 class TrackOwlFS : public bmw::PluginApp {
+    friend class OwlPauseUi<TrackOwlFS>;
+    OwlPauseUi<TrackOwlFS> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() { showVis(true, true); }
+    void pauseRestored() {  }
     pthread_t tid_;
     bool active_, visible_;
     volatile sig_atomic_t cancel_, resetReq_;
@@ -86,6 +93,7 @@ class TrackOwlFS : public bmw::PluginApp {
         if (!f.connected) text(0u, "Gateway: connecting...");
     }
     bool startPoller() {
+        if (pause_.off()) return false;
         if (active_) return true;
         PollCtx *c = new PollCtx; memset(c, 0, sizeof *c);
         gw_resolve(kGatewayFile, c->host);
@@ -101,6 +109,7 @@ class TrackOwlFS : public bmw::PluginApp {
         if (active_) { pthread_join(tid_, 0); active_ = false; }
     }
     void key(int k) {
+        if (pause_.off()) return;
         if (page_ == 0) { if (k == 0) { ++resetReq_; memset(peak_, 0, sizeof peak_); } else if (k == 1) { page_ = 1; cursor_ = 0; }
                           else if (k == 2) { colour_ = colour_ + 1 >= 6 ? 0 : colour_ + 1; unsigned char c = (unsigned char)colour_;
                                              gauge_prefs_save("/var/opt/hmi/data/ID5/Plugins/TrackOwlFS/colour.prefs", &c, 1u); } }
@@ -116,6 +125,10 @@ class TrackOwlFS : public bmw::PluginApp {
     template<int K> bool onFocus(const bmw::Parcel &) { focus_ = K; return true; }
     bool onVis(const bmw::Parcel &e) {
         bool vis; if (!e.readBool(vis)) return true;
+        return showVis(vis, true);
+    }
+    bool showVis(bool vis, bool entered) {
+        if (pause_.hold(vis, entered)) return true;
         if (vis == visible_) return true;
         visible_ = vis;
         if (vis) {
@@ -136,10 +149,10 @@ public:
         gauge_slots_reset(slot_, TD_DEFAULTS, (unsigned)TD_TILES);
         memset(peak_, 0, sizeof peak_);
     }
-    virtual ~TrackOwlFS() { stopPoller(); session_.hide(); }
-    virtual bool onFinalize() { stopPoller(); session_.hide(); return true; }
+    virtual ~TrackOwlFS() { pause_.destroy(); stopPoller(); session_.hide(); }
+    virtual bool onFinalize() { pause_.finalize(); stopPoller(); session_.hide(); return true; }
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, true);
         stopPoller();
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;
@@ -153,9 +166,11 @@ public:
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_);
         resetReq_ = 0; visible_ = false; page_ = 0; focus_ = 0; cursor_ = 0;
         text(0u, "Track Owl FS: open to start.");
+        if (!pause_.off()) pauseStart();
         return true;
     }
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
         unsigned gen;
         if (!data.readUInt32(gen)) return false;

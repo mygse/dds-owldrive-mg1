@@ -3,6 +3,7 @@
  * reset counter part-way, then prints the frame for the harness to assert. Host only (gcc + pthread).
  *   --want M --want-tgt M --extras M --secs S [--reset-at S] [--want2 M --switch-at S]  (masks: decimal or 0x..)
  * Also self-checks the value catalogue (owl_values.c): every row filled, short names <= 9, ov_format / ov_step. */
+#define _DEFAULT_SOURCE   /* usleep */
 #include "owl_read.h"
 #include <pthread.h>
 #include <signal.h>
@@ -69,10 +70,21 @@ static int catalogue_check(void) {
     return ok;
 }
 
+/* --trace: one line every 100 ms (time, connected, fresh bits), for the dropout test (tools/test_owl_dropout_gateway.py) */
+static void trace(unsigned secs) {
+    unsigned k;
+    for (k = 0; k < secs * 10u; ++k) {
+        unsigned s, c, fr; long rpm, tr, afr;
+        usleep(100000);
+        do { s = F.seq; c = (unsigned)F.connected; fr = F.fresh; rpm = F.val[OV_RPM]; tr = F.val[OV_TRANS]; afr = F.val[OV_AFR]; } while ((s & 1u) || s != F.seq);
+        printf("trace ms=%u connected=%u fresh=%u rpm=%ld trans=%ld afr=%ld\n", (k + 1u) * 100u, c, fr, rpm, tr, afr);
+    }
+}
+
 static unsigned num(const char *s) { return (unsigned)strtoul(s, 0, 0); }
 
 int main(int argc, char **argv) {
-    const char *host = "127.0.0.1"; unsigned port = 0, secs = 4, reset_at = 0, switch_at = 0, w2 = 0; int i, has_w2 = 0;
+    const char *host = "127.0.0.1"; unsigned port = 0, secs = 4, reset_at = 0, switch_at = 0, w2 = 0; int i, has_w2 = 0, tr = 0;
     pthread_t t;
     for (i = 1; i < argc; ++i) {
         if      (!strcmp(argv[i], "--host") && i + 1 < argc) host = argv[++i];
@@ -83,6 +95,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--want-tgt") && i + 1 < argc) want_tgt = num(argv[++i]);
         else if (!strcmp(argv[i], "--extras") && i + 1 < argc) extras = num(argv[++i]);
         else if (!strcmp(argv[i], "--want2") && i + 1 < argc) { w2 = num(argv[++i]); has_w2 = 1; }
+        else if (!strcmp(argv[i], "--trace")) tr = 1;
         else if (!strcmp(argv[i], "--switch-at") && i + 1 < argc) switch_at = num(argv[++i]);
     }
     printf("cat cat_ok=%d\n", catalogue_check());
@@ -90,7 +103,8 @@ int main(int argc, char **argv) {
     strncpy(HOST, host, sizeof HOST - 1); PORT = port;
     memset(&F, 0, sizeof F);
     if (pthread_create(&t, 0, th, 0)) { puts("thread fail"); return 1; }
-    { unsigned el = 0;
+    if (tr) trace(secs);
+    else { unsigned el = 0;
       while (el < secs) {
           sleep(1); ++el;
           if (reset_at && el == reset_at) { snap("pre"); reset_req++; }

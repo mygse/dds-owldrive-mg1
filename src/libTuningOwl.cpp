@@ -16,6 +16,8 @@
  *   62 change value · 63 move up · 64 move down · 65 defaults. (24/27/30 are page jumps in the XML.)
  * All values SGBD-authoritative but car-UNVERIFIED until model 50 reports "verified". Integer/fixed-point. */
 #include "plugin_factory.h"
+#define OWP_APP_TUNINGOWL
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "hsfz_core.h"
 #include "report_pager.h"
 #include "gw_resolve.h"
@@ -105,6 +107,11 @@ void fxnum(char *b, unsigned n, int v, int scale) {
 }  // namespace
 
 class TuningOwl : public bmw::PluginApp {
+    friend class OwlPauseUi<TuningOwl>;
+    OwlPauseUi<TuningOwl> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); cdsSubscribe(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() { showVis(true, 1u, false); }
+    void pauseRestored() {  }
     pthread_t tid_;
     bool active_;
     volatile sig_atomic_t cancel_;
@@ -180,6 +187,10 @@ class TuningOwl : public bmw::PluginApp {
      * Proven pattern from the shipped BoostDeck/ShiftDeck/RoadJet (addHandler(state,11,...) + readBool). */
     bool onVis(const bmw::Parcel &e, unsigned bit) {
         bool vis; if (!e.readBool(vis)) return true;
+        return showVis(vis, bit, false);
+    }
+    bool showVis(bool vis, unsigned bit, bool entered) {
+        if (bit == 1u && pause_.hold(vis, entered)) return true;
         unsigned nm = vis ? (visMask_ | bit) : (visMask_ & ~bit);
         if (nm == visMask_) return true;
         visMask_ = nm;
@@ -188,6 +199,7 @@ class TuningOwl : public bmw::PluginApp {
         else stopPoller();
         return true;
     }
+    bool onEnterMain(const bmw::Parcel &e) { bool vis; if (!e.readBool(vis)) return true; return showVis(vis, 1u, true); }
     bool onVisMain(const bmw::Parcel &e) { return onVis(e, 1u); }   /* "Tuning" page, hmiState 100 */
     bool onVisMore(const bmw::Parcel &e) { return onVis(e, 2u); }   /* "Knock" sub-page, hmiState 101 */
 
@@ -327,6 +339,7 @@ class TuningOwl : public bmw::PluginApp {
     }
 
     bool startPoller() {
+        if (pause_.off()) return false;
         if (active_) return true;
         PollCtx *c = new PollCtx;
         memset(c, 0, sizeof *c);
@@ -354,6 +367,7 @@ class TuningOwl : public bmw::PluginApp {
     /* "Probe" button (raAction 26): pause the live poller to free the gateway+42861 lease, fire each DID
        once, show the raw reply / NRC per channel, then resume live polling. No writes. */
     bool doProbe(const bmw::Parcel &) {
+        if (pause_.off()) return true;
         if (dactive_ || dpipe_ >= 0) return true;        /* one probe at a time */
         stopPoller();
         ++dgen_;
@@ -386,11 +400,11 @@ public:
         memset(colTxt_, 0x7f, sizeof colTxt_);   /* force the first send */
         gauge_slots_reset(slot_, TR_DEFAULTS, (unsigned)TR_ROWS);
     }
-    virtual ~TuningOwl() { stopDbg(); stopPoller(); cdsUnsubscribe(); }
-    virtual bool onFinalize() { stopDbg(); stopPoller(); cdsUnsubscribe(); return true; }
+    virtual ~TuningOwl() { pause_.destroy(); stopDbg(); stopPoller(); cdsUnsubscribe(); }
+    virtual bool onFinalize() { pause_.finalize(); stopDbg(); stopPoller(); cdsUnsubscribe(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, false);
         stopPoller(); stopDbg();
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;
@@ -405,7 +419,8 @@ public:
         a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::cfgDown>;       addHandler(64u, a);
         a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::cfgReset>;      addHandler(65u, a);
         /* visibility (event 11) on the Tuning page + the Knock sub-page -> pause polling when off-screen */
-        a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::onVisMain>; addHandler(100u, 11u, a); addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
+        a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::onVisMain>; addHandler(100u, 11u, a);
+        a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::onEnterMain>; addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
         a.m_exec = &Action::execImpl<TuningOwl, &TuningOwl::onVisMore>; addHandler(101u, 11u, a); addHandler(101u, 1u, a);   /* 11 = shown, 1 = entered */
         memset(&frame_, 0, sizeof frame_);
         resetReq_ = 0;
@@ -418,12 +433,14 @@ public:
         showNames();
         showCfg("Pick a row, then change its value or move it.");
         set(95u, "Press Probe to read every channel once (read-only).");
-        cdsSubscribe();     /* cable-free coolant/oil fallback (engine.temperature push) */
+        /* cdsSubscribe() is in pauseStart(): cable-free coolant/oil fallback (engine.temperature push) */
         render();           /* reading starts when the page is entered or shown, not at iDrive start */
+        if (!pause_.off()) pauseStart();
         return true;
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
         if (key == kProbe) {
             unsigned gen;
             if (!data.readUInt32(gen)) return false;

@@ -68,6 +68,7 @@ check("unsafe folder names are dropped", call("/api/run", {"action": "apply", "a
 check("restore of something that is not a saved copy refused", call("/api/run", {"action": "restore", "items": [{"session": "..", "name": "apps"}]})[0] == 400)
 
 ok, text = job({"action": "check", "apps": []})
+FIRST = text
 inv = on_car(text)
 check("check passes the framework gate and writes nothing", ok and "framework gate: OK" in text and "(no changes made)" in text)
 check("check identifies firmware, framework and screen", "firmware: K17052I" in text and "screen: 1440x540" in text and "the version these apps were built and tested on" in text)
@@ -95,6 +96,7 @@ check("slot outside the allowed range is refused", not job({"action": "apply", "
 ok, text = job({"action": "apply", "apps": ["SportOwl", "TrackOwl"], "slots": {"SportOwl": 150, "TrackOwl": 150}})
 check("two of ours on one slot is refused", not ok and "TrackOwl" in text and "(both being installed) both use menu slot 150" in text and "verified)" not in text)
 ok, text = job({"action": "apply", "apps": ["SportOwl"], "slots": {"SportOwl": 150}})
+OLDER = text
 inv3 = on_car(job({"action": "check", "apps": []})[1])
 check("our app installs on the chosen slot beside the other app", ok and "menu slot: SportOwl uses 150 instead of its default 127" in text
       and inv3.get("SportOwl") == (apps["SportOwl"]["version"], "150") and inv3.get("ShiftDeck") == ("-", "127"), str(inv3.get("SportOwl")))
@@ -102,6 +104,7 @@ ok, text = job({"action": "apply", "apps": [], "remove": ["SportOwl"]})
 check("and can be removed again", ok and "removed          SportOwl" in text)
 
 ok, text = job({"action": "apply", "apps": ["HealthOwl", "TuningOwl", "XDriveOwl", "SportOwl"], "remove": ["ShiftDeck", "EngineDeck"]})
+MIXED = text
 check("mixed apply succeeds", ok and "Done. 4 app(s)" in text and text.count("verified)") == 4)
 check("foreign app removed only after a copy was saved", text.index("saved a copy     ShiftDeck") < text.index("removed          ShiftDeck"))
 check("retired app of ours removed without a copy", "removed          EngineDeck" in text and "saved a copy     EngineDeck" not in text)
@@ -170,6 +173,22 @@ ok, text = job({"action": "probe"})
 check("link test without a car program says NOT TESTED, never a failed link", ok and "NOT TESTED" in text and "did not come up" not in text)
 ok, text = job({"action": "fs-log"})
 check("log tool runs", ok and "no fsrender.log yet" in text)
+
+# ---- pause after repeated restarts, BMW's crash counter, mixed packages (package 34) ----
+for d in (os.path.join("..", "build", "deploy"), "."):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), d))
+import car_install as ci
+check("first check: the demo head unit is paused (counted 3), BMW's counter shown as inferred", "self-pause: paused | counted=3 | limit=3 | file=ok" in FIRST and "BMW crash counter: 15 | limit=30" in FIRST and "inferred" in FIRST)
+check("installing and removing sets our counter to 0", "restart counter of our apps set to 0" in MIXED and "self-pause: running | counted=0" in job({"action": "check", "apps": []})[1])
+ok, text = job({"action": "pause-reset"})
+check("End the pause writes a zero record", ok and "restart counter of our apps set to 0 (asked for by you)" in text)
+check("a head unit with an older app of ours that is not ticked: warning", "WARNING: from an older package and not being updated: TuningOwl" in OLDER, OLDER[-500:])
+r3 = ci.pause_record(3)
+check("counter record: only exact records count", ci.pause_decode(r3) == (3, 0) and ci.pause_decode(r3[:-1]) is None and ci.pause_decode(r3.replace(b" 3 ", b" 2 ")) is None and ci.pause_decode(b"") is None and all(ci.pause_decode(ci.pause_record(c, n)) == (c, n) for c in range(6) for n in (0, 1)))
+real = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "work", "ext", "idrive6-full", "nbtevo-system-dump", "sda1", *ci.CRASH_FILE.split("/"))
+if os.path.isfile(real):
+    d = open(real, "rb").read(); e = bytearray(d); e[0x9E + 7] = 25; big = bytearray(d); big[0x9E + 8] = 9
+    check("BMW's file: the one real copy gives 0, a value is read, every cut and every odd value is unknown", ci.crash_decode(d) == 0 and ci.crash_decode(bytes(e)) == 25 and ci.crash_decode(bytes(big)) is None and all(ci.crash_decode(d[:i]) is None for i in range(len(d))) and ci.crash_decode(b"\0" * 191) is None)
 
 print("\n%s" % ("ALL PASSED" if not fails else "%d FAILED" % fails))
 sys.exit(1 if fails else 0)

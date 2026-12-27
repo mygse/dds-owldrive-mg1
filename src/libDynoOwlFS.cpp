@@ -5,6 +5,8 @@
  * Page / key / recording logic = dyno_app.c (host-tested), recorder = dyno_rec.c, drawing = fsrender (fs_screens.c).
  * Template = libTuningOwlFS.cpp: fsrender session + plain RHMI fallback text (models 50-52) + five invisible buttons. */
 #include "plugin_factory.h"
+#define OWP_APP_DYNOOWLFS
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "gw_resolve.h"
 #include "owl_read.h"
 #include "dyno_app.h"
@@ -36,6 +38,11 @@ extern "C" void *dynofs_thread(void *arg) {
 }  // namespace
 
 class DynoOwlFS : public bmw::PluginApp {
+    friend class OwlPauseUi<DynoOwlFS>;
+    OwlPauseUi<DynoOwlFS> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() { showVis(true, true); }
+    void pauseRestored() {  }
     pthread_t tid_;
     bool active_, visible_, inited_;
     volatile sig_atomic_t cancel_;
@@ -64,7 +71,7 @@ class DynoOwlFS : public bmw::PluginApp {
         bmw::Parcel d; d.writeUInt32(kPoll); d.writeUInt32(generation_);
         post(bmw::Message(kDataUpdateMessage, d), busy() ? kUiFastMs : kUiSlowMs);
     }
-    void updateWant() { unsigned w, t; da_want(&app_, &w, &t); want_ = w; wantTgt_ = t; extras_ = 0u; }
+    void updateWant() { unsigned w, t; da_want(&app_, &w, &t); want_ = w; wantTgt_ = t; extras_ = OWL_X_STRICT; }   /* a held reading would be a wrong point in a run */
 
     void render(bool fromFrame) {
         owl_frame f = snapshot();
@@ -96,6 +103,7 @@ class DynoOwlFS : public bmw::PluginApp {
     }
 
     bool startPoller() {
+        if (pause_.off()) return false;
         if (active_) return true;
         PollCtx *c = new PollCtx; memset(c, 0, sizeof *c);
         gw_resolve(kGatewayFile, c->host);
@@ -121,6 +129,10 @@ class DynoOwlFS : public bmw::PluginApp {
     template<int K> bool onFocus(const bmw::Parcel &) { focus_ = K; return true; }
     bool onVis(const bmw::Parcel &e) {
         bool vis; if (!e.readBool(vis)) return true;
+        return showVis(vis, true);
+    }
+    bool showVis(bool vis, bool entered) {
+        if (pause_.hold(vis, entered)) return true;
         if (vis == visible_) return true;
         visible_ = vis;
         if (vis) {
@@ -145,11 +157,11 @@ public:
           generation_(0), seq_(0), focus_(0) {
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_); memset(&app_, 0, sizeof app_);
     }
-    virtual ~DynoOwlFS() { stopPoller(); session_.hide(); }
-    virtual bool onFinalize() { stopPoller(); session_.hide(); return true; }
+    virtual ~DynoOwlFS() { pause_.destroy(); stopPoller(); session_.hide(); }
+    virtual bool onFinalize() { pause_.finalize(); stopPoller(); session_.hide(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, true);
         stopPoller();
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;
@@ -167,10 +179,12 @@ public:
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_);
         visible_ = false; focus_ = 0;
         text(0u, "Dyno Owl: open to start.");
+        if (!pause_.off()) pauseStart();
         return true;                                  /* nothing runs until the page is visible */
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
         unsigned gen;
         if (!data.readUInt32(gen)) return false;

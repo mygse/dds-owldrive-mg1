@@ -1,14 +1,17 @@
-/* HealthOwl — NBT Evo HMI plugin (bmw::PluginApp). READ-ONLY multi-module fault scanner. A "Scan"
- * button runs health_scan_run() on a worker thread (in-process HSFZ, UDS 19 02) and shows the report.
- * No writes, no clear (clearing codes is a gated write — not in this app). Reuses the HeadlightAim
- * thread/pipe/poll structure. */
+/* HealthOwl - NBT Evo HMI plugin (bmw::PluginApp): fault scanner over BMW's menu page. A scan button runs health_scan_run() on a
+ * worker thread (UDS 19 02) and shows the report, seven lines per page. Since package 34 the pages 101 to 103 clear fault memories
+ * (14 FF FF FF, one unit at a time, standing in Park only): page logic and texts = health_app.c (hm_*), requests =
+ * health_data.c / health_clear.c on a second worker. During a run both buttons do nothing; leaving the page stops after the unit in work. */
 #include "plugin_factory.h"
+#define OWP_APP_HEALTHOWL
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "hsfz_core.h"
 #include "diagnostic_gateway.h"
-#include "health_data.h"
+#include "health_app.h"
 #include "gw_lease.h"            /* 42861 gateway lease: coexist with the inotbarnacle apps */
 #include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdio.h>
@@ -17,6 +20,7 @@
 
 namespace {
 const unsigned kPoll = 0x484C5448u;          /* "HLTH" */
+const unsigned kRun = 0x484C5243u;           /* "HLRC": pages 101..103 */
 const unsigned kDataUpdateMessage = 0x40000003u;
 const unsigned kGatewayPort = 6801u;
 /* Measured in BMW's real HMI (IDEmu render of HmiMain3D, 2026-11-30, the project notes 9d/9e): a Richtext label
@@ -50,9 +54,25 @@ extern "C" void *health_thread(void *arg) {
     delete c;
     return 0;
 }
+struct RunCtx { char host[16]; unsigned port; health_session *ses; health_result *res; };
+/* holds the diagnostic lock from the confirm page to the end of the new scan, so no other app of ours mixes in */
+extern "C" void *health_session_thread(void *arg) {
+    RunCtx *c = static_cast<RunCtx *>(arg);
+    int lock = -1;
+    while (c->ses->alive && !c->ses->stop && (lock = gw_reserve()) < 0) poll(0, 0, 300);       /* the other app is asked to let go */
+    if (lock >= 0) { health_session_run(c->host, c->port, c->ses, c->res); close(lock); }
+    c->ses->done = 1;
+    delete c;
+    return 0;
+}
 }  // namespace
 
 class HealthOwl : public bmw::PluginApp {
+    friend class OwlPauseUi<HealthOwl>;
+    OwlPauseUi<HealthOwl> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); }      /* the cable-free link is opened once at iDrive start; not during a pause */
+    void pauseEnter() {}
+    void pauseRestored() {}
     pthread_t tid_;
     bool active_;
     int pipe_;
@@ -61,6 +81,16 @@ class HealthOwl : public bmw::PluginApp {
     enum { RESULT_CAP = 6144 };
     char result_[RESULT_CAP];
     size_t used_;
+    /* ---- clearing ---- */
+    health_result res_;
+    health_session ses_;
+    health_app app_;
+    signed char present_[HS_ECUS];
+    pthread_t stid_;
+    bool sactive_;
+    int cur_, fullScan_;                     /* open page 101..103, 0 = none of them; kind of the running / last scan */
+    unsigned rgen_;
+    char shown_[3][HM_TEXT];                 /* last text sent to models 51..53 */
     int page_;                               /* current report page (paginated scroll via Prev/Next) */
 
     void status(const char *v) { updateModel(50u, bmw::BasicString<char>(v)); }
@@ -69,7 +99,7 @@ class HealthOwl : public bmw::PluginApp {
      * The report (23 ECUs) can be far longer than the on-screen label, and the label does not scroll,
      * so Prev/Next page through it. page_ is clamped to [0, pages-1]. */
     void showPage() {
-        if (!used_) { status("Primary scan: the main units. Full scan: all (read-only)."); return; }
+        if (!used_) { status("Primary scan: the main units. Full scan: all."); return; }
         int total = 1, i;
         for (i = 0; i < (int)used_; ++i) if (result_[i] == '\n') ++total;
         int pages = (total + (LINES_PER_PAGE - 1)) / LINES_PER_PAGE;   /* literal divisor */
@@ -111,6 +141,66 @@ class HealthOwl : public bmw::PluginApp {
     bool doPrev(const bmw::Parcel &) { if (page_ > 0) --page_; showPage(); return true; }
     bool doNext(const bmw::Parcel &) { ++page_; showPage(); return true; }   /* showPage clamps the top */
 
+    static uint32_t now() { return (uint32_t)hsfz_mono_ms(); }
+    bool scanning() const { return active_ || pipe_ >= 0; }
+    void closeSession() { ses_.alive = 0; if (sactive_) { pthread_join(stid_, 0); sactive_ = false; } }
+    void openSession() {
+        if (scanning() || sactive_ || pause_.off()) return;
+        const DiagnosticGateway gw(kGatewayFile);
+        RunCtx *c = new RunCtx; memset(c, 0, sizeof *c);
+        strncpy(c->host, gw.host(), sizeof c->host - 1);
+        c->port = kGatewayPort; c->ses = &ses_; c->res = &res_;
+        memset(&ses_, 0, sizeof ses_); ses_.alive = 1; ses_.speed = -1; ses_.guard = HG_UNREADABLE;
+        hc_prepare(&ses_.run, app_.units, app_.n, res_.count);
+        if (pthread_create(&stid_, 0, health_session_thread, c) != 0) { delete c; ses_.done = 1; return; }
+        sactive_ = true;
+    }
+    void postRun() {
+        bmw::Parcel d; d.writeUInt32(kRun); d.writeUInt32(rgen_);
+        post(bmw::Message(kDataUpdateMessage, d), 200u);
+    }
+    void say(unsigned k, const char *v) {
+        if (strncmp(shown_[k], v, sizeof shown_[k]) != 0) { updateModel(51u + k, bmw::BasicString<char>(v)); strncpy(shown_[k], v, sizeof shown_[k] - 1); shown_[k][sizeof shown_[k] - 1] = 0; }
+    }
+    /* workers and texts of the clear pages */
+    void step() {
+        char b[HM_TEXT];
+        if (sactive_ && ses_.done) {
+            pthread_join(stid_, 0); sactive_ = false;
+            if (ses_.run.scan_n > 0 && !scanning()) {                    /* the main page shows the new scan */
+                health_report(&res_, fullScan_, result_, sizeof result_);
+                used_ = strlen(result_); while (used_ && result_[used_ - 1] == '\n') result_[--used_] = 0;
+                wrapReport(); page_ = 0; showPage();
+            }
+        }
+        ha_tick(&app_, now(), scanning(), sactive_);
+        const int t = ha_todo(&app_);
+        if (t & HA_DO_CLOSE) closeSession();
+        if (t & HA_DO_STOP) ses_.stop = 1;
+        if (t & HA_DO_OPEN) openSession();
+        if (t & HA_DO_AGAIN) ses_.again = 1;
+        if ((t & HA_DO_GO) && sactive_) ses_.go = 1;
+        if (t) ha_tick(&app_, now(), scanning(), sactive_);
+        if (cur_ == HM_P_CHOOSE) { hm_choose(&app_, b); say(0u, b); }
+        else if (cur_ == HM_P_ONE || cur_ == HM_P_ALL) { hm_confirm(&app_, b); say(cur_ == HM_P_ONE ? 1u : 2u, b); }
+    }
+    void pageEvent(int p, const bmw::Parcel &e) {
+        bool vis; if (!e.readBool(vis)) return;
+        if (vis) { cur_ = p; hm_open(&app_, p, now()); }
+        else if (cur_ == p) { cur_ = 0; hm_open(&app_, 100, now()); }           /* a run stops after the unit in work, then the new scan */
+        else return;
+        step(); ++rgen_; postRun();
+    }
+    bool onMain1(const bmw::Parcel &e)   { bool v; if (e.readBool(v)) pause_.hold(v, true);  return true; }
+    bool onMain11(const bmw::Parcel &e)  { bool v; if (e.readBool(v)) pause_.hold(v, false); return true; }
+    bool onChoose(const bmw::Parcel &e)  { pageEvent(HM_P_CHOOSE, e); return true; }
+    bool onOne(const bmw::Parcel &e)     { pageEvent(HM_P_ONE, e); return true; }
+    bool onAll(const bmw::Parcel &e)     { pageEvent(HM_P_ALL, e); return true; }
+    bool prevUnit(const bmw::Parcel &)   { hm_step(&app_, -1); step(); return true; }
+    bool nextUnit(const bmw::Parcel &)   { hm_step(&app_, 1); step(); return true; }
+    bool checkAgain(const bmw::Parcel &) { hm_again(&app_); step(); return true; }
+    bool clearNow(const bmw::Parcel &)   { hm_now(&app_, now()); step(); return true; }
+
     void joinWorker() { if (active_) { pthread_join(tid_, 0); active_ = false; } }
     void stopWorker() {
         ++generation_;
@@ -126,7 +216,8 @@ class HealthOwl : public bmw::PluginApp {
     bool doScan(const bmw::Parcel &) { return startScan(0); }      /* Primary scan */
     bool doFull(const bmw::Parcel &) { return startScan(1); }      /* Full scan */
     bool startScan(int full) {
-        if (active_ || pipe_ >= 0) return true;              /* one scan at a time */
+        if (scanning() || pause_.off()) return true;         /* one scan at a time */
+        if (sactive_) { status("Clearing or scanning again: one moment."); return true; }
         ++generation_;
         int channel[2];
         if (pipe(channel) < 0) { status("Could not start the scan."); return true; }
@@ -138,10 +229,12 @@ class HealthOwl : public bmw::PluginApp {
         c->full = full;
         strncpy(c->host, gw.host(), sizeof c->host - 1);
         c->port = kGatewayPort; c->writefd = channel[1]; cancel_ = 1; c->cancel = &cancel_;
+        memset(&res_, 0, sizeof res_); for (int i = 0; i < HS_ECUS; ++i) res_.count[i] = -2;
+        health_scan_capture(&res_);
         if (pthread_create(&tid_, 0, health_thread, c) != 0) {
             delete c; close(channel[0]); close(channel[1]); status("Could not start the scan."); return true;
         }
-        active_ = true; pipe_ = channel[0]; used_ = 0;
+        active_ = true; pipe_ = channel[0]; used_ = 0; fullScan_ = full; app_.started = 1; app_.full_ok = 0; app_.sel = -1;
         status("Scanning...");
         postPoll();
         return true;
@@ -151,12 +244,17 @@ public:
     HealthOwl(bmw::IDispatcher &d, bmw::BasicString<char> name, unsigned maj, unsigned min,
                bmw::RHMIInterfaceVersion v, const bmw::Bundle &cfg, const bmw::Bundle &res)
         : PluginApp(d, name, maj, min, v, cfg, res),
-          tid_(0), active_(false), pipe_(-1), generation_(0), cancel_(1), used_(0), page_(0) {}
-    virtual ~HealthOwl() { stopWorker(); }
-    virtual bool onFinalize() { stopWorker(); return true; }
+          tid_(0), active_(false), pipe_(-1), generation_(0), cancel_(1), used_(0),
+          stid_(0), sactive_(false), cur_(0), fullScan_(0), rgen_(0), page_(0) {
+        memset(&res_, 0, sizeof res_); memset(&ses_, 0, sizeof ses_); memset(present_, -1, sizeof present_); memset(shown_, 0, sizeof shown_);
+        for (int i = 0; i < HS_ECUS; ++i) res_.count[i] = -2;
+        ha_init(&app_, &res_, &ses_, present_);
+    }
+    virtual ~HealthOwl() { pause_.destroy(); stopWorker(); closeSession(); }
+    virtual bool onFinalize() { pause_.finalize(); stopWorker(); closeSession(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, false);
         stopWorker();
         health_dtc_dir("/var/opt/hmi/data/ID5/Plugins/HealthOwl");
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
@@ -165,11 +263,31 @@ public:
         { Action f; f.m_obj = this; f.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::doFull>; addHandler(24u, f); }
         { Action p; p.m_obj = this; p.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::doPrev>; addHandler(22u, p); }
         { Action nx; nx.m_obj = this; nx.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::doNext>; addHandler(23u, nx); }
-        status("Primary scan: the main units. Full scan: all (read-only).");
+        { Action c; c.m_obj = this;
+          c.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::prevUnit>;   addHandler(25u, c);
+          c.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::nextUnit>;   addHandler(26u, c);
+          c.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::checkAgain>; addHandler(27u, c);
+          c.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::clearNow>;   addHandler(28u, c);
+          c.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::onMain1>;    addHandler(100u, 1u, c);      /* 1 = entered, 11 = shown */
+          c.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::onMain11>;   addHandler(100u, 11u, c);
+          c.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::onChoose>;   addHandler(101u, 1u, c);      /* event 1 only: a focused page button already shows a preview of its page */
+          c.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::onOne>;      addHandler(102u, 1u, c);
+          c.m_exec = &Action::execImpl<HealthOwl, &HealthOwl::onAll>;      addHandler(103u, 1u, c); }
+        status("Primary scan: the main units. Full scan: all.");
+        if (!pause_.off()) pauseStart();
         return true;
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
+        if (key == kRun) {
+            unsigned g;
+            if (!data.readUInt32(g)) return false;
+            if (g != rgen_) return true;
+            step();
+            if (cur_ || sactive_) postRun();
+            return true;
+        }
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
         unsigned gen;
         if (!data.readUInt32(gen)) return false;
@@ -184,6 +302,7 @@ public:
                 page_ = 0;
                 if (used_) showPage(); else status("No result from the scan.");
                 close(pipe_); pipe_ = -1; joinWorker();
+                ha_scan_done(&app_, fullScan_, res_.connected && cancel_, now());
                 return true;
             }
         }

@@ -13,7 +13,7 @@ BIN = sys.argv[1] if len(sys.argv) > 1 else "./trackdeck-test"
 DID = {   # MG1: only oil press (DME 0xF02C) + trans temp (EGS 0xda12) are direct DID reads now
     0xF02C: bytes([0, 0, 0, 0, 0, 0, 0x09, 0xC4, 0, 0, 0, 0]),  # P_OEL_IST @6 = 2500 hPa -> oil 2.50 bar
     0x586F: bytes([0x09, 0xC4]),  # OELDRUCK s16 hPa = 2500 -> oil 2.50 bar (plain read used since 2026-12-04)
-    0xD9D0: bytes([130]),         # EGS STAT_OEL_TEMP u8 130-40 -> trans 90.0 C
+    0xDA12: bytes([0, 138]),      # gearbox unit GETRIEBEOELTMEPERATUR s16 138-48 -> trans 90.0 C
     0x5822: bytes([165]),         # engine oil temperature u8 165-60 -> 105.0 C
     0x4205: (25600).to_bytes(2, "big"),   # charge pressure 2000 hPa absolute (25600 * 20 / 256)
 }

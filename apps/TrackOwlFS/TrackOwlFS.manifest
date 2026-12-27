@@ -8,6 +8,7 @@
     <dependencies><pluginAppConnector>
       <type>Etch</type><id>135</id><asyncCallbacks>yes</asyncCallbacks>
     </pluginAppConnector></dependencies>
-    <parameters><DescFile>{pluginDir}/TrackOwlFS.xml</DescFile></parameters>
+    <parameters><DescFile>{pluginDir}/TrackOwlFS.xml</DescFile>
+      <ImageDBFile>{pluginDir}/TrackOwlFS_ALL_Images.zip</ImageDBFile></parameters>
   </config>
 </plugin>

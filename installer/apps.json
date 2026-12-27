@@ -4,7 +4,9 @@
    "id": "HealthOwl",
    "title": "Health Owl",
    "line": "pilot",
-   "desc": "Fault-code scan of all control units."
+   "desc": "Fault scan of all control units, clear faults.",
+   "sends": true,
+   "note": "Clearing works only standing in Park and asks twice."
   },
   {
    "id": "TuningOwl",
@@ -55,7 +57,9 @@
    "id": "HealthOwlFS",
    "title": "Health Owl FS",
    "line": "fs",
-   "desc": "Full-screen fault grid and vehicle info."
+   "desc": "The same, full screen, with vehicle info.",
+   "sends": true,
+   "note": "Clearing works only standing in Park and asks twice."
   },
   {
    "id": "XDriveOwlFS",

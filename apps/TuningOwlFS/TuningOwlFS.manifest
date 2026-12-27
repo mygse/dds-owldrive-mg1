@@ -8,6 +8,7 @@
     <dependencies><pluginAppConnector>
       <type>Etch</type><id>131</id><asyncCallbacks>yes</asyncCallbacks>
     </pluginAppConnector></dependencies>
-    <parameters><DescFile>{pluginDir}/TuningOwlFS.xml</DescFile></parameters>
+    <parameters><DescFile>{pluginDir}/TuningOwlFS.xml</DescFile>
+      <ImageDBFile>{pluginDir}/TuningOwlFS_ALL_Images.zip</ImageDBFile></parameters>
   </config>
 </plugin>

@@ -1,10 +1,62 @@
 # Changelog
 
-Full-screen apps carry one version number (v2.xx, shown at the top right of every page). The menu-page apps carry
-their own (v1.xx). Newest first.
+Every app has its own version number, which moves only when that app changes: v2.xx for the full-screen apps (shown at
+the top right of every page), v1.xx for the menu-page apps. Until v2.39 all full-screen apps shared one number. Newest
+first.
 
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
+
+## 2026-12-27, second build · not yet tested on the car
+
+**Install all apps together.** Every app changed, because all of them learned the pause and carry the new link program.
+
+| App | Menu page | Full screen | What changed |
+| --- | --- | --- | --- |
+| Health Owl | 1.16 to 1.17 | 2.39 to 2.40 | clearing faults, pause |
+| Tuning Owl | 1.20 to 1.21 | 2.40 to 2.41 | pause |
+| Track Owl | 1.23 to 1.24 | 2.40 to 2.41 | pause |
+| Sport Owl | 1.17 to 1.18 | 2.39 to 2.40 | pause, reader fix of the first build |
+| xDrive Owl | 1.19 to 1.20 | 2.39 to 2.40 | pause, reader fix |
+| Dyno Owl | - | 2.40 to 2.41 | pause |
+| Launch Owl | 1.13 to 1.14 | - | pause, reader fix |
+| Exhaust Owl | 1.11 to 1.12 | - | pause, reader fix |
+Drawing program build 2 (new Health Owl pages). The link program has its own build number now: 1.
+
+- **Health Owl: clear faults**, in both versions. One unit, or all units that showed faults in a full scan. The request
+  goes to one unit at a time and only while the car stands in Park; speed and selector are read again before each one. It
+  asks twice, and scans again by itself afterwards. The result names what is cleared, what came back, what was refused
+  and with which number, and what gave no answer. A silent unit is not asked again.
+- **Health Owl, full screen:** a fifth key CLEAR FAULTS, and a tap on a tile selects that unit.
+- **The link program is stricter.** Until now it passed any clear request to the engine unit. It now passes exactly one form,
+  only to units Health Owl knows, and only on a connection that has just been told "speed 0" and "Park". It writes
+  every clear into its log. An older link program beside the new Health Owl is recognised, and the app says so.
+- **Pause after repeated restarts.** Three starts of iDrive that each end within a minute pause all apps: they show a
+  notice with a Resume button and start nothing. A normal start takes one step off the count. The count is one small file
+  of ours; if it cannot be read or written, the apps behave as before.
+- **Installer:** shows the count with a button to reset it, shows BMW's own crash counter (read only; where BMW stores it
+  is our inference and not yet confirmed on a car), and warns when older OwlDrive apps would stay beside the new ones.
+- **Reader fix of the first build of this day** (a short pause of the link no longer blanks a value for half a minute) is now in every app.
+
+## 2026-12-27, first build · not yet tested on the car
+
+**Changed:** Track Owl 1.23 and full screen 2.40, Tuning Owl 1.20 and full screen 2.40, Dyno Owl 2.40.
+**Not changed (same program, same version):** Sport Owl 1.17 and 2.39, Health Owl 1.16 and 2.39, xDrive Owl 1.19 and
+2.39, Launch Owl 1.13, Exhaust Owl 1.11.
+
+- **Values that went blank for a while** (seen at a red light: engine speed, coolant, power and intake temperature empty,
+  the rest live). When the link paused for a moment, the reader changed to the standard OBD values, met the same pause,
+  took them for "does not exist on this car" and skipped them for 30 seconds. A pause is now told apart from a refusal.
+- **A value keeps its last reading for a short time** when the car does not answer: about 8 seconds, temperatures, oil pressure
+  and ambient pressure 20 seconds. After that it shows "--". On a slow link Track Owl full screen allows a value two of
+  its own turns, at most 30 seconds. Dyno Owl keeps its strict 3 seconds, so no old reading gets into a run.
+- **The page no longer drops a working connection** when a pause lasts longer than about four seconds.
+- **One refused value no longer slows down the others,** and a source that was left after a failure is tried again.
+- **"Not available" answers** of the engine unit (for example lambda with the engine off) show "--" instead of a number.
+- **Gearbox temperature:** the apps asked for an identifier that only newer gearbox units know, and fell back to one that
+  belongs to manual gearboxes. They now ask the gearbox unit's own value (DA12) first, then the newer one, then the
+  engine unit's copy (4650), and stay with the first that answers. Tuning Owl's DID probe lists all four.
+- The full-screen drawing program has its own build number (now 1), shown by the installer.
 
 ## v2.37 — 2026-12-21 · not yet tested on the car
 

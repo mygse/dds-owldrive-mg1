@@ -8,6 +8,7 @@
     <dependencies><pluginAppConnector>
       <type>Etch</type><id>133</id><asyncCallbacks>yes</asyncCallbacks>
     </pluginAppConnector></dependencies>
-    <parameters><DescFile>{pluginDir}/XDriveOwlFS.xml</DescFile></parameters>
+    <parameters><DescFile>{pluginDir}/XDriveOwlFS.xml</DescFile>
+      <ImageDBFile>{pluginDir}/XDriveOwlFS_ALL_Images.zip</ImageDBFile></parameters>
   </config>
 </plugin>

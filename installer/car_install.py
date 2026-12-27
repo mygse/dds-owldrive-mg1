@@ -101,9 +101,9 @@ def open_sock(head, bind, timeout=4):
     raise OSError(last)
 
 
-def load_versions():
+def load_versions(key="apps"):
     try:
-        return json.load(open(os.path.join(HERE, "versions.json"))).get("apps", {})
+        return json.load(open(os.path.join(HERE, "versions.json"))).get(key, {})
     except Exception:
         return {}
 
@@ -380,8 +380,14 @@ def show_bridge_log(car):
         rc, out, _ = car.run(cmd)
         if rc == 0 and out.strip():
             print("$ %s\n%s" % (cmd, out.decode(errors="replace")[-6000:]))
+            break
+    else:
+        print("no diagbridge.log yet (the bridge only starts when an app cannot reach the gateway over HSFZ)")
+    for cmd in ("on -f hu-omap cat /tmp/lightworker.log", "cat /net/hu-omap/tmp/lightworker.log", "cat /tmp/lightworker.log"):      # Light Owl's own log
+        rc, out, _ = car.run(cmd)
+        if rc == 0 and out.strip():
+            print("$ %s\n%s" % (cmd, out.decode(errors="replace")[-6000:]))
             return
-    print("no diagbridge.log yet (the bridge only starts when an app cannot reach the gateway over HSFZ)")
 
 
 SAFE_NAME = re.compile(r"^[A-Za-z0-9_.+-]+$")
@@ -415,6 +421,93 @@ def local_id(src, app):
 def io_read(path):
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         return f.read()
+
+
+# ---- self-pause of our apps after repeated quick iDrive restarts (package 34, build/src/owl_pause.h) -------------------------
+PAUSE_LIMIT, PAUSE_MAX = 3, 5
+CRASH_FILE = "opt/sys/persistence/early/pers_CSI_NBTRecoveryManager"      # BMW's own crash counter: only ever read
+CRASH_LIMIT = 30
+
+
+def pause_file(plugins):
+    """Our counter file: beside the Plugins folder, so it survives a reinstall of the apps."""
+    return plugins.rstrip("/").rsplit("/", 1)[0] + "/owlpause.state"
+
+
+def pause_record(count, note=0):
+    """The 24-byte record of owl_pause.h owp_encode(): "OWLPAUSE01 c n ssssssss\\n", s = FNV-1a over the first 15 bytes."""
+    head = b"OWLPAUSE01 %d %d " % (count, 1 if note else 0)
+    s = 2166136261
+    for c in head:
+        s = ((s ^ c) * 16777619) & 0xFFFFFFFF
+    return head + b"%08X\n" % s
+
+
+def pause_decode(data):
+    """(count, note), or None for anything that is not exactly one of our records (the apps then count from 0)."""
+    for c in range(PAUSE_MAX + 1):
+        for n in (0, 1):
+            if data == pause_record(c, n):
+                return c, n
+    return None
+
+
+def crash_decode(data):
+    """BMW's crash counter from its storage file, or None on any doubt. Layout read from the one copy we have (firmware N18092I, value 0):
+    [checksum:4] [length of the rest:4] ... at 0x9A [length of the fields:4], then fields [id:1][value]: 0, 1, 2 one byte each, 3 = 16 bit,
+    4 = firmware text with a 4-byte length, 5 = 32 bit. That field 3 is the counter is INFERRED from the order of the fields, not proven."""
+    u32 = lambda o: int.from_bytes(data[o:o + 4], "little")
+    if not 170 <= len(data) <= 400 or u32(4) != len(data) - 8 or u32(0x9A) != len(data) - 0x9E:
+        return None
+    f = data[0x9E:]
+    if not (f[0] == 0 and f[2] == 1 and f[4] == 2 and f[6] == 3 and f[9] == 4):
+        return None
+    n = int.from_bytes(f[10:14], "little")
+    if n > 40 or not f[14:14 + n].startswith(b"NBTevo_") or len(f) != 14 + n + 5 or f[14 + n] != 5:
+        return None
+    v = int.from_bytes(f[7:9], "little")
+    return v if v <= 200 else None
+
+
+def show_pause(car, plugins):
+    """Read-only: do our apps run or are they paused, and what does BMW's own counter say. One line each; the page reads them."""
+    rc, data, _ = car.run("cat %s 2>/dev/null" % pause_file(plugins))
+    rec = pause_decode(data) if rc == 0 else None
+    count, live = rec[0] if rec else 0, None
+    for cmd in ("on -f hu-omap cat /tmp/owl_pause 2>/dev/null", "cat /net/hu-omap/tmp/owl_pause 2>/dev/null", "cat /tmp/owl_pause 2>/dev/null"):
+        rc, out, _ = car.run(cmd)
+        m = re.match(rb"OWLP1 \d{10} ([01]) ([0-5]) [01]\n$", out) if rc == 0 else None
+        if m:
+            live = (m.group(1) == b"1", int(m.group(2)))         # this start's decision and the counter it began with
+            break
+    paused = live[0] if live else count >= PAUSE_LIMIT
+    shown = live[1] if paused and live else count
+    print("  self-pause: %s | counted=%d | limit=%d | file=%s" % ("paused" if paused else "running", shown, PAUSE_LIMIT, "ok" if rec else "none" if not data else "unreadable (counts as 0)"))
+    v = None
+    for p in ("/net/hu-omap/fs/sda1/" + CRASH_FILE, "/var/" + CRASH_FILE):
+        rc, data, _ = car.run("cat %s 2>/dev/null" % p)
+        if rc == 0 and data:
+            v = crash_decode(data)
+            break
+    print("  BMW crash counter: %s | limit=%d | read only; its place in BMW's file is inferred, not yet confirmed on a car" % ("unknown" if v is None else v, CRASH_LIMIT))
+    return paused
+
+
+def reset_pause(car, plugins, why):
+    """Our own counter back to 0. BMW's files are never written."""
+    p, rec = pause_file(plugins), pause_record(0)
+    rc, _, err = car.run("cat > %s" % p, data=rec)
+    rc2, back, _ = car.run("cat %s" % p)
+    if rc != 0 or back != rec:
+        print("  WARNING: could not reset the restart counter (%s): %s" % (p, err.decode(errors="replace").strip() or "read back differently"))
+        return False
+    print("  restart counter of our apps set to 0 (%s)" % why)
+    return True
+
+
+def older_left(inv, going, want, versions):
+    """Apps of ours that stay on the head unit in a build of another package: they do not know the new pause and bring their own link program."""
+    return sorted(a for a in inv if a in versions and a not in going and a not in want and inv[a][0] and inv[a][0] != versions[a])
 
 
 def inventory(car, plugins):
@@ -566,6 +659,7 @@ def main():
     ap.add_argument("--probe", action="store_true", help="read-only: run the cable-free tunnel self test on the car (no install)")
     ap.add_argument("--compat", action="store_true", help="read-only: ask the car's control units over the ENET cable which apps can work (no head unit, no install)")
     ap.add_argument("--xdrive-test", action="store_true", help="send the xDrive switch command over the ENET cable (Park, 0 km/h only), read the result, switch back")
+    ap.add_argument("--pause-reset", action="store_true", help="end the pause of our apps after repeated iDrive restarts: sets our own restart counter to 0 (works from the next iDrive start)")
     ap.add_argument("--fs-log", action="store_true", help="read-only: show the full-screen renderer log from the car (no install)")
     ap.add_argument("--bridge-log", action="store_true", help="read-only: show the diagbridge log from the car (no install)")
     ap.add_argument("--source", default=DEF["source"], help="deploy folder holding the app subfolders")
@@ -595,10 +689,15 @@ def main():
         if compat_check.run(args.gateway, srcs, args.xdrive_test) is None:
             sys.exit(1)
         return
-    if args.probe or args.bridge_log or args.fs_log:
+    if args.probe or args.bridge_log or args.fs_log or args.pause_reset:
         print("Connecting (one login)...")
         car = connect(args)
         try:
+            if args.pause_reset:
+                show_pause(car, args.plugins)
+                if not reset_pause(car, args.plugins, "asked for by you"):
+                    die("the restart counter could not be written")
+                print("\nDone. The apps start normally at the next iDrive start.")
             if args.probe:
                 run_probe(car, args.plugins)
             if args.fs_log:
@@ -667,6 +766,8 @@ def main():
             print_inventory(inv)
             for a in remove:
                 remove_app(car, args.plugins, a, inv, ours, backup_dir, args.dry_run)
+            if not args.dry_run:
+                reset_pause(car, args.plugins, "removing apps needs restarts")
             print("")
             print("(no changes made)" if args.dry_run else "Done. Restart iDrive: hold the volume knob until the screen goes dark.")
         finally:
@@ -696,6 +797,9 @@ def main():
     versions = load_versions()
     print("Source : %s" % src)
     print("Apps   : %s" % ", ".join("%s v%s" % (a, versions.get(a, "0.0.0")) for a in want))
+    if any(a.endswith("FS") for a in want):
+        print("Drawing program of the full-screen apps: build %s" % load_versions("renderer"))
+    print("Cable-free link program: build %s" % load_versions("linkprogram"))
     print("Head   : %s   Gateway: %s   Plugins: %s" % (args.head, args.gateway, args.plugins))
     print("Connecting (one login)...")
     car = connect(args)
@@ -705,11 +809,17 @@ def main():
 
         inv = inventory(car, args.plugins)       # what is on the head unit now
         print_inventory(inv)
+        show_pause(car, args.plugins)
         retired = [] if args.keep_archived else [a for a in inv if a in ARCHIVED and a not in want and a not in remove]
         going = list(remove) + retired
         if args.park_others:
             going += [a for a in inv if a not in want and a not in going]
         print("Retired apps of ours on the car: %s" % ((", ".join(retired) + " -> will be removed") if retired else "(none)"))
+
+        old = older_left(inv, going, want, versions)
+        if old and not args.dry_run:
+            print("  WARNING: from an older package and not being updated: %s. Install ALL apps of this package together: older ones do not\n"
+                  "  know the pause after repeated restarts and bring an older link program (Health Owl then cannot clear faults)." % ", ".join(old))
 
         # menu slot check: two apps with the same connector id cannot both load
         staying = {a: inv[a][1] for a in inv if a not in going and a not in want and inv[a][1]}
@@ -770,7 +880,7 @@ def main():
                 rc, back, _ = car.run("cat %s" % remote)
                 if back != data:
                     die("verify FAILED for %s/%s (got %d bytes, sent %d)" % (a, f, len(back), len(data)))
-                if f in (BRIDGE, "fsrender"):                  # helper programs must be executable
+                if f in (BRIDGE, "fsrender", "lightworker"):                  # helper programs must be executable
                     car.run("chmod 755 %s" % remote)   # the plugin also does this before launching it
             carry_settings(car, args.plugins, a, inv)
             print("  installed %-16s v%-8s (%d files, verified)%s" % (a, ver, len(payload), "" if slots[a] == local_id(src, a) else "  menu slot %s" % slots[a]))
@@ -778,6 +888,7 @@ def main():
         for a in [a for a in going if a in RENAMED]:
             remove_app(car, args.plugins, a, inv, ours, backup_dir, False, "removed old name")
 
+        reset_pause(car, args.plugins, "installing needs restarts")
         print("\nDone. %d app(s) installed + byte-verified." % len(want))
         print("Now restart iDrive: hold the volume knob until the screen goes dark, let it boot.")
         print("Cable-free check (read-only, any time SSH is up):  car_install.py --probe")

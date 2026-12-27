@@ -7,6 +7,7 @@
 #include "tuning_data.h"
 #include "hsfz_core.h"
 #include "gw_session.h"
+#include "gearbox_temp.h"
 #include <poll.h>
 #include <stdint.h>
 #include <string.h>
@@ -102,7 +103,7 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
                     volatile sig_atomic_t *running, volatile sig_atomic_t *reset) {
     unsigned round = 0, rate_n = 0, slow_i = 0; uint64_t rate_t0 = 0;
     int multi_n = 7, multi_fail = 0;          /* mode 3: identifiers per request in use (the cable-free link carries 16 request bytes = 7), failures at that size */
-    unsigned mis_seen = 0, mis_rot = 0; int mis_fail[8], egs_fail = 0;   /* which misfire counters ever answered / rounds without an answer; knock-page turn */
+    unsigned mis_seen = 0, mis_rot = 0; int mis_fail[8];   /* which misfire counters ever answered / rounds without an answer; knock-page turn */
     tuning_frame L;
     uint64_t last_ms[TS_N];
     sig_atomic_t last_reset = reset ? *reset : 0;
@@ -224,10 +225,7 @@ int tuning_poll_run(const char *host, unsigned port, tuning_frame *frame,
             if (n >= 1) { L.baro_hpa = (int)b[0] * 10; last_ms[TS_BARO] = now; any = 1; }
             /* ---- gearbox oil temperature, in the turn of the air pressure: the gearbox unit, else (some refuse it) the engine unit ---- */
             if (SLOW(2)) { int tv = 0, ok = 0;
-              if (egs_fail < 3) { n = hsfz_read_did(fd, EGS, 0xD9D0, b, sizeof b);
-                                  if (n >= 1 && b[0]) { tv = ((int)b[0] - 40) * 10; ok = 1; egs_fail = 0; } else ++egs_fail; }
-              if (!ok) { n = hsfz_read_did(fd, DME, 0x4150, b, sizeof b);
-                         if (n >= 22) { tv = s16(b, 20) - 2731; ok = tv > -390; } }          /* -40 C = "no value" */
+              ok = gearbox_temp_read(fd, &tv);                                        /* sources: gearbox_temp.h */
               if (ok) { L.trans_dC = tv; mm_update(&L.mm[MM_TRANS], tv); last_ms[TS_TRANS] = now; any = 1; } }
             n = SLOW(3) ? hsfz_read_obd(fd, DME, 0x0C, b, 2) : -1;
             if (n >= 2) { L.rpm_obd = u16(b, 0) >> 2; last_ms[TS_RPMOBD] = now; any = 1; }
@@ -410,8 +408,10 @@ int tuning_debug_report(const char *host, unsigned port, char *out, unsigned cap
     dbg_one(fd, 0, 0x554A, "retard",   out, cap, &pos);
     dbg_one(fd, 0, 0x5717, "torque-a", out, cap, &pos);
     dbg_one(fd, 0, 0x4310, "cool-t",   out, cap, &pos);
-    dbg_ecu = EGS; dbg_one(fd, 0, 0xD9D0, "trans-egs", out, cap, &pos); dbg_ecu = DME;
-    dbg_one(fd, 0, 0x4150, "trans-dme", out, cap, &pos);
+    dbg_ecu = EGS; dbg_one(fd, 0, 0xDA12, "trans-egs", out, cap, &pos);
+    dbg_one(fd, 0, 0xD9D0, "trans-egs2", out, cap, &pos); dbg_ecu = DME;
+    dbg_one(fd, 0, 0x4650, "trans-dme", out, cap, &pos);
+    dbg_one(fd, 0, 0x4150, "trans-man", out, cap, &pos);
     dbg_one(fd, 0, 0x4B23, "misf-1",   out, cap, &pos);
     dbg_one(fd, 0, 0x4B30, "misf-4",   out, cap, &pos);
     /* package 29: standard OBD sources the shared reader (owl_read.c) uses for the added rows and as fallbacks */

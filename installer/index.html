@@ -116,6 +116,8 @@ a { color: var(--info); }
     <section>
       <h2><b>2</b> On the head unit now</h2>
       <p>Every app folder found on the head unit, from this installer or any other. Decide for each one whether it stays. Apps from other installers are left alone unless you choose Remove, and a copy is saved on this computer before one is removed.</p>
+      <div id="pause"></div>
+      <div class="status" id="st-pause" hidden></div>
       <div id="have"><div class="status">Check the car to see what is installed.</div></div>
       <div class="status" id="st-have" hidden></div>
     </section>
@@ -168,7 +170,7 @@ a { color: var(--info); }
 (function () {
   var TOKEN = new URLSearchParams(location.search).get("t") || "";
   var $ = function (id) { return document.getElementById(id); };
-  var info = null, byId = {}, onCar = null, gateOk = false, busy = false, logText = "";
+  var pause = null, info = null, byId = {}, onCar = null, gateOk = false, busy = false, logText = "";
   var pick = {};        // Deck app id -> true when ticked for install
   var slot = {};        // Deck app id -> menu slot chosen on this page (empty = the app's default)
   function eff(id) { return slot[id] || byId[id].slot; }
@@ -200,7 +202,35 @@ a { color: var(--info); }
     return "other";
   }
 
+  /* our apps after repeated quick iDrive restarts (paused or running), and BMW's own crash counter, as the installer core printed them */
+  function readPause(text) {
+    var m = /^\s*self-pause: (paused|running) \| counted=(\d) \| limit=(\d) \| file=(.+)$/m.exec(text), b = /^\s*BMW crash counter: (\S+) \| limit=(\d+)/m.exec(text);
+    return m ? { paused: m[1] === "paused", n: +m[2], limit: +m[3], file: m[4], bmw: b ? b[1] : "unknown", bmwLimit: b ? b[2] : "30" } : null;
+  }
+  function renderPause() {
+    var box = $("pause"); box.textContent = "";
+    if (!onCar || !pause) return;
+    var starts = { 3: "one normal start", 4: "two normal starts", 5: "three normal starts" }[pause.n] || "one normal start", d;
+    if (pause.paused) {
+      d = el("div", "warn", "OwlDrive apps are paused. iDrive restarted several times, each time within a minute (counted: " + (pause.n > pause.limit ? pause.n + ", the limit is " + pause.limit : pause.n + " of " + pause.limit) + "). They start again by themselves after " + starts + ", or now:");
+      var r = el("div", "row"), k = el("button", "primary", "End the pause"), s = el("span", "", "Takes effect at the next iDrive start.");
+      r.style.marginTop = "10px"; s.style.color = "var(--dim)"; k.id = "b-pause"; k.disabled = busy || !gateOk;
+      k.addEventListener("click", function () {
+        run({ action: "pause-reset" }, "st-pause", "End the pause", function (ok, text) {
+          if (ok) { pause.paused = false; pause.n = 0; }
+          status("st-pause", ok ? "ok" : "bad", ok ? "The pause is over. The apps start normally at the next iDrive start." : stopReason(text));
+        });
+        $("st-pause").hidden = false;
+      });
+      r.appendChild(k); r.appendChild(s); d.appendChild(r);
+    } else d = el("div", "status ok", "OwlDrive apps are running. Quick restarts counted: " + pause.n + " of " + pause.limit + ".");
+    box.appendChild(d);
+    var b = el("p", "", "BMW's own crash counter: " + (pause.bmw === "unknown" ? "unknown" : pause.bmw + " of " + pause.bmwLimit) + ". Only read, never changed; where BMW keeps this number is our inference until it has been compared on a car. The pause does not depend on it.");
+    b.id = "bmw-counter"; b.style.cssText = "margin:10px 0 18px;color:var(--dim);font-size:13px"; box.appendChild(b);
+  }
+
   function renderHave() {
+    renderPause();
     var box = $("have"); box.textContent = "";
     if (!onCar) { box.appendChild(el("div", "status", "Check the car to see what is installed.")); return; }
     var names = Object.keys(onCar).sort(function (x, y) { return title(x).localeCompare(title(y)); });
@@ -350,7 +380,11 @@ a { color: var(--info); }
     if (!busy && gateOk) {
       if (clash.length) status("st-apply", "bad", "Two apps want the same menu slot. Resolve it above.");
       else if (!ins.length && !rem.length) status("st-apply", "", "Nothing to change. Tick an app in step 3 or choose Remove in step 2.");
-      else if (!/^(Installed|Done|Removed)/.test($("st-apply").textContent)) status("st-apply", "", "Ready.");
+      else if (!/^(Installed|Done|Removed)/.test($("st-apply").textContent)) {
+        var old = !ins.length ? [] : info.apps.filter(function (a) { return onCar && onCar[a.id] && kind(a.id) === "older" && !pick[a.id] && !drop[a.id]; });
+        if (old.length) status("st-apply", "bad", "Install all OwlDrive apps of this package together. From an older package and not ticked: " + old.map(function (a) { return a.title; }).join(", ") + ". Older apps do not know the pause and bring an older link program.");
+        else status("st-apply", "", "Ready.");
+      }
     }
   }
 
@@ -406,7 +440,7 @@ a { color: var(--info); }
   $("b-check").addEventListener("click", function () {
     run({ action: "check", apps: installs(), slots: slotsFor(installs()) }, "st-check", "Check the car", function (ok, text) {
       gateOk = ok && /framework gate: OK/.test(text);
-      onCar = ok ? readInventory(text) : null;
+      onCar = ok ? readInventory(text) : null; pause = ok ? readPause(text) : null; $("st-pause").hidden = true;
       if (ok) {
         var names = Object.keys(onCar), n = { other: 0, retired: 0, ours: 0 };
         names.forEach(function (x) { var k = kind(x); n[k === "other" || k === "samename" ? "other" : k === "retired" ? "retired" : "ours"]++; if (k === "retired" && drop[x] === undefined) drop[x] = true;
@@ -436,6 +470,7 @@ a { color: var(--info); }
       if (ok) {
         rem.forEach(function (n) { delete onCar[n]; delete drop[n]; });
         ins.forEach(function (i) { onCar[i] = { version: byId[i].version, slot: eff(i) }; pick[i] = false; });
+        if (pause) { pause.n = 0; }
         status("st-apply", "ok", "Done." + (ins.length ? " Installed and verified: " + ins.map(title).join(", ") + "." : "") + (rem.length ? " Removed: " + rem.map(title).join(", ") + "." : "") +
           (/saved a copy/.test(text) ? "\nCopies of removed or replaced apps are in " + info.backups : "") +
           "\nNow restart iDrive: hold the volume knob until the screen goes dark. The apps are under My Vehicle.");

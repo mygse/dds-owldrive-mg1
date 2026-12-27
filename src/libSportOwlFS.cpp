@@ -4,6 +4,8 @@
  * The RHMI page underneath is a plain text fallback that stays usable if the window never appears.
  * Models: 50/51/52 fallback text lines.  Actions: 23 reset peaks, 6023 = focus on the Reset key. */
 #include "plugin_factory.h"
+#define OWP_APP_SPORTOWLFS
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "gw_resolve.h"
 #include "sport_data.h"
 #include "fs_session.h"
@@ -31,6 +33,11 @@ extern "C" void *sportfs_thread(void *arg) {
 }  // namespace
 
 class SportOwlFS : public bmw::PluginApp {
+    friend class OwlPauseUi<SportOwlFS>;
+    OwlPauseUi<SportOwlFS> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() { showVis(true, true); }
+    void pauseRestored() {  }
     pthread_t tid_;
     bool active_, visible_;
     int gLong_, gLat_;
@@ -113,6 +120,7 @@ class SportOwlFS : public bmw::PluginApp {
         fputc('0' + scale_[0], fp); fputc('0' + scale_[1], fp); fputc('0' + scale_[2], fp); fputc('\n', fp); fclose(fp);
     }
     bool startPoller() {
+        if (pause_.off()) return false;
         if (active_) return true;
         PollCtx *c = new PollCtx; memset(c, 0, sizeof *c);
         gw_resolve(kGatewayFile, c->host);
@@ -132,6 +140,10 @@ class SportOwlFS : public bmw::PluginApp {
     bool onKeyFocus(const bmw::Parcel &) { return true; }                 /* one key: focus index is always 0 */
     bool onVis(const bmw::Parcel &e) {
         bool vis; if (!e.readBool(vis)) return true;
+        return showVis(vis, true);
+    }
+    bool showVis(bool vis, bool entered) {
+        if (pause_.hold(vis, entered)) return true;
         if (vis == visible_) return true;
         visible_ = vis;
         if (vis) { if (!active_) { startPoller(); render(); postPoll(); } }
@@ -146,11 +158,11 @@ public:
           tid_(0), active_(false), visible_(false), cancel_(1), resetReq_(0), generation_(0), seq_(0) {
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_); gLong_ = 0; gLat_ = 0;
     }
-    virtual ~SportOwlFS() { stopPoller(); session_.hide(); }
-    virtual bool onFinalize() { stopPoller(); session_.hide(); return true; }
+    virtual ~SportOwlFS() { pause_.destroy(); stopPoller(); session_.hide(); }
+    virtual bool onFinalize() { pause_.finalize(); stopPoller(); session_.hide(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, true);
         stopPoller();
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;
@@ -160,10 +172,12 @@ public:
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_);
         resetReq_ = 0; visible_ = false; loadScales();
         text(0u, "Sport Owl FS: open to start.");
+        if (!pause_.off()) pauseStart();
         return true;                                  /* nothing runs until the page is visible */
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
         unsigned gen;
         if (!data.readUInt32(gen)) return false;

@@ -111,6 +111,7 @@ These are terminal commands. Typed at Python's own `>>>` prompt they give "Synta
 | "SyntaxError: invalid syntax" after `cd installer` | You are inside Python. Close it and use Terminal or PowerShell, or use the Windows program instead. |
 | The library install fails with a build error | Your Python is probably too new for the pinned libraries. Use Python 3.11, or the Windows program. |
 | The head unit is refused by the check | It does not match the framework these apps were built for. Nothing was changed. Please open an issue with the log. |
+| An app shows "Our apps are paused" | iDrive restarted several times within a minute each. Press Resume, let iDrive run for more than a minute, or use "End the pause" in step 2 of the installer. |
 | An app does not appear under My Vehicle | Restart iDrive once more. If two apps share a menu slot, only one loads; step 3 shows the slots. |
 
 **Trying it without a car:** `OwlDriveInstaller.exe --demo` (or `python deck_installer.py --demo`) simulates a head
@@ -118,5 +119,6 @@ unit, so you can look at every step safely.
 
 **What the installer talks to:** only your computer and the head unit. Nothing is sent to the internet.
 
-**Apps that can send a command to the car**, only when you press their button and confirm: xDrive Owl and Exhaust Owl.
+**Apps that can send a command to the car**, only when you press their button and confirm: Health Owl (clearing faults),
+xDrive Owl and Exhaust Owl.
 Everything else only reads.

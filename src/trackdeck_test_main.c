@@ -1,5 +1,6 @@
 /* Host test driver for trackdeck_data: runs the poller on a thread against a mock gateway for a few
  * seconds, then prints the final frame for the Python harness to assert. Host-only (gcc + pthread). */
+#define _DEFAULT_SOURCE   /* usleep */
 #include "trackdeck_data.h"
 #include <assert.h>
 #include <pthread.h>
@@ -17,12 +18,13 @@ static char HOST[64]; static unsigned PORT, SHIFT;
 static void *th(void *a) { (void)a; trackdeck_poll_run(HOST, PORT, &F, &run, SHIFT, &reset); return 0; }
 
 int main(int argc, char **argv) {
-    const char *host = "127.0.0.1"; unsigned port = 0, secs = 12, shift = 5500, reset_at = 0; int i;
+    const char *host = "127.0.0.1"; unsigned port = 0, secs = 12, shift = 5500, reset_at = 0; int i, tr = 0;
     for (i = 1; i < argc; ++i) {
         if      (!strcmp(argv[i], "--host")  && i+1 < argc) host  = argv[++i];
         else if (!strcmp(argv[i], "--port")  && i+1 < argc) port  = (unsigned)atoi(argv[++i]);
         else if (!strcmp(argv[i], "--secs")  && i+1 < argc) secs  = (unsigned)atoi(argv[++i]);
         else if (!strcmp(argv[i], "--shift") && i+1 < argc) shift = (unsigned)atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--trace")) tr = 1;
         else if (!strcmp(argv[i], "--reset-at") && i+1 < argc) reset_at = (unsigned)atoi(argv[++i]);
     }
     /* unit-check the shared shift-light formula (used by both the poller and the HMI render) */
@@ -37,7 +39,11 @@ int main(int argc, char **argv) {
     strncpy(HOST, host, sizeof HOST - 1); PORT = port; SHIFT = shift;
     memset(&F, 0, sizeof F);
     pthread_t t; if (pthread_create(&t, 0, th, 0)) { puts("thread fail"); return 1; }
-    if (reset_at > 0 && reset_at < secs) { sleep(reset_at); reset++; sleep(secs - reset_at); }
+    if (tr) {                             /* one line every 100 ms, for tools/test_owl_dropout_gateway.py */
+        unsigned k;
+        for (k = 0; k < secs * 10u; ++k) { usleep(100000); printf("trace ms=%u connected=%d fresh=%u rpm=%u trans=%d afr=%d\n", (k + 1u) * 100u, F.connected, F.valid, F.rpm, F.trans_dC, F.afr_x100); }
+    }
+    else if (reset_at > 0 && reset_at < secs) { sleep(reset_at); reset++; sleep(secs - reset_at); }
     else sleep(secs);
     run = 0; pthread_join(t, 0);
     printf("connected=%d valid=%u boost_cpsi=%d afr_x100=%d cool_dC=%d trans_dC=%d iat_dC=%d "

@@ -10,6 +10,8 @@
  * Keys: actions 31 / 32 (+ 6031 / 6032 = knob focus).  page 0: REAR-WHEEL DRIVE, ALL-WHEEL DRIVE.
  *       page 1 (confirm): CANCEL, CONFIRM. */
 #include "plugin_factory.h"
+#define OWP_APP_XDRIVEOWLFS
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "gw_resolve.h"
 #include "gw_lease.h"
 #include "xdrive_live.h"
@@ -55,6 +57,11 @@ extern "C" void *xdrivefs_request(void *arg) {
 }  // namespace
 
 class XDriveOwlFS : public bmw::PluginApp {
+    friend class OwlPauseUi<XDriveOwlFS>;
+    OwlPauseUi<XDriveOwlFS> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() { showVis(true, true); }
+    void pauseRestored() {  }
     pthread_t tid_, rtid_;
     bool active_, visible_, ractive_;
     volatile sig_atomic_t cancel_, rcancel_;
@@ -128,6 +135,7 @@ class XDriveOwlFS : public bmw::PluginApp {
     }
 
     bool startPoller() {
+        if (pause_.off()) return false;
         if (active_) return true;
         PollCtx *c = new PollCtx; memset(c, 0, sizeof *c);
         gw_resolve(kGatewayFile, c->host);
@@ -146,6 +154,7 @@ class XDriveOwlFS : public bmw::PluginApp {
         if (ractive_) { pthread_join(rtid_, 0); ractive_ = false; }
     }
     void startRequest() {
+        if (pause_.off()) return;
         if (ractive_) return;                         /* one request at a time */
         stopPoller();                                 /* the request needs the diagnostic link for itself */
         memset(&frame_, 0, sizeof frame_);
@@ -168,6 +177,7 @@ class XDriveOwlFS : public bmw::PluginApp {
     }
 
     void key(int k) {
+        if (pause_.off()) return;
         if (ractive_) return;
         if (page_ == 0) { want_ = k ? 1 : 0; page_ = 1; msgTicks_ = 0; }
         else {                                                 /* 0 = CANCEL, 1 = CONFIRM */
@@ -185,6 +195,10 @@ class XDriveOwlFS : public bmw::PluginApp {
     template<int K> bool onFocus(const bmw::Parcel &) { focus_ = K; return true; }
     bool onVis(const bmw::Parcel &e) {
         bool vis; if (!e.readBool(vis)) return true;
+        return showVis(vis, true);
+    }
+    bool showVis(bool vis, bool entered) {
+        if (pause_.hold(vis, entered)) return true;
         if (vis == visible_) return true;
         visible_ = vis;
         if (vis) { page_ = 0; if (!active_ && !ractive_) { startPoller(); render(); ++generation_; postPoll(); } }
@@ -200,11 +214,11 @@ public:
           generation_(0), seq_(0), page_(0), focus_(0), want_(1), msgTicks_(0), noCase_(0) {
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_); memset(&req_, 0, sizeof req_); msg_[0] = 0;
     }
-    virtual ~XDriveOwlFS() { stopRequest(); stopPoller(); session_.hide(); }
-    virtual bool onFinalize() { ++generation_; stopRequest(); stopPoller(); session_.hide(); return true; }
+    virtual ~XDriveOwlFS() { pause_.destroy(); stopRequest(); stopPoller(); session_.hide(); }
+    virtual bool onFinalize() { pause_.finalize(); ++generation_; stopRequest(); stopPoller(); session_.hide(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, true);
         stopRequest(); stopPoller();
         typedef bmw::Delegate<bool, const bmw::Parcel &> Action;
         Action a; a.m_obj = this;
@@ -216,10 +230,12 @@ public:
         memset(&frame_, 0, sizeof frame_); memset(txt_, 0, sizeof txt_);
         visible_ = false; page_ = 0; focus_ = 0; msgTicks_ = 0;
         text(0u, "xDrive Owl FS: open to start.");
+        if (!pause_.off()) pauseStart();
         return true;                                  /* nothing runs until the page is entered */
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
         unsigned gen;
         if (!data.readUInt32(gen)) return false;

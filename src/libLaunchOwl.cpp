@@ -14,6 +14,8 @@
  * GPS Draggy slightly — great for A/B consistency, not a GPS-exact figure. Precision is bounded by the
  * 1 km/h quantization, mitigated by the crossing interpolation. Integer-only; no __aeabi/soft-FP libcalls. */
 #include "plugin_factory.h"
+#define OWP_APP_LAUNCHOWL
+#include "owl_pause_ui.h"     /* pause after repeated quick iDrive restarts (package 34) */
 #include "hsfz_core.h"
 #include "gw_resolve.h"
 #include "launch_data.h"
@@ -61,6 +63,11 @@ extern "C" void *launch_thread(void *arg) {
 }  // namespace
 
 class LaunchOwl : public bmw::PluginApp {
+    friend class OwlPauseUi<LaunchOwl>;
+    OwlPauseUi<LaunchOwl> pause_;
+    void pauseStart() { hsfz_bridge_prewarm(); postPoll(); }      /* what runs in the background from iDrive start; not during a pause */
+    void pauseEnter() { showVis(true, false); }
+    void pauseRestored() {  }
     pthread_t tid_;
     bool active_;
     volatile sig_atomic_t cancel_;
@@ -177,8 +184,13 @@ class LaunchOwl : public bmw::PluginApp {
         return true;
     }
 
+    bool onEnter(const bmw::Parcel &e) { bool vis; if (!e.readBool(vis)) return true; return showVis(vis, true); }
     bool onVis(const bmw::Parcel &e) {
         bool vis; if (!e.readBool(vis)) return true;
+        return showVis(vis, false);
+    }
+    bool showVis(bool vis, bool entered) {
+        if (pause_.hold(vis, entered)) return true;
         unsigned nm = vis ? 1u : 0u;
         if (nm == visMask_) return true;
         visMask_ = nm;
@@ -188,6 +200,7 @@ class LaunchOwl : public bmw::PluginApp {
     }
 
     bool startPoller() {
+        if (pause_.off()) return false;
         if (active_) return true;
         PollCtx *c = new PollCtx;
         memset(c, 0, sizeof *c);
@@ -212,11 +225,11 @@ public:
           tid_(0), active_(false), cancel_(1), mode_(LT_0_100), clear_(0), generation_(0), visMask_(0u) {
         memset(&frame_, 0, sizeof frame_);
     }
-    virtual ~LaunchOwl() { stopPoller(); }
-    virtual bool onFinalize() { stopPoller(); return true; }
+    virtual ~LaunchOwl() { pause_.destroy(); stopPoller(); }
+    virtual bool onFinalize() { pause_.finalize(); stopPoller(); return true; }
 
     virtual bool onInit() {
-        hsfz_bridge_prewarm();          /* the cable-free link is opened once at iDrive start; apps only attach */
+        pause_.init(this, OWP_PAGE, false);
         stopPoller();
         int sm = LT_0_100;
         launch_records tmp[LT_MODE_COUNT];
@@ -232,15 +245,17 @@ public:
         a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::doMode060>;    addHandler(43u, a);
         a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::doMode60130>;  addHandler(44u, a);
         a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::doClear>;      addHandler(45u, a);
-        a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::onVis>;        addHandler(100u, 11u, a); addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
+        a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::onVis>;        addHandler(100u, 11u, a);
+        a.m_exec = &Action::execImpl<LaunchOwl, &LaunchOwl::onEnter>;      addHandler(100u, 1u, a);   /* 11 = shown, 1 = entered */
 
         visMask_ = 0u;          /* reading starts when the page is entered or shown */
         render();
-        postPoll();
+        if (!pause_.off()) pauseStart();
         return true;
     }
 
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel &data) {
+        if (pause_.message(key, data)) return true;
         if (key != kPoll) return PluginApp::invokeDataUpdate(key, data);
         unsigned gen;
         if (!data.readUInt32(gen)) return false;

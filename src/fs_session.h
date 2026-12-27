@@ -10,6 +10,7 @@
  * finished with a bounded retry; the panel size comes from screen.txt beside fsrender (written by the installer:
  * "1280 480" or "1920 720"), 1440x540 without it. Header-only, C++98. */
 #include "fs_state.h"
+#include "owl_pause.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -44,6 +45,7 @@ class FsSession {
         reap();
         if (sender_ >= 0) return true;
         if (process_ > 0) return false;                       /* old renderer still exiting */
+        if (owl_paused()) return false;                        /* the drawing program is paused too (package 34) */
         char path[200]; snprintf(path, sizeof path, "%s/fsrender", root);
         chmod(path, 0755);                                     /* installed by file copy: make sure it can run */
         int fd[2];

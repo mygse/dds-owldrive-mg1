@@ -80,11 +80,16 @@ int hsfz_read_obd(int fd, unsigned ecu, unsigned pid, unsigned char *out, unsign
 /* Several values in ONE request: service 22 with up to 7 identifiers, or (obd != 0) service 01 with up to 6 PIDs.
  * The first item must be one the unit knows (its identifier is the reply prefix). The reply is walked value by value;
  * out gets 4 bytes per item (item i at out + 4*i, len bytes used). Returns the bit mask of the items that came back
- * (0 = nothing). *refused is set to 1 when the unit gave a definite refusal (a negative answer other than 'busy'):
+ * (0 = nothing). *refused is set to 1 when the unit gave a definite refusal (a negative answer other than 'busy' (21) and
+ * the bridge's 'no answer' (25)):
  * the caller then stays with single requests. Unknown on the development car until the probe page says otherwise,
  * so every caller keeps its single-request path and starts with it. */
 typedef struct { unsigned short id; unsigned char len; } hsfz_item;
 unsigned hsfz_read_group(int fd, unsigned ecu, int obd, const hsfz_item *it, unsigned n, unsigned char *out, unsigned *refused);
+
+/* 1 = the last request this unit is known to answer went unanswered and nothing came from it since: the link or the unit
+ * pauses. Readers then stop sending more requests in the same round (package 33). */
+int hsfz_unit_quiet(unsigned ecu);
 
 /* bounded printf-append into out[cap] at *pos (NUL-safe; no-op once full) */
 void hsfz_emit(char *out, unsigned cap, unsigned *pos, const char *fmt, ...);

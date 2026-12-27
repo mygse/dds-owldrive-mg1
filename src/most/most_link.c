@@ -231,6 +231,8 @@ static void h_report(void *u, uint16_t fkt, uint8_t op, const uint8_t *p, size_t
         }
     }
     if (!m->waiting || m->reply_ready) goto out;
+    /* LOCAL ADDITION (package 34): the answer to 14 is the single byte 54 and names no request, so it must at least name the unit asked. */
+    if (m->req[0] == 0x14 && n >= 9 && p[2] == 0x71 && p[3] == 0x01 && p[6] != m->ecu) goto out;
     if (n >= 5 && p[2] == 0x7F && p[3] == 0x31 && p[4] == 0x78) { m->pending_seen = 1; wake(); goto out; }
     if (n >= 4 && p[2] == 0x7F && p[3] == 0x31) { m->route_refused = 1; m->route_nrc = n >= 5 ? (int)p[4] : -1; wake(); goto out; }
     if (most_tunnel_parse(p + 2, n - 2, MOST_ROUTINE, inner, m->resp_cap, &ilen) != 0) goto out;

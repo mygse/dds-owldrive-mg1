@@ -2,13 +2,17 @@
  * (UDS 19 02 AF) from all 23 of the car's diagnostic ECUs (addresses from the SVT), then appends standard-OBD
  * diagnostics from the DME (0x12):
  * emissions readiness/IM monitors (01 01), freeze-frame (mode 02) and the VIN (mode 09 02), plus per-ECU
- * identity (part number 22 F187 + SW version 22 F195) and brake-pad wear (DSC 22 DBDF). ALL READ-ONLY — NO clear, NO writes. Uses the shared
+ * identity (part number 22 F187 + SW version 22 F195) and brake-pad wear (DSC 22 DBDF). Everything here only reads, except
+ * health_session_run (package 34), which clears fault memories through health_clear.c: one request, one place. Uses the shared
  * hsfz_core; integer-only (constant divisors only). */
 #include "health_data.h"
 #include "hsfz_core.h"
+#include "health_policy.h"
 #include <string.h>   /* memcpy (ff_pid) */
 #include <unistd.h>   /* close */
 #include <stdio.h>    /* fopen, fgets (fault descriptions) */
+#include <poll.h>
+#include <sys/socket.h>
 
 enum { OBD = 0x12 };   /* engine ECU answers OBD mode 01/02/09 */
 
@@ -181,14 +185,31 @@ static void scan_brakes(int fd, char *out, unsigned cap, unsigned *pos) {
       hsfz_emit(out, cap, pos, "Brake pads: front %s, rear %s\n", f, r); }
 }
 
+/* the codes of one unit (reply 59 02 mask + records) into the result; returns their number */
+static int unit_store(health_result *out, int e, const unsigned char *rep, int n) {
+    const unsigned mask = rep[2] & 0xAF; int i, count = 0;
+    for (i = 3; i + 4 <= n; i += 4) {
+        if (!(rep[i + 3] & mask)) continue;
+        if (count < HS_CODES) { out->code[e][count][0] = rep[i]; out->code[e][count][1] = rep[i + 1];
+                                out->code[e][count][2] = rep[i + 2]; out->status[e][count] = rep[i + 3];
+                                health_dtc_text(HU_ADDR[e], ((unsigned)rep[i] << 16) | ((unsigned)rep[i + 1] << 8) | rep[i + 2],
+                                                out->text[e][count], HS_TLEN); }
+        ++count;
+    }
+    return count;
+}
+static health_result *s_cap;
+void health_scan_capture(health_result *r) { s_cap = r; }
+
 /* User rule (2026-11-30): list ONLY ECUs that have fault codes; ECU names carry a leading '#'.
  * Returns 1 = has faults (listed), 0 = clean (hidden), -1 = no answer / refused (hidden). */
-static int scan_ecu(int fd, unsigned ecu, const char *name, char *out, unsigned cap, unsigned *pos) {
+static int scan_ecu(int fd, int e, unsigned ecu, const char *name, char *out, unsigned cap, unsigned *pos) {
     const unsigned char r[] = {0x19, 0x02, 0xAF}, a[] = {0x59, 0x02};
     unsigned char rep[2048]; unsigned nrc;
     int n = hsfz_exchange(fd, ecu, r, 3, a, 2, rep, sizeof rep, 1800, &nrc);
     if (n == -2 && nrc != 0x21 && nrc != 0x25) return -2;      /* the unit itself refused: it is there (21 / 25 = the link: busy / no response) */
     if (n < 3) return -1;
+    if (s_cap) s_cap->count[e] = unit_store(s_cap, e, rep, n);
     { unsigned mask = rep[2] & 0xAF; int i, count = 0, shown = 0;
       for (i = 3; i + 4 <= n; i += 4) if (rep[i+3] & mask) ++count;
       if (!count) return 0;
@@ -234,11 +255,13 @@ int health_scan_run(const char *host, unsigned port, char *out, unsigned cap, vo
     hsfz_emit(out, cap, &pos, "Scanned 00 ECUs: 00 with faults, 00 clean, 00 no answer\n");
     hsfz_emit(out, cap, &pos, g_full ? "Full scan (every unit this car has)\n" : "Primary scan (the main control units)\n");
     health_units_load(present);
+    if (s_cap) { s_cap->connected = 1; for (i = 0; i < (unsigned)HS_ECUS; ++i) s_cap->count[i] = present[i] == 0 ? -3 : -2; }
     for (i = 0; i < (unsigned)HS_ECUS; ++i) { answered[i] = -1; if (present[i] == -1 && i < scan_n) first = 1; }
     for (i = 0; i < scan_n && hsfz_run_ok(); ++i) {
         int r;
         if (present[i] == 0) continue;                     /* this car does not have it */
-        r = scan_ecu(fd, HU_ADDR[i], HU_REPORT[i], out, cap, &pos);
+        r = scan_ecu(fd, (int)i, HU_ADDR[i], HU_REPORT[i], out, cap, &pos);
+        if (s_cap && r < 0) s_cap->count[i] = r == -2 || present[i] == 1 ? -1 : -3;
         answered[i] = (r >= 0 || r == -2) ? 1 : 0;
         if (r == -1 && present[i] == -1) continue;         /* a candidate that is simply not fitted: not counted */
         ++nscanned;
@@ -282,22 +305,14 @@ int health_scan_struct(const char *host, unsigned port, health_result *out, vola
     if (fd < 0) { out->done = 1; return -1; }
     out->connected = 1;
     for (e = 0; e < (g_full ? HS_ECUS : (int)HU_PRIMARY_N) && hsfz_run_ok(); ++e) {
-        int n, count = 0;
+        int n;
         if (present[e] == 0) continue;                     /* this car does not have it */
         n = hsfz_exchange(fd, addr[e], r, 3, a, 2, rep, sizeof rep, 1800, &nrc);
         if (n == -2 && nrc != 0x21 && nrc != 0x25) { answered[e] = 1; out->count[e] = -1; continue; }   /* the unit itself refused: there, but no list */
         if (n < 3) { answered[e] = 0; out->count[e] = present[e] == 1 ? -1 : -3; continue; }   /* silent: a known unit = no answer, a candidate = not fitted */
         answered[e] = 1;
         { unsigned mask = rep[2] & 0xAF;
-          for (i = 3; i + 4 <= n; i += 4) {
-              if (!(rep[i + 3] & mask)) continue;
-              if (count < HS_CODES) { out->code[e][count][0] = rep[i]; out->code[e][count][1] = rep[i + 1];
-                                      out->code[e][count][2] = rep[i + 2]; out->status[e][count] = rep[i + 3];
-                                      health_dtc_text(addr[e], ((unsigned)rep[i] << 16) | ((unsigned)rep[i + 1] << 8) | rep[i + 2],
-                                                      out->text[e][count], HS_TLEN); }
-              ++count;
-          } }
-        out->count[e] = count;
+          (void)mask; out->count[e] = unit_store(out, e, rep, n); }
     }
     if (hsfz_run_ok()) units_learn(present, answered);
     if (hsfz_run_ok()) {                                  /* vehicle info for the second page */
@@ -320,4 +335,120 @@ int health_scan_struct(const char *host, unsigned port, health_result *out, vola
     close(fd);
     out->done = 1;
     return 0;
+}
+
+/* ------------------------------------------------ package 34: report from a result, clearing ------------------------------------------------ */
+void health_report(const health_result *r, int full, char *out, unsigned cap) {
+    unsigned pos = 0, e, scanned = 0, faults = 0, clean = 0, silent = 0; int k;
+    if (cap) out[0] = 0;
+    for (e = 0; e < (unsigned)HS_ECUS; ++e) { const int c = r->count[e]; if (c <= -2) continue; ++scanned; if (c > 0) ++faults; else if (!c) ++clean; else ++silent; }
+    hsfz_emit(out, cap, &pos, "Scanned %u ECUs: %u with faults, %u clean, %u no answer\n", scanned, faults, clean, silent);
+    hsfz_emit(out, cap, &pos, full ? "New scan after clearing (every unit this car has)\n" : "New scan after clearing (the main control units)\n");
+    for (e = 0; e < (unsigned)HS_ECUS; ++e) {
+        const int c = r->count[e];
+        if (c <= 0) continue;
+        hsfz_emit(out, cap, &pos, "# %s: %d code%s\n", HU_REPORT[e], c, c == 1 ? "" : "s");
+        for (k = 0; k < c && k < 8; ++k) {
+            hsfz_emit(out, cap, &pos, "  %02X%02X%02X st%02X\n", r->code[e][k][0], r->code[e][k][1], r->code[e][k][2], r->status[e][k]);
+            if (r->text[e][k][0]) hsfz_emit(out, cap, &pos, "    %s\n", r->text[e][k]);
+        }
+        if (c > 8) hsfz_emit(out, cap, &pos, "  (+%d more)\n", c - 8);
+    }
+    if (!faults) hsfz_emit(out, cap, &pos, "No fault codes stored.\n");
+}
+
+typedef struct { int fd; health_session *s; } hio;
+static int gone(int fd) { char c; return recv(fd, &c, 1, MSG_PEEK) == 0; }      /* non-blocking socket: 0 = closed by the other side */
+static int io_xfer(void *ctx, unsigned ecu, const unsigned char *u, unsigned n, const unsigned char *pre, unsigned pn,
+                   unsigned char *r, unsigned cap, unsigned tmo, unsigned *nrc, int *lost) {
+    hio *h = (hio *)ctx; const int k = hsfz_exchange(h->fd, ecu, u, n, pre, pn, r, cap, tmo, nrc);
+    if (k == -1 && hsfz_run_ok() && gone(h->fd)) *lost = 1;
+    return k;
+}
+static unsigned long io_clock(void *ctx) { (void)ctx; return (unsigned long)hsfz_mono_ms(); }
+static void io_nap(void *ctx, unsigned ms) { (void)ctx; poll(0, 0, (int)ms); }
+/* words to our own link program only: a cable leads to the car's gateway, which must never see them */
+static int own_send(int fd, const unsigned char *b, unsigned n) { return hsfz_on_tunnel(fd) && send(fd, b, n, 0) == (ssize_t)n; }
+static int io_build(void *ctx) {
+    hio *h = (hio *)ctx; const unsigned char q[7] = {0, 0, 0, 1, HP_CTRL >> 8, HP_CTRL & 0xFF, HP_Q_BUILD}; unsigned char b[9]; unsigned got = 0;
+    const uint64_t until = hsfz_mono_ms() + 1500;
+    if (!hsfz_on_tunnel(h->fd)) return -1;
+    if (!own_send(h->fd, q, sizeof q)) return 0;
+    while (got < sizeof b && hsfz_run_ok() && hsfz_mono_ms() < until) {      /* nothing else is under way on this connection */
+        struct pollfd p; ssize_t k;
+        p.fd = h->fd; p.events = POLLIN; p.revents = 0;
+        if (poll(&p, 1, 100) <= 0) continue;
+        k = recv(h->fd, b + got, sizeof b - got, 0);
+        if (k <= 0) return 0;
+        got += (unsigned)k;
+    }
+    if (got != sizeof b || b[3] != 3 || b[4] != (HP_CTRL >> 8) || b[5] != (HP_CTRL & 0xFF) || b[6] != HP_Q_BUILD) return 0;
+    { const int v = (b[7] << 8) | b[8]; return v >= HP_BUILD_MIN ? v : 0; }
+}
+static void io_note(void *ctx, unsigned code, unsigned a, unsigned b, unsigned c, unsigned d) {
+    hio *h = (hio *)ctx; unsigned char q[13];
+    q[0] = q[1] = q[2] = 0; q[3] = 7; q[4] = HP_CTRL >> 8; q[5] = HP_CTRL & 0xFF; q[6] = HP_NOTE; q[7] = (unsigned char)code;
+    q[8] = (unsigned char)a; q[9] = (unsigned char)b; q[10] = (unsigned char)c; q[11] = (unsigned char)(d >> 8); q[12] = (unsigned char)d;
+    (void)own_send(h->fd, q, sizeof q);
+}
+
+/* the new scan: every unit the last scan found on this car, whatever became of its clear. Reading is allowed while driving. */
+static void rescan(int fd, health_session *s, health_result *res) {
+    static const unsigned char q[3] = {0x19, 0x02, 0xAF}, a[2] = {0x59, 0x02}; unsigned char rep[2048]; unsigned nrc; int e, i, n = 0;
+    hc_run *r = &s->run;
+    for (e = 0; e < HS_ECUS; ++e) if (res->count[e] > -2) ++n;
+    r->scan_n = n; r->scan_at = 0; r->phase = HC_PH_RESCAN;
+    for (e = 0; e < HS_ECUS && s->alive && !s->stop_scan; ++e) {
+        int k, c;
+        if (res->count[e] <= -2) continue;
+        r->scan_unit = e;
+        k = hsfz_exchange(fd, HU_ADDR[e], q, 3, a, 2, rep, sizeof rep, 1800, &nrc);
+        if (!s->alive) break;
+        if (k == -2 && nrc == 0x21) { poll(0, 0, 300); k = hsfz_exchange(fd, HU_ADDR[e], q, 3, a, 2, rep, sizeof rep, 1800, &nrc); }      /* link busy: once more */
+        if (k == -1 && gone(fd)) break;                              /* the rest stays "not known" */
+        c = k >= 3 ? unit_store(res, e, rep, k) : -1;
+        res->count[e] = c;
+        for (i = 0; i < r->n; ++i) if (r->unit[i] == e) r->after[i] = (short)c;
+        r->scanned[e] = 1; r->scan_at = r->scan_at + 1;
+    }
+    r->scan_unit = -1;
+    r->rescanned = r->scan_at == n;
+}
+
+void health_session_run(const char *host, unsigned port, health_session *s, health_result *res) {
+    hio h; hc_io io; int tries, i;
+    h.fd = -1; h.s = s;
+    io.xfer = io_xfer; io.clock = io_clock; io.nap = io_nap; io.build = io_build; io.note = io_note; io.ctx = &h; io.run = &s->alive; io.stop = &s->stop;
+    hsfz_set_cancel(&s->alive);
+    s->link = HL_CONNECTING; s->guard = HG_UNREADABLE; s->speed = -1; s->gear = 0;
+    while (s->alive && !s->stop && !s->go) {
+        hc_guard g; int lost = 0;
+        if (h.fd < 0) {
+            h.fd = hsfz_connect(host, port);
+            if (h.fd < 0) { s->link = HL_NOLINK; for (i = 0; i < 20 && s->alive && !s->stop; ++i) poll(0, 0, 100); continue; }
+        }
+        s->again = 0;
+        hc_guard_read(&io, &g, &lost);
+        if (!s->alive) break;
+        if (lost) { close(h.fd); h.fd = -1; s->link = HL_NOLINK; s->guard = HG_UNREADABLE; ++s->guard_seq; continue; }
+        s->speed = g.speed; s->gear = g.gear; s->guard = g.guard; s->guard_ms = (unsigned long)hsfz_mono_ms();
+        s->link = g.speed < 0 && !g.gear ? HL_SILENT : HL_ANSWERS;
+        ++s->guard_seq;
+        for (i = 0; i < 7 && s->alive && !s->stop && !s->go && !s->again; ++i) poll(0, 0, 100);
+    }
+    if (s->alive && !s->stop && s->go && h.fd >= 0) {
+        hc_sum sum;
+        hc_clear(&io, &s->run);
+        s->speed = s->run.speed; s->gear = s->run.gear;
+        hc_count(&s->run, &sum);
+        if (s->alive && sum.accepted + sum.refused + sum.silent > 0) {      /* something was sent: only a new scan tells what is gone */
+            s->run.phase = HC_PH_PAUSE;
+            for (i = 0; i < HC_RESCAN_WAIT_MS / 100 && s->alive && !s->stop_scan; ++i) poll(0, 0, 100);
+            for (tries = 0; tries < 2 && s->alive && gone(h.fd); ++tries) { close(h.fd); h.fd = hsfz_connect(host, port); if (h.fd < 0) break; }
+            if (h.fd >= 0 && s->alive) rescan(h.fd, s, res);
+        }
+    }
+    s->run.phase = HC_PH_OVER;
+    if (h.fd >= 0) close(h.fd);
+    s->done = 1;
 }

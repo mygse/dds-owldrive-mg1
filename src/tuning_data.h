@@ -62,7 +62,7 @@ typedef struct {
     int oilp_tgt_cbar;            /* 0xF02C@4 STAT_P_OEL_SOLL u16 *0.1 kPa -> centi-bar (raw/10); target only on F02C */
     int oilp_act_cbar;            /* actual: 0xF075@3 STAT_OEL_DRK s16 hPa (PRIMARY) else 0xF02C@6, both ->centi-bar (raw/10) */
     int oilt_C;                   /* actual: 0xF075@5 STAT_OEL_TEMP s16 (raw-2731)/10 K->degC (PRIMARY) else 0xF02C@2 raw-60; else CDS */
-    int trans_dC;                 /* gearbox oil: EGS 0xD9D0 u8-40, else DME 0x4150@20 s16-2731 -> deci-degC */
+    int trans_dC;                 /* gearbox oil: sources in gearbox_temp.h -> deci-degC */
 
     /* ---- Page 2: per-cylinder knock + misfire ---- */
     int knock_mVms[8];            /* 0x4000@31+4n STAT_KLOPFWERT u32 *0.05/65536 V*ms -> milli-V*ms (raw/1311); -1 n/a.

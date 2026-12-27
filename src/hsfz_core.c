@@ -9,6 +9,7 @@
 #define _POSIX_C_SOURCE 200112L
 #endif
 #include "hsfz_core.h"
+#include "owl_pause.h"     /* self-pause: no link and no link program while the apps are paused (package 34) */
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -242,6 +243,7 @@ static int bridge_spawn(void) {
     char *environment[] = {library_path, 0};
     char *args[6];
     char idle_text[] = "3600";              /* stay for an hour without clients: the next app only attaches */
+    if (owl_paused()) return 0;
     if (!bridge_locate(path, sizeof path)) return 0;
     chmod(path, 0755);                    /* files staged over ssh `cat` arrive without the exec bit */
     snprintf(port_text, sizeof port_text, "%u", s_bridge_port);
@@ -309,6 +311,7 @@ static void *prewarm_main(void *arg) {
     if (bind(lock, (struct sockaddr *)&a, sizeof a) < 0) { close(lock); return 0; }     /* another app does it */
     poll(0, 0, 12000);
     for (tries = 0; tries < 3; ++tries) {
+        if (owl_paused()) { close(lock); return 0; }
         int fd = bridge_dial(), child, w;
         if (fd >= 0) { close(fd); break; }
         child = s_bridge_on ? bridge_spawn() : 0;
@@ -359,6 +362,7 @@ static int bridge_connect(void) {
 static int s_cable_first;      /* set by hsfz_connect_cable for one connect */
 int hsfz_connect(const char *host, unsigned port) {
     int fd, tunnel_ok, tunnel_first;
+    if (owl_paused()) return -1;
 #ifndef __QNX__
     {   /* host tests only: let an unmodified app test binary be pointed at a host-built bridge */
         const char *ep = getenv("HSFZ_BRIDGE_PATH"), *eq = getenv("HSFZ_BRIDGE_PORT");
@@ -390,6 +394,8 @@ static uint64_t s_rx_ms;      /* when a reply frame for us last arrived, positiv
 int hsfz_link_dead(uint64_t now, uint64_t last_ok, unsigned dead_ms) {
     if (now - last_ok <= dead_ms) return 0;
     if (now - last_ok > 20000u) return 1;
+    if (s_rx_ms >= now) return 0;      /* callers pass the START of their round: a reply that came during it is newer
+                                        * (unsigned: the difference was huge and dropped a living link, found 2026-12-27) */
     return now - s_rx_ms > dead_ms;
 }
 int hsfz_exchange(int fd, unsigned ecu, const unsigned char *uds, unsigned uds_size,
@@ -425,30 +431,6 @@ int hsfz_exchange(int fd, unsigned ecu, const unsigned char *uds, unsigned uds_s
     return -1;
 }
 
-/* ---- several values in one request (2026-12-07, package 12) ---- */
-unsigned hsfz_read_group(int fd, unsigned ecu, int obd, const hsfz_item *it, unsigned n, unsigned char *out, unsigned *refused) {
-    unsigned char req[16], pre[3], reply[96];
-    unsigned nrc = 0, i, pos, mask = 0, rl = 1, idl = obd ? 1u : 2u; int r;
-    *refused = 0;
-    if (!n || n > (obd ? 6u : 7u)) return 0;
-    req[0] = obd ? 0x01 : 0x22;
-    for (i = 0; i < n; ++i) { if (!obd) req[rl++] = (unsigned char)(it[i].id >> 8); req[rl++] = (unsigned char)it[i].id; }
-    pre[0] = (unsigned char)(req[0] + 0x40); pre[1] = req[1]; pre[2] = req[2];
-    r = hsfz_exchange(fd, ecu, req, rl, pre, 1 + idl, reply, sizeof reply, 600, &nrc);
-    if (r == -2) { if (nrc != 0x21) *refused = 1; return 0; }
-    if (r < 0) return 0;
-    pos = 1;
-    while (pos + idl <= (unsigned)r) {
-        const unsigned id = obd ? reply[pos] : (((unsigned)reply[pos] << 8) | reply[pos + 1]);
-        for (i = 0; i < n; ++i) if (it[i].id == id && !(mask & (1u << i))) break;
-        if (i == n || it[i].len > 4 || pos + idl + it[i].len > (unsigned)r) break;      /* not asked for, or cut short */
-        memcpy(out + 4 * i, reply + pos + idl, it[i].len);
-        mask |= 1u << i; pos += idl + it[i].len;
-    }
-    if (pos != (unsigned)r) *refused = 1;            /* the reply does not have the expected shape: do not build on it */
-    return mask;
-}
-
 /* ---- silent requests (2026-12-07) ----
  * The cable-free link carries one request at a time for all apps and waits up to 5 s for an answer. A request the
  * unit never answers would cost that on every round. After two failures in a row (a failure that took over a second
@@ -460,6 +442,21 @@ static unsigned s_good[GOOD_N]; static unsigned s_good_n;
 static int good_has(unsigned key) { unsigned i; for (i = 0; i < s_good_n; ++i) if (s_good[i] == key) return 1; return 0; }
 static void good_add(unsigned key) { if (!good_has(key) && s_good_n < (unsigned)GOOD_N) s_good[s_good_n++] = key; }
 static struct { unsigned key; unsigned char fails; uint64_t until; } s_mute[MUTE_N];
+/* Outage or unknown request? (2026-12-27, package 33; car: engine speed, coolant, intake and power blank at a red light)
+ * When the link or the unit gives nothing for a moment, EVERY request fails, also those that were never asked before
+ * (the standard OBD values that stand in for the 22 4000 block). They were then taken for 'does not exist on this car'
+ * and skipped for 30 s, long after the link was back. s_quiet[ecu] = the last request that is known to exist went
+ * unanswered; until that unit answers again, a failure says nothing about the request and is skipped only briefly.
+ * The engine unit counts as quiet until its first answer. */
+static unsigned char s_heard[256], s_quiet[256];
+int hsfz_unit_quiet(unsigned ecu) { ecu &= 0xFFu; return s_quiet[ecu] || (ecu == 0x12u && !s_heard[ecu]); }
+/* what one exchange says about the unit: any reply of its own (also a refusal) = it is there; r = hsfz_exchange() result,
+ * NRC 21 (busy) and 25 (the bridge's 'no answer') are not refusals of the request */
+static int definite(int r, unsigned nrc) { return r >= 0 || (r == -2 && nrc != 0x21u && nrc != 0x25u); }
+static void unit_note(unsigned ecu, int def, int known) {
+    ecu &= 0xFFu;
+    if (def) { s_heard[ecu] = 1; s_quiet[ecu] = 0; } else if (known) s_quiet[ecu] = 1;
+}
 static int mute_slot(unsigned key, int make) {
     int i, free_i = -1;
     for (i = 0; i < MUTE_N; ++i) { if (s_mute[i].key == key) return i; if (free_i < 0 && !s_mute[i].key) free_i = i; }
@@ -467,14 +464,45 @@ static int mute_slot(unsigned key, int make) {
     return -1;
 }
 static int mute_skip(unsigned key) { int i = mute_slot(key, 0); return i >= 0 && s_mute[i].until > hsfz_mono_ms(); }
-static void mute_note(unsigned key, int answered, uint64_t started) {
-    int i;
+static void mute_note(unsigned key, int answered, uint64_t started, int r, unsigned nrc) {
+    const unsigned ecu = (key >> 16) & 0xFFu; int i;
+    unit_note(ecu, definite(r, nrc), good_has(key));
     if (answered) good_add(key);
     i = mute_slot(key, !answered);
     if (i < 0) return;
     if (answered) { s_mute[i].key = 0; s_mute[i].fails = 0; s_mute[i].until = 0; return; }
     s_mute[i].fails = (unsigned char)(s_mute[i].fails + (hsfz_mono_ms() - started > 1000u ? 2 : 1));
-    if (s_mute[i].fails >= 2) { s_mute[i].fails = 0; s_mute[i].until = hsfz_mono_ms() + (good_has(key) ? MUTE_KNOWN_MS : MUTE_MS); }
+    if (s_mute[i].fails >= 2) { s_mute[i].fails = 0; s_mute[i].until = hsfz_mono_ms() + (good_has(key) || (hsfz_unit_quiet(ecu) && !definite(r, nrc)) ? MUTE_KNOWN_MS : MUTE_MS); }
+}
+
+/* ---- several values in one request (2026-12-07, package 12) ---- */
+unsigned hsfz_read_group(int fd, unsigned ecu, int obd, const hsfz_item *it, unsigned n, unsigned char *out, unsigned *refused) {
+    unsigned char req[16], pre[3], reply[96];
+    unsigned nrc = 0, i, pos, mask = 0, rl = 1, idl = obd ? 1u : 2u; int r;
+    *refused = 0;
+    if (!n || n > (obd ? 6u : 7u)) return 0;
+    req[0] = obd ? 0x01 : 0x22;
+    for (i = 0; i < n; ++i) { if (!obd) req[rl++] = (unsigned char)(it[i].id >> 8); req[rl++] = (unsigned char)it[i].id; }
+    pre[0] = (unsigned char)(req[0] + 0x40); pre[1] = req[1]; pre[2] = req[2];
+    r = hsfz_exchange(fd, ecu, req, rl, pre, 1 + idl, reply, sizeof reply, 600, &nrc);
+    {   /* a group that was not answered counts for the unit when one of its values is known to exist here */
+        unsigned known = 0;
+        for (i = 0; i < n; ++i) known |= (unsigned)good_has((obd ? 0x01000000u : 0x22000000u) | ((ecu & 0xFFu) << 16) | it[i].id);
+        if (hsfz_run_ok()) unit_note(ecu, definite(r, nrc), known != 0);
+    }
+    if (r == -2) { if (definite(r, nrc)) *refused = 1; return 0; }     /* 21 busy, 25 no answer: try again, not a refusal */
+    if (r < 0) return 0;
+    pos = 1;
+    while (pos + idl <= (unsigned)r) {
+        const unsigned id = obd ? reply[pos] : (((unsigned)reply[pos] << 8) | reply[pos + 1]);
+        for (i = 0; i < n; ++i) if (it[i].id == id && !(mask & (1u << i))) break;
+        if (i == n || it[i].len > 4 || pos + idl + it[i].len > (unsigned)r) break;      /* not asked for, or cut short */
+        memcpy(out + 4 * i, reply + pos + idl, it[i].len);
+        mask |= 1u << i; pos += idl + it[i].len;
+        good_add((obd ? 0x01000000u : 0x22000000u) | ((ecu & 0xFFu) << 16) | it[i].id);     /* it exists on this car */
+    }
+    if (pos != (unsigned)r) *refused = 1;            /* the reply does not have the expected shape: do not build on it */
+    return mask;
 }
 
 int hsfz_read_did(int fd, unsigned ecu, unsigned did, unsigned char *out, unsigned cap) {
@@ -485,7 +513,7 @@ int hsfz_read_did(int fd, unsigned ecu, unsigned did, unsigned char *out, unsign
     uint64_t t0 = hsfz_mono_ms(); int n;
     if (mute_skip(key)) return -1;
     n = hsfz_exchange(fd, ecu, req, 3, pre, 3, reply, sizeof reply, 500, &nrc);
-    if (hsfz_run_ok()) mute_note(key, n >= 3, t0);          /* a cancelled request says nothing about the unit */
+    if (hsfz_run_ok()) mute_note(key, n >= 3, t0, n, nrc);          /* a cancelled request says nothing about the unit */
     if (n < 3) return -1;
     { unsigned dl = (unsigned)n - 3; if (dl > cap) dl = cap; memcpy(out, reply + 3, dl); return (int)dl; }
 }
@@ -497,7 +525,7 @@ int hsfz_read_obd(int fd, unsigned ecu, unsigned pid, unsigned char *out, unsign
     uint64_t t0 = hsfz_mono_ms(); int n;
     if (mute_skip(key)) return -1;
     n = hsfz_exchange(fd, ecu, req, 2, pre, 2, reply, sizeof reply, 400, &nrc);
-    if (hsfz_run_ok()) mute_note(key, n >= 2, t0);
+    if (hsfz_run_ok()) mute_note(key, n >= 2, t0, n, nrc);
     if (n < 2) return -1;
     { unsigned dl = (unsigned)n - 2; if (dl > cap) dl = cap; memcpy(out, reply + 2, dl); return (int)dl; }
 }
