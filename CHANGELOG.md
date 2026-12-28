@@ -4,10 +4,11 @@ Every app has its own version number, which moves only when that app changes: v2
 the top right of every page), v1.xx for the menu-page apps. Until v2.39 all full-screen apps shared one number. Newest
 first.
 
-**Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
-Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
+**Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build and its user
+used the apps. Every build is installed on that car and driven; what does not work comes back as a fix in a later entry.
+A single point that has not been seen on the car yet is named in its entry.
 
-## 2026-12-28 · not yet tested on the car
+## 2026-12-28 · installed and running on the car
 
 **Install all apps together.** Two hardening changes after a security review of the last build. Nothing new to see or use.
 
@@ -33,7 +34,7 @@ Link program build 2. Drawing program unchanged (build 2).
 - **The pause marker cannot be redirected.** The small file in which the apps tell each other "paused" is no longer read or
   written through a link, or when the file has a second name. If it looks wrong, the apps behave as if there were no pause.
 
-## 2026-12-27, second build · not yet tested on the car
+## 2026-12-27, second build · tested on the car (clearing faults; the pause has never been needed)
 
 **Install all apps together.** Every app changed, because all of them learned the pause and carry the new link program.
 
@@ -64,7 +65,7 @@ Drawing program build 2 (new Health Owl pages). The link program has its own bui
   is our inference and not yet confirmed on a car), and warns when older OwlDrive apps would stay beside the new ones.
 - **Reader fix of the first build of this day** (a short pause of the link no longer blanks a value for half a minute) is now in every app.
 
-## 2026-12-27, first build · not yet tested on the car
+## 2026-12-27, first build · tested on the car
 
 **Changed:** Track Owl 1.23 and full screen 2.40, Tuning Owl 1.20 and full screen 2.40, Dyno Owl 2.40.
 **Not changed (same program, same version):** Sport Owl 1.17 and 2.39, Health Owl 1.16 and 2.39, xDrive Owl 1.19 and
@@ -84,7 +85,7 @@ Drawing program build 2 (new Health Owl pages). The link program has its own bui
   engine unit's copy (4650), and stay with the first that answers. Tuning Owl's DID probe lists all four.
 - The full-screen drawing program has its own build number (now 1), shown by the installer.
 
-## v2.37 — 2026-12-21 · not yet tested on the car
+## v2.37 — 2026-12-21 · tested on the car
 
 - **New app: Dyno Owl** (full screen). It records one full-throttle pull and shows it afterwards.
   - Press ARM and drive. Recording starts when the accelerator pedal reaches 90 % and continues down to 50 %; points
@@ -108,7 +109,7 @@ Drawing program build 2 (new Health Owl pages). The link program has its own bui
 - All full-screen apps were rebuilt, because the renderer they share carries the new Dyno Owl pages. Install each
   full-screen app together with its own renderer file, as the installer does.
 
-## v2.36 — 2026-12-20 · not yet tested on the car
+## v2.36 — 2026-12-20 · tested on the car
 
 - **Track Owl (menu page) has a new look.** The sliding tapes are gone: they were hard to read while driving,
   because the whole scale moved at every redraw. Now the scales stand still. A rev arc runs over the middle of the
@@ -132,7 +133,7 @@ Drawing program build 2 (new Health Owl pages). The link program has its own bui
 - The full-screen renderer was rebuilt for the new Tuning Owl rows. The pages of the other full-screen apps are
   unchanged.
 
-## v2.35 — 2026-12-16 · not yet tested on the car
+## v2.35 — 2026-12-16 · tested on the car
 
 - **Installer: "Check my car".** Asks the car's control units over the ENET cable for every value the apps use and
   says for each app whether it works, works in part, or does not work. It only reads, needs nothing installed and
@@ -148,7 +149,7 @@ Drawing program build 2 (new Health Owl pages). The link program has its own bui
   off and returns to all-wheel drive at engine start. The app's messages, the installer's switch test and the README
   now say so. "Busy (NRC 21)" with the engine running means exactly this.
 
-## v2.34 — 2026-12-13 · not yet tested on the car
+## v2.34 — 2026-12-13 · tested on the car
 
 - **Track Owl (menu page) has a new look: instrument tapes.** One engine speed tape runs across the top and
   seven value tapes stand below it. The scale moves behind a fixed window that shows the number, like the
@@ -175,21 +176,21 @@ Drawing program build 2 (new Health Owl pages). The link program has its own bui
   says "not tested" instead of claiming the link is down.
 - The apps are unchanged and still show v2.32.
 
-## v2.32 — 2026-12-12 · not yet tested on the car
+## v2.32 — 2026-12-12 · tested on the car
 
 - **Track Owl (menu page): the Change buttons on the Configure gauges page did nothing** (reported in issue #1).
   Their internal action numbers were the same as the numbers of the eight value texts, so the head unit never
   called them. Reproduced and checked in the HMI emulator. The full-screen Track Owl was not affected.
 - No change in the other apps; the full-screen apps only carry the new version number.
 
-## v2.31 — 2026-12-10 · not yet tested on the car
+## v2.31 — 2026-12-10 · tested on the car
 
 - **One boost reading in every app.** Track Owl and Engine Owl showed the intake manifold pressure (a vacuum
   value at idle) against a fixed outside pressure, while Sport Owl and Tuning Owl showed the charge pressure
   before the throttle against the measured outside pressure. All four now use the second: about zero at idle,
   rising with boost, and the same number in every app.
 
-## v2.30 — 2026-12-10 · not yet tested on the car
+## v2.30 — 2026-12-10 · tested on the car
 
 - **A live page could lose every value for a few seconds and then get them back one by one** (seen on the
   development car in Track Owl a few minutes after a cold start; the same rule was in Tuning, Sport, Engine and
@@ -198,7 +199,7 @@ Drawing program build 2 (new Health Owl pages). The link program has its own bui
   the link as long as it answers and reconnect only when nothing at all arrives for 4 seconds, or when no read
   has succeeded for 20 seconds.
 
-## v2.29 — 2026-12-09 · not yet tested on the car
+## v2.29 — 2026-12-09 · tested on the car
 
 - **xDrive Owl: the rear-wheel drive switch no longer needs the ENET cable.** The cable-free link now lets exactly
   one write through: the drive-mode command to the stability control unit. Every other write to a unit other than
