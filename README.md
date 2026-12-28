@@ -50,7 +50,7 @@
 
 ## What's new
 
-Since 2026-12-27 every app has its own version number, which moves only when that app changes:
+Since v2.40 every app has its own version number, which moves only when that app changes. A release is named after the highest app version in it:
 
 | App | Menu page | Full screen |
 | --- | --- | --- |
@@ -65,9 +65,9 @@ Since 2026-12-27 every app has its own version number, which moves only when tha
 
 | Version | In short | On the car |
 | --- | --- | --- |
-| **2026-12-28** (every app, see the table above) | Hardening only: the link program checks standstill itself before it passes a headlight test command, and the apps' pause marker cannot be redirected. Install all apps together | installed and running |
-| **2026-12-27, second build** (every app, see the table above) | Health Owl can clear stored faults, one unit or all, only standing in Park. All apps pause themselves after three quick iDrive restarts in a row. Install all apps together | tested (clearing faults); the pause has never been needed |
-| **2026-12-27** (Track Owl 1.23 / 2.40, Tuning Owl 1.20 / 2.40, Dyno Owl 2.40) | Fix: single values went blank for up to half a minute after a short pause of the link; gearbox temperature from the right source | tested |
+| **v2.42** (2026-12-28; every app, see the table above) | Hardening only: the link program checks standstill itself before it passes a headlight test command, and the apps' pause marker cannot be redirected. Install all apps together | installed and running |
+| **v2.41** (2026-12-27; every app) | Health Owl can clear stored faults, one unit or all, only standing in Park. All apps pause themselves after three quick iDrive restarts in a row. Install all apps together | tested (clearing faults); the pause has never been needed |
+| **v2.40** (2026-12-27; Track Owl, Tuning Owl, Dyno Owl) | Fix: single values went blank for up to half a minute after a short pause of the link; gearbox temperature from the right source | tested |
 | **v2.37** | New app Dyno Owl: records a full-throttle pull and shows torque, power, boost and timing against engine speed. It replaces Engine Owl. Accelerator pedal as a value in Tuning Owl and Track Owl; xDrive switch re-checks Park before every repeat | tested |
 | **v2.36** | Track Owl (menu page): rev arc, large speed, boost bar and six rows in place of the tapes; Tuning Owl and Track Owl share one list of 28 values; Launch Owl: Clear records fix | tested |
 | **v2.35** | Installer: "Check my car" says which apps work on your car, plus an xDrive switch test; Tuning Owl: gearbox temperature | tested |

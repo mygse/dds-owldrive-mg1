@@ -1,14 +1,14 @@
 # Changelog
 
 Every app has its own version number, which moves only when that app changes: v2.xx for the full-screen apps (shown at
-the top right of every page), v1.xx for the menu-page apps. Until v2.39 all full-screen apps shared one number. Newest
-first.
+the top right of every page), v1.xx for the menu-page apps. Until v2.39 all full-screen apps shared one number; from
+v2.40 a release is named after the highest app version in it. Newest first.
 
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build and its user
 used the apps. Every build is installed on that car and driven; what does not work comes back as a fix in a later entry.
 A single point that has not been seen on the car yet is named in its entry.
 
-## 2026-12-28 · installed and running on the car
+## v2.42 — 2026-12-28 · installed and running on the car
 
 **Install all apps together.** Two hardening changes after a security review of the last build. Nothing new to see or use.
 
@@ -34,7 +34,7 @@ Link program build 2. Drawing program unchanged (build 2).
 - **The pause marker cannot be redirected.** The small file in which the apps tell each other "paused" is no longer read or
   written through a link, or when the file has a second name. If it looks wrong, the apps behave as if there were no pause.
 
-## 2026-12-27, second build · tested on the car (clearing faults; the pause has never been needed)
+## v2.41 — 2026-12-27 · tested on the car (clearing faults; the pause has never been needed)
 
 **Install all apps together.** Every app changed, because all of them learned the pause and carry the new link program.
 
@@ -43,7 +43,7 @@ Link program build 2. Drawing program unchanged (build 2).
 | Health Owl | 1.16 to 1.17 | 2.39 to 2.40 | clearing faults, pause |
 | Tuning Owl | 1.20 to 1.21 | 2.40 to 2.41 | pause |
 | Track Owl | 1.23 to 1.24 | 2.40 to 2.41 | pause |
-| Sport Owl | 1.17 to 1.18 | 2.39 to 2.40 | pause, reader fix of the first build |
+| Sport Owl | 1.17 to 1.18 | 2.39 to 2.40 | pause, reader fix of v2.40 |
 | xDrive Owl | 1.19 to 1.20 | 2.39 to 2.40 | pause, reader fix |
 | Dyno Owl | - | 2.40 to 2.41 | pause |
 | Launch Owl | 1.13 to 1.14 | - | pause, reader fix |
@@ -63,9 +63,9 @@ Drawing program build 2 (new Health Owl pages). The link program has its own bui
   of ours; if it cannot be read or written, the apps behave as before.
 - **Installer:** shows the count with a button to reset it, shows BMW's own crash counter (read only; where BMW stores it
   is our inference and not yet confirmed on a car), and warns when older OwlDrive apps would stay beside the new ones.
-- **Reader fix of the first build of this day** (a short pause of the link no longer blanks a value for half a minute) is now in every app.
+- **Reader fix of v2.40** (a short pause of the link no longer blanks a value for half a minute) is now in every app.
 
-## 2026-12-27, first build · tested on the car
+## v2.40 — 2026-12-27 · tested on the car
 
 **Changed:** Track Owl 1.23 and full screen 2.40, Tuning Owl 1.20 and full screen 2.40, Dyno Owl 2.40.
 **Not changed (same program, same version):** Sport Owl 1.17 and 2.39, Health Owl 1.16 and 2.39, xDrive Owl 1.19 and
