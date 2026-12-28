@@ -3,6 +3,7 @@
  * UNSAFE counts clears that left without a correct and fresh standstill check directly before them. It must stay 0. */
 #include "health_clear.h"
 #include "health_policy.h"
+#include "light_policy.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -90,7 +91,7 @@ static void t_guard(void) {
     static const unsigned char s0[3] = {0x41, 0x0D, 0}, s4[3] = {0x41, 0x0D, 4}, p0[5] = {0x62, 0xDA, 0x2E, 0, 0}, p6[5] = {0x62, 0xDA, 0x2E, 0, 6}, d3[5] = {0x62, 0xDA, 0x2E, 3, 3}, q4[4] = {0x62, 0x55, 0x42, 4}, q5[4] = {0x62, 0x55, 0x42, 5}, neg[3] = {0x7F, 0x22, 0x21};
     hp_guard g; int m; unsigned long t = 5000;
 #define SEE(tt, e, u, r) hp_guard_see(&g, tt, e, u, sizeof u, r, sizeof r, &m)
-#define NEW hp_guard_clear(&g); m = 0
+#define NEW hp_guard_moved(&g); m = 0
     printf("the link program's own standstill check\n");
     NEW; CHECK(!hp_guard_ok(&g, t), "nothing seen");
     SEE(t, 0x12, sp, s0); CHECK(!hp_guard_ok(&g, t), "speed only"); SEE(t, 0x18, ge, p0); CHECK(!hp_guard_ok(&g, t), "00 00 alone is not Park"); SEE(t, 0x12, se, q4); CHECK(hp_guard_ok(&g, t), "speed 0, Park, selector");
@@ -104,6 +105,33 @@ static void t_guard(void) {
     NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x18, ge, p0); SEE(t + 5000, 0x12, se, q4); CHECK(!hp_guard_ok(&g, t + 5000), "selector answer comes too late");
     NEW; SEE(t, 0x29, sp, s0); SEE(t, 0x12, ge, p6); CHECK(!hp_guard_ok(&g, t), "answers of other units do not count");
     NEW; hp_guard_see(&g, t, 0x12, sp, 2, s0, 2, &m); SEE(t, 0x18, ge, p6); CHECK(!hp_guard_ok(&g, t), "cut answer");
+    printf("the link program's standstill check for lamp commands (package 35)\n");
+    NEW; CHECK(!hp_lamp_ok(&g, t), "lamp: nothing seen");
+    SEE(t, 0x12, sp, s0); CHECK(!hp_lamp_ok(&g, t), "lamp: speed only"); SEE(t, 0x18, ge, p6); CHECK(hp_lamp_ok(&g, t), "lamp: speed 0 and Park");
+    CHECK(hp_lamp_ok(&g, t + 8999) && !hp_lamp_ok(&g, t + 9001), "lamp: good for nine seconds");
+    hp_guard_clear(&g); CHECK(hp_lamp_ok(&g, t) && !hp_guard_ok(&g, t), "lamp: a clear uses up the clear check only");
+    NEW; SEE(t, 0x18, ge, p6); CHECK(!hp_lamp_ok(&g, t), "lamp: Park only");
+    NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x18, ge, p0); CHECK(!hp_lamp_ok(&g, t), "lamp: 00 00 alone is not Park"); SEE(t, 0x12, se, q4); CHECK(hp_lamp_ok(&g, t), "lamp: 00 00 with the selector's word");
+    NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x18, ge, p6); SEE(t + 1000, 0x12, sp, neg); SEE(t + 1000, 0x18, ge, neg); CHECK(hp_lamp_ok(&g, t + 1000) && !hp_guard_ok(&g, t + 1000), "lamp: a missing answer keeps the last good one");
+    CHECK(!hp_lamp_ok(&g, t + 9001), "lamp: ...which still grows old");
+    NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x18, ge, p6); SEE(t + 100, 0x12, sp, s4); CHECK(m && !hp_lamp_ok(&g, t + 100), "lamp: moving");
+    NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x18, ge, p6); SEE(t + 100, 0x18, ge, d3); CHECK(m && !hp_lamp_ok(&g, t + 100), "lamp: in D");
+    NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x18, ge, p6); SEE(t + 100, 0x12, se, q5); CHECK(!hp_lamp_ok(&g, t + 100), "lamp: selector says D");
+    NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x18, ge, p0); SEE(t + 5000, 0x12, se, q4); CHECK(!hp_lamp_ok(&g, t + 5000), "lamp: selector answer comes too late");
+    NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x12, se, q4); CHECK(!hp_lamp_ok(&g, t), "lamp: selector alone, never checked with the gearbox");
+    NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x18, ge, p0); SEE(t, 0x12, se, q4); SEE(t + 8000, 0x12, sp, s0); SEE(t + 8500, 0x12, se, q4);
+    CHECK(hp_lamp_ok(&g, t + 12000) && !hp_guard_ok(&g, t + 8500), "lamp: after the gearbox said 00 00 once, the selector alone renews Park (as the worker asks)");
+    SEE(t + 12000, 0x12, se, q5); CHECK(!hp_lamp_ok(&g, t + 12000), "lamp: ...until the selector says D");
+    SEE(t + 12100, 0x12, se, q4); CHECK(hp_lamp_ok(&g, t + 12100), "lamp: ...and back in Park");
+    hp_guard_moved(&g); SEE(t + 12200, 0x12, sp, s0); SEE(t + 12200, 0x12, se, q4); CHECK(!hp_lamp_ok(&g, t + 12200), "lamp: after the car moved the gearbox must be asked again");
+    NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x18, ge, p0); SEE(t, 0x12, se, q4); SEE(t + 100, 0x18, ge, p6); SEE(t + 200, 0x12, sp, s0); CHECK(hp_lamp_ok(&g, t + 200), "lamp: gearbox answers Park itself");
+    SEE(t + 9500, 0x12, sp, s0); SEE(t + 9500, 0x12, se, q4); CHECK(!hp_lamp_ok(&g, t + 9500), "lamp: ...then the selector alone no longer counts");
+    NEW; SEE(t, 0x29, sp, s0); SEE(t, 0x12, ge, p6); CHECK(!hp_lamp_ok(&g, t), "lamp: answers of other units do not count");
+    NEW; SEE(t, 0x12, sp, s0); SEE(t, 0x18, ge, p6); hp_guard_moved(&g); CHECK(!hp_lamp_ok(&g, t), "lamp: a car that moves ends it for this connection");
+    { static const unsigned char aim[8] = {0x31, 1, 0xA5, 0x4F, 0x07, 0x9E, 20, 10}, pwm[7] = {0x31, 1, 0xA5, 0x4B, 10, 71, 15}, dis[6] = {0x2E, 0xD6, 0xDC, 0, 3, 10},
+          st1[4] = {0x31, 2, 0xA5, 0x4F}, st2[4] = {0x31, 2, 0xA5, 0x4B}, st3[6] = {0x2E, 0xD6, 0xDC, 0, 3, 0}, rd1[4] = {0x31, 3, 0xA5, 0x4F}, rd2[3] = {0x22, 0xD7, 0xA7};
+      CHECK(light_is_act(aim, 8) && light_is_act(pwm, 7) && light_is_act(dis, 6), "lamp: aim, brightness and distribution need the check");
+      CHECK(!light_is_act(st1, 4) && !light_is_act(st2, 4) && !light_is_act(st3, 6) && !light_is_act(rd1, 4) && !light_is_act(rd2, 3), "lamp: stop commands and reads never need it"); }
 }
 
 static void t_answers(void) {

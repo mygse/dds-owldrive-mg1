@@ -86,6 +86,20 @@ static void t_doubt(void) {
     { char keep[300]; strcpy(keep, RAM); set(5, 0); setenv("OWLPAUSE_RAM", "/nonexistent/owl_pause", 1); r = start(SHORT, 0, 0, 0); CHECK(!r.paused, "the decision cannot be published"); setenv("OWLPAUSE_RAM", keep, 1); }
     put(RAM, "OWLP1 0000999999 1 3 0\n", 23); CHECK(!owl_paused(), "left over from a process that is gone"); put(RAM, "OWLP1 0000000000 1 3 0\n", 23); CHECK(!owl_paused(), "process 0"); put(RAM, "OWLP1 00000", 11); CHECK(!owl_paused(), "half"); put(RAM, "", 0); CHECK(!owl_paused(), "empty"); unlink(RAM); CHECK(!owl_paused(), "none");
     snprintf(b, sizeof b, "OWLP1 %010u 1 3 0\n", (unsigned)getppid()); put(RAM, b, 23); CHECK(owl_paused(), "another program (the link program) sees the pause of the running HMI"); unlink(RAM);
+    {   /* package 35: the marker is never read or written through a link, and never when it has a second name */
+        char other[320], good[40]; struct stat st; int q, c2, n2;
+        snprintf(other, sizeof other, "%s.other", RAM); snprintf(good, sizeof good, "OWLP1 %010u 1 3 0\n", (unsigned)getpid());
+        unlink(RAM); put(other, good, 23); CHECK(symlink(other, RAM) == 0, "symlink made");
+        CHECK(!owl_paused() && !owp_ram_read(&q, &c2, &n2), "a link that points to a valid marker is not read");
+        CHECK(!owp_ram_write(1, 3, 0), "nothing is written through a link"); { char rb[24] = {0}; int f = open(other, O_RDONLY); (void)!read(f, rb, 23); close(f); CHECK(!memcmp(rb, good, 23), "the file behind the link is untouched"); }
+        unlink(RAM); unlink(other); CHECK(symlink("/nonexistent/owl_pause_target", RAM) == 0, "dangling link made");
+        CHECK(!owp_ram_write(1, 3, 0) && lstat("/nonexistent/owl_pause_target", &st) != 0, "a dangling link creates nothing");
+        unlink(RAM); put(other, good, 23); CHECK(link(other, RAM) == 0, "second name made");
+        CHECK(!owl_paused() && !owp_ram_write(0, 3, 0), "a file with a second name is neither read nor written");
+        unlink(RAM); unlink(other); mkdir(RAM, 0755); CHECK(!owl_paused() && !owp_ram_write(1, 3, 0), "a folder in its place"); rmdir(RAM);
+        CHECK(owp_ram_write(1, 3, 0) && owl_paused() && owp_ram_write(0, 3, 0) && !owl_paused(), "a plain file still works: made new, then written in place");
+        unlink(RAM);
+    }
     /* the port is taken by something else: never pauses */
     { int s = socket(AF_INET, SOCK_DGRAM, 0); struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_port = htons((unsigned short)owp_port()); a.sin_addr.s_addr = htonl(0x7f000001u); CHECK(bind(s, (struct sockaddr *)&a, sizeof a) == 0, "bind"); set(4, 0); unlink(RAM); r = start(SHORT, 0, 0, 0); CHECK(!r.paused && !r.markers && !r.writes && state(0) == 4, "port taken"); close(s); }
     /* the installer resets the counter while a start is running: the 60 s mark must not bring the old number back */

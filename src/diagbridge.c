@@ -200,6 +200,10 @@ static size_t tunnel_uds(unsigned ecu, const uint8_t *uds, size_t n, uint8_t *re
         nrc = HP_NRC_GUARD;
         logf_("REFUSED, not sent: clear for ecu %02X without a fresh answer 'speed 0' and 'Park' on this connection", ecu);
     }
+    else if (lp_is_lamp(ecu) && light_is_act(uds, (unsigned)n) && !(guard && hp_lamp_ok(guard, (unsigned long)mono_ms()))) {
+        nrc = HP_NRC_GUARD;                 /* package 35: reads and stop commands always pass; a command that moves or dims a lamp needs the car standing in Park */
+        logf_("REFUSED, not sent: lamp command for ecu %02X without a recent answer 'speed 0' and 'Park' on this connection", ecu);
+    }
     else {
 #ifdef DIAGBRIDGE_DEMO
         (void)rc; (void)rlen;
@@ -274,7 +278,7 @@ static int bind_loopback(unsigned port)
 
 struct client { int fd; uint8_t buf[6 + 2 + 64]; size_t have; hp_guard guard; };
 static struct client g_cl[MAX_CLIENTS];
-static void car_moved(void) { int i; for (i = 0; i < MAX_CLIENTS; i++) hp_guard_clear(&g_cl[i].guard); }      /* whoever saw it: no clear for anybody */
+static void car_moved(void) { int i; for (i = 0; i < MAX_CLIENTS; i++) hp_guard_moved(&g_cl[i].guard); }      /* whoever saw it: no clear for anybody */
 
 /* own control word: 1 = build number, 2 = a note of Health Owl for this log (numbers only, never text) */
 static int own_word(struct client *c, const uint8_t *b, uint32_t len);
@@ -394,7 +398,7 @@ static int serve(int lfd)
                 else {
                     setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof on);
                     fcntl(fd, F_SETFL, O_NONBLOCK);
-                    cl[i].fd = fd; cl[i].have = 0; hp_guard_clear(&cl[i].guard); n_cl++;
+                    cl[i].fd = fd; cl[i].have = 0; hp_guard_moved(&cl[i].guard); n_cl++;
                     logf_("client +%d (%d)", i, n_cl);
                 }
             }

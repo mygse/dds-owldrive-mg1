@@ -23,11 +23,13 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/car-xdrive-driving.jpg" alt="xDrive Owl on the screen of a BMW G30 at 104 km/h: torque to both axles" width="100%">
+  <a href="#dyno-owl-a-dyno-pull-on-your-idrive-screen"><img src="docs/img/car-dyno.jpg" alt="Dyno Owl on the iDrive screen of a BMW G30 after a full-throttle pull: torque and power against engine speed" width="100%"></a>
+  <br><sub>Dyno Owl after a real pull on the development car: 451 Nm at 3050 rpm, 339 hp at 6250 rpm, as the engine unit reports them.</sub>
 </p>
 
 <p align="center">
   <a href="#whats-new">What's new</a> ·
+  <a href="#dyno-owl-a-dyno-pull-on-your-idrive-screen">Dyno Owl</a> ·
   <a href="#the-apps">The apps</a> ·
   <a href="#which-cars">Which cars</a> ·
   <a href="INSTALL.md">Installation guide</a> ·
@@ -52,20 +54,21 @@ Since 2026-12-27 every app has its own version number, which moves only when tha
 
 | App | Menu page | Full screen |
 | --- | --- | --- |
-| Sport Owl | v1.18 | v2.40 |
-| Track Owl | v1.24 | v2.41 |
-| Tuning Owl | v1.21 | v2.41 |
-| Health Owl | v1.17 | v2.40 |
-| xDrive Owl | v1.20 | v2.40 |
-| Dyno Owl | - | v2.41 |
-| Launch Owl | v1.14 | - |
-| Exhaust Owl | v1.12 | - |
+| Sport Owl | v1.19 | v2.41 |
+| Track Owl | v1.25 | v2.42 |
+| Tuning Owl | v1.22 | v2.42 |
+| Health Owl | v1.18 | v2.41 |
+| xDrive Owl | v1.21 | v2.41 |
+| Dyno Owl | - | v2.42 |
+| Launch Owl | v1.15 | - |
+| Exhaust Owl | v1.13 | - |
 
 | Version | In short | On the car |
 | --- | --- | --- |
+| **2026-12-28** (every app, see the table above) | Hardening only: the link program checks standstill itself before it passes a headlight test command, and the apps' pause marker cannot be redirected. Install all apps together | not yet tested |
 | **2026-12-27, second build** (every app, see the table above) | Health Owl can clear stored faults, one unit or all, only standing in Park. All apps pause themselves after three quick iDrive restarts in a row. Install all apps together | not yet tested |
 | **2026-12-27** (Track Owl 1.23 / 2.40, Tuning Owl 1.20 / 2.40, Dyno Owl 2.40) | Fix: single values went blank for up to half a minute after a short pause of the link; gearbox temperature from the right source | not yet tested |
-| **v2.37** | New app Dyno Owl: records a full-throttle pull and shows torque, power, boost and timing against engine speed. It replaces Engine Owl. Accelerator pedal as a value in Tuning Owl and Track Owl; xDrive switch re-checks Park before every repeat | not yet tested |
+| **v2.37** | New app Dyno Owl: records a full-throttle pull and shows torque, power, boost and timing against engine speed. It replaces Engine Owl. Accelerator pedal as a value in Tuning Owl and Track Owl; xDrive switch re-checks Park before every repeat | Dyno Owl tested (recorded pulls); the rest not yet |
 | **v2.36** | Track Owl (menu page): rev arc, large speed, boost bar and six rows in place of the tapes; Tuning Owl and Track Owl share one list of 28 values; Launch Owl: Clear records fix | not yet tested |
 | **v2.35** | Installer: "Check my car" says which apps work on your car, plus an xDrive switch test; Tuning Owl: gearbox temperature | not yet tested |
 | **v2.34** | Track Owl (menu page): new look, moving instrument tapes instead of the eight tiles | not yet tested |
@@ -89,6 +92,7 @@ The full list is in [CHANGELOG.md](CHANGELOG.md). "Tested" means driven on the d
 ## Why OwlDrive
 
 - **No cable, no dongle, no phone.** The apps read the car through the head unit's own internal diagnostic link.
+- **A dyno pull on the iDrive screen.** [Dyno Owl](#dyno-owl-a-dyno-pull-on-your-idrive-screen) records one full-throttle pull and draws torque, power, boost and timing against engine speed.
 - **Made for the MG1.** Boost target against actual, rail pressure, timing, knock per cylinder.
 - **Reads only**, unless you press a button and confirm it (three apps can send a command).
 - **Open.** MIT licence; sources, tests and the installer are all here.
@@ -98,6 +102,46 @@ The full list is in [CHANGELOG.md](CHANGELOG.md). "Tested" means driven on the d
 Most apps come in two versions that can be installed side by side: **full screen**, with our own drawing, and
 **menu page**, in the standard iDrive look. All photos are from the development car, with nothing plugged into the
 OBD port.
+
+### Dyno Owl: a dyno pull on your iDrive screen
+
+**Press ARM, find a straight road, go full throttle once. Lift, and your torque and power curve is on the screen.**
+No laptop, no cable, no phone, no logging app to start: the head unit records the pull by itself and draws it.
+
+- **Starts and stops by itself.** Recording begins at full throttle and ends when you lift, when the gear changes, or
+  when the engine no longer gains speed.
+- **Three pages per pull, all against engine speed, one point per 100 rpm:** torque and power; boost target against
+  actual; ignition timing with the knock retard marked.
+- **Before and after.** The last ten runs stay on the head unit, and two runs can be laid over each other. Change the
+  map, the fuel or the intake, pull again, and see what it did.
+- **Made for the MG1.** It reads the engine unit's own torque, boost target and timing values, the ones that show what a map change did.
+
+<img src="docs/img/car-dyno.jpg" alt="Dyno Owl in the car after a full-throttle pull in third gear: 451 Nm, 339 hp, peak boost 12.6 psi, knock retard marked from 4500 rpm" width="100%">
+
+<sub>A real pull in third gear on the development car (B58, tuned). The red marks at the bottom show where the engine unit took timing out.</sub>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/dyno-boost.png" alt="Dyno Owl: boost target against actual, timing and knock retard"></td>
+    <td width="50%"><img src="docs/img/dyno-compare.png" alt="Dyno Owl: two runs compared"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Boost target against actual, timing and knock retard</sub></td>
+    <td align="center"><sub>Two runs laid over each other</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>More pages: result page drawn, armed, saved runs</summary>
+<br>
+<img src="docs/img/dyno-result.png" alt="Dyno Owl: torque and power against engine speed (drawn with sample values)" width="100%">
+<img src="docs/img/dyno-ready.png" alt="Dyno Owl: armed, waiting for full throttle" width="100%">
+<img src="docs/img/dyno-runs.png" alt="Dyno Owl: the saved runs" width="100%">
+</details>
+
+> Honest limits: the photo is from the development car; the other pictures are drawn with sample values. Power is the
+> engine unit's own torque value times engine speed: good for comparing runs on the same car, not a dyno figure.
+> Tested on one car so far. Full screen only. Use it only where a full-throttle pull is legal and safe.
 
 ### Sport Owl
 
@@ -199,28 +243,6 @@ also works with the engine running and lasts until the next ignition cycle; that
 </table>
 <img src="docs/img/menu-xdrive.jpg" alt="xDrive Owl, menu page: read the mode, request rear-wheel drive, restore all-wheel drive" width="60%">
 </details>
-
-### Dyno Owl
-
-Record one full-throttle pull and look at it afterwards. Press ARM and drive: recording starts by itself at full
-throttle and ends when you lift, when the gear changes, or when the engine no longer gains speed. The result is drawn
-against engine speed, one point per 100 rpm: torque and power, boost target against actual, ignition timing with the
-knock retard marked. The last ten runs are kept on the head unit, and two runs can be laid over each other to compare
-before and after a change. Full screen only. From v2.37; it replaces Engine Owl.
-
-<img src="docs/img/dyno-result.png" alt="Dyno Owl: torque and power against engine speed (drawn with sample values)" width="100%">
-
-<details>
-<summary>More pages: armed, boost and timing, compare, runs</summary>
-<br>
-<img src="docs/img/dyno-ready.png" alt="Dyno Owl: armed, waiting for full throttle" width="100%">
-<img src="docs/img/dyno-boost.png" alt="Dyno Owl: boost target against actual, timing and knock retard" width="100%">
-<img src="docs/img/dyno-compare.png" alt="Dyno Owl: two runs compared" width="100%">
-<img src="docs/img/dyno-runs.png" alt="Dyno Owl: the saved runs" width="100%">
-</details>
-
-> These pictures are drawn with sample values. Power is the engine unit's own torque value times engine speed: good
-> for comparing runs on the same car, not a dyno figure. Dyno Owl has not yet run on a car.
 
 ### Health Owl
 

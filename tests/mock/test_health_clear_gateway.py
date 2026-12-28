@@ -191,6 +191,20 @@ c = Car(FIVE); a = []
 for b in NEVER: a += G + [b]
 o = [x for x in raw(c, *a) if x[0] in NEVER]; got = [(e, u.hex()) for _, e, u in c.log if u[0] in (0x31, 0x2E, 0x27, 0x10, 0x11)]
 check("must never be sent: hidden info memory, permanent codes, Light Owl's list", len(o) == len(NEVER) and all(x[1] == "-2" and x[2] == "22" for x in o) and not got, (o, got)); check("...and it says so in the log", "REFUSED" in run(c, ["raw", "29:14FFFF33"], BRIDGE) + c.blog); c.close()
+# package 35: a command that moves or dims a lamp needs 'speed 0' and 'Park' on its own connection; stops and reads always pass
+AIM, PWM, DIS = "43:3101A54F079E140A", "44:3101A54B0A470F", "43:2ED6DC00030A"
+STOP, RD = ["43:3102A54F", "44:3102A54B", "43:2ED6DC000300"], ["43:3103A54F", "44:22D7A7"]
+def lamp_sent(car): return [(e, u.hex().upper()) for _, e, u in car.log if e in (0x43, 0x44) and (u[:2] == b"\x31\x01" or (u[:1] == b"\x2e" and u[-1:] != b"\x00"))]
+c = Car(FIVE); o = raw(c, AIM, PWM, DIS); check("lamp command without any check", all(x[1:] == ("-2", "FB") for x in o) and not lamp_sent(c), (o, lamp_sent(c))); c.close()
+c = Car(FIVE); o = raw(c, *(STOP + RD)); got = [e for _, e, u in c.log if e in (0x43, 0x44)]; check("lamp stop commands and reads pass without a check", len(got) == 5 and not any(x[2] in ("FB", "22") and x[1] == "-2" for x in o), (o, got)); c.close()
+c = Car(FIVE); o = raw(c, *(G + [AIM, PWM, DIS, AIM])); check("one check, several lamp commands", len(lamp_sent(c)) == 4 and not any(x[2] == "FB" for x in o), (o, lamp_sent(c))); c.close()
+c = Car(FIVE); o = raw(c, *(G + ["sleep:9300", AIM])); check("lamp check older than nine seconds", o[-1][1:] == ("-2", "FB") and not lamp_sent(c), o); c.close()
+c = Car(FIVE); o = raw(c, *(G + ["new", AIM])); check("lamp check of another connection", o[-1][1:] == ("-2", "FB") and not lamp_sent(c), o); c.close()
+c = Car(FIVE, speed=3); o = raw(c, *(G + [AIM])); check("lamp command while rolling", o[-1][1:] == ("-2", "FB") and not lamp_sent(c), o); c.close()
+c = Car(FIVE, gear=3); o = raw(c, *(G + [AIM])); check("lamp command in D", o[-1][1:] == ("-2", "FB") and not lamp_sent(c), o); c.close()
+c = Car(FIVE); o = raw(c, *(G[:2] + [AIM])); check("lamp command: 00 00 without the engine unit's word", o[-1][1:] == ("-2", "FB") and not lamp_sent(c), o); c.close()
+c = Car(FIVE); o = raw(c, *(G + ["29:14FFFFFF", AIM])); check("a clear does not use up the lamp check", len(lamp_sent(c)) == 1 and c.clears() == [(0x29, "14FFFFFF")], (o, lamp_sent(c))); c.close()
+c = Car(FIVE); run(c, ["raw", AIM], BRIDGE); lg = c.blog; check("...and a refused lamp command is in the log", "REFUSED" in lg and "lamp command" in lg, lg[-300:]); c.close()
 c = Car(FIVE); o = run(c, ["raw", "build"], BRIDGE); check("build number", re.search(r"build 9 [1-9]", o), o)
 if OLD != "-": o = run(c, ["raw", "build"], OLD); check("an older one stays silent", "build 0 -1" in o, o)
 

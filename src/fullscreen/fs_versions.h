@@ -4,13 +4,13 @@
 #define FS_RENDERER_BUILD "2"
 static const char *fs_app_version(int app) {
     switch (app) {
-    case FS_APP_TUNING: return "v2.41";   /* TuningOwlFS */
-    case FS_APP_HEALTH: return "v2.40";   /* HealthOwlFS */
-    case FS_APP_XDRIVE: return "v2.40";   /* XDriveOwlFS */
-    case FS_APP_SPORT:  return "v2.40";   /* SportOwlFS */
-    case FS_APP_TRACK:  return "v2.41";   /* TrackOwlFS */
-    case FS_APP_DYNO:   return "v2.41";   /* DynoOwlFS */
-    case FS_APP_LIGHT:  return "v2.40";   /* LightOwlFS */
+    case FS_APP_TUNING: return "v2.42";   /* TuningOwlFS */
+    case FS_APP_HEALTH: return "v2.41";   /* HealthOwlFS */
+    case FS_APP_XDRIVE: return "v2.41";   /* XDriveOwlFS */
+    case FS_APP_SPORT:  return "v2.41";   /* SportOwlFS */
+    case FS_APP_TRACK:  return "v2.42";   /* TrackOwlFS */
+    case FS_APP_DYNO:   return "v2.42";   /* DynoOwlFS */
+    case FS_APP_LIGHT:  return "v2.41";   /* LightOwlFS */
     default:             return "";
     }
 }

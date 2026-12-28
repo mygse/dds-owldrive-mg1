@@ -120,10 +120,32 @@ static inline int owp_write(int count, int note) {
 }
 
 /* ---- the decision of this start, in RAM: "OWLP1 pppppppppp s c n\n" (s 1 = paused, c = counter at load, n 1 = note waiting) ---- */
+/* Opens the marker without ever going through a link (package 35). QNX 6.5 has no O_NOFOLLOW, so: look at the name itself
+ * (lstat), open it, and require that the open file is the very object lstat saw. A new file is made with O_EXCL, which never
+ * follows a link. A link, a folder or a file with a second name is refused: then nobody pauses (write) / nobody is paused (read). */
+static inline int owp_ram_open(int wr) {
+    const char *p = owp_ram(); int tries;
+    for (tries = 0; tries < 2; ++tries) {
+        struct stat a, b; int fd;
+        if (lstat(p, &a) != 0) {
+            if (!wr || errno != ENOENT) return -1;
+            fd = open(p, O_WRONLY | O_CREAT | O_EXCL, 0644);
+            if (fd >= 0) return fd;
+            if (errno != EEXIST) return -1;
+            continue;                                                /* another plugin made it just now: take that one */
+        }
+        if (S_ISLNK(a.st_mode) || S_ISDIR(a.st_mode) || a.st_nlink > 1) return -1;
+        fd = open(p, wr ? O_WRONLY : O_RDONLY);
+        if (fd < 0) return -1;
+        if (fstat(fd, &b) != 0 || b.st_dev != a.st_dev || b.st_ino != a.st_ino || S_ISDIR(b.st_mode) || b.st_nlink > 1) { close(fd); return -1; }
+        return fd;
+    }
+    return -1;
+}
 static inline int owp_ram_write(int paused, int count, int note) {
     char b[40]; int fd, ok;
     snprintf(b, sizeof b, "OWLP1 %010u %d %d %d\n", (unsigned)getpid(), paused ? 1 : 0, count, note ? 1 : 0);
-    fd = open(owp_ram(), O_WRONLY | O_CREAT, 0644);
+    fd = owp_ram_open(1);
     if (fd < 0) return 0;
     ok = write(fd, b, OWP_RAM_LEN) == OWP_RAM_LEN;
     close(fd);
@@ -131,7 +153,7 @@ static inline int owp_ram_write(int paused, int count, int note) {
 }
 /* 1 = readable and written by a process that still runs */
 static inline int owp_ram_read(int *paused, int *count, int *note) {
-    char b[OWP_RAM_LEN + 1]; ssize_t n; int fd = open(owp_ram(), O_RDONLY), i; unsigned pid = 0;
+    char b[OWP_RAM_LEN + 1]; ssize_t n; int fd = owp_ram_open(0), i; unsigned pid = 0;
     *paused = *count = *note = 0;
     if (fd < 0) return 0;
     n = read(fd, b, OWP_RAM_LEN); close(fd);

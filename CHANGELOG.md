@@ -7,6 +7,32 @@ first.
 **Tested on the car** means the development car (BMW G30, NBT Evo iDrive 6, MG1CS201) ran that build.
 Everything marked **not yet tested on the car** passed the host tests only, or the host tests and the HMI emulator.
 
+## 2026-12-28 · not yet tested on the car
+
+**Install all apps together.** Two hardening changes after a security review of the last build. Nothing new to see or use.
+
+| App | Menu page | Full screen | What changed |
+| --- | --- | --- | --- |
+| Health Owl | 1.17 to 1.18 | 2.40 to 2.41 | pause marker, new link program |
+| Tuning Owl | 1.21 to 1.22 | 2.41 to 2.42 | pause marker, new link program |
+| Track Owl | 1.24 to 1.25 | 2.41 to 2.42 | pause marker, new link program |
+| Sport Owl | 1.18 to 1.19 | 2.40 to 2.41 | pause marker, new link program |
+| xDrive Owl | 1.20 to 1.21 | 2.40 to 2.41 | pause marker, new link program |
+| Dyno Owl | - | 2.41 to 2.42 | pause marker, new link program |
+| Launch Owl | 1.14 to 1.15 | - | pause marker, new link program |
+| Exhaust Owl | 1.12 to 1.13 | - | pause marker, new link program |
+
+Link program build 2. Drawing program unchanged (build 2).
+
+- **The link program checks standstill for headlight test commands itself.** It already did this for clearing faults. Now a
+  command that moves or dims a headlight passes only on a connection that has seen "speed 0" and "Park" from the car within
+  the last nine seconds. Stop commands and reads always pass. If any app sees the car move, the check is void for all.
+  Until now only the app that sends these commands checked this.
+- **Tested on the car since the last entry:** Dyno Owl records pulls and draws them (seen with v2.38), and the gearbox
+  temperature now reads.
+- **The pause marker cannot be redirected.** The small file in which the apps tell each other "paused" is no longer read or
+  written through a link, or when the file has a second name. If it looks wrong, the apps behave as if there were no pause.
+
 ## 2026-12-27, second build · not yet tested on the car
 
 **Install all apps together.** Every app changed, because all of them learned the pause and carry the new link program.
