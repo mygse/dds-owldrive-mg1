@@ -41,11 +41,6 @@
   &nbsp;·&nbsp; <a href="INSTALL.md">Installation guide</a>
 </p>
 
-> **Inspired by [ID6 Apps](https://github.com/inotbarnacle/ID6_apps_prerelease) by inotbarnacle.**
-> That project showed that custom apps on the NBT Evo are possible at all, and OwlDrive builds on its work.
-> If you drive an F-series BMW, or a car without the MG1 engine unit, look there first: it is the working
-> alternative for those cars.
-
 ---
 
 ## What's new
@@ -334,7 +329,6 @@ the screen before it writes anything.
 Not on the list:
 
 - **1, 2, 3 and 4 Series of the F generation** (F20 to F36): the engine unit matches in theory, the screen does not.
-  [ID6 Apps](https://github.com/inotbarnacle/ID6_apps_prerelease) is the project for these cars.
 - **Diesel engines** (B37, B47, B57): a different engine unit family.
 - **V8 engines** (S63, N63: F90 M5, M550i, 750i with iDrive 6): since v2.22 Tuning Owl recognises their engine units
   and reads the second one for cylinders 5-8. Built from BMW's files only; no V8 car has run it yet.
@@ -406,7 +400,7 @@ workshop software, `tools/gen_dtc_text.py` builds the description files from you
 MIT, see `LICENSE`. Parts adapted from other projects keep their own notices, see `THIRD-PARTY-NOTICES.md`.
 
 The cable-free diagnostic link, the gateway helpers and the window handling of the full-screen renderer are adapted
-from the MIT-licensed ID6 Apps project by inotbarnacle.
+from MIT-licensed code; its copyright notice is in `THIRD-PARTY-NOTICES.md` and in the source files concerned.
 
 ---
 
