@@ -37,8 +37,17 @@ SOFTWARE.
 ## Barlow Condensed (font) - SIL Open Font License 1.1
 
 The full-screen pages are drawn with Barlow Condensed SemiBold, embedded as bitmap data in
-`build/fs/fs_font_data.c`. Licence text: `build/fs/fonts/OFL.txt`. Copyright 2017 The Barlow Project Authors
+`build/fs/fs_font_data.c` (English), `build/fs/fs_font_data_tr.c` (Turkish) and `build/fs/fs_font_data_ru.c` (Russian: Latin
+letters, digits and signs). Licence text: `build/fs/fonts/OFL.txt`. Copyright 2017 The Barlow Project Authors
 (https://github.com/jpt/barlow).
+
+## Sofia Sans Extra Condensed (font) - SIL Open Font License 1.1
+
+The Cyrillic letters and the number sign of the Russian full-screen pages are drawn with Sofia Sans Extra Condensed 700,
+embedded as bitmap data in `build/fs/fs_font_data_ru.c`. Licence text: `build/fs/fonts/OFL-SofiaSans.txt`. Copyright 2019 The
+Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans). The font file
+`build/fs/fonts/SofiaSansExtraCondensed-w700-RU-static.ttf` is a MODIFIED version of version 4.101: fixed at weight 700, with the
+character map pointing to the Russian letter shapes (font feature ss01); details in `build/fs/fonts/README.txt`.
 
 ## BMW
 

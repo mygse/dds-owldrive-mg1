@@ -7,6 +7,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 
 #define BIT(id) (1u << (id))
 #define WANT_RUN  (BIT(OV_RPM) | BIT(OV_TORQUE) | BIT(OV_BOOST) | BIT(OV_TIMING) | BIT(OV_KNOCK_RETARD) | BIT(OV_AFR) | \

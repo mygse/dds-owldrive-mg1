@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<plugin>
+  <name>ExhaustOwl</name>
+  <type>App</type>
+  <file>{pluginDir}/ExhaustOwl</file>
+  <config>
+    <autoStart>yes</autoStart>
+    <dependencies>
+      <pluginAppConnector>
+        <type>Etch</type>
+        <id>118</id>
+        <asyncCallbacks>yes</asyncCallbacks>
+      </pluginAppConnector>
+    </dependencies>
+    <parameters>
+      <DescFile>{pluginDir}/ExhaustOwl.xml</DescFile>
+      <ImageDBFile>{pluginDir}/ExhaustOwl_ALL_Images.zip</ImageDBFile>
+    </parameters>
+  </config>
+</plugin>

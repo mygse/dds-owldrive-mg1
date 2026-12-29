@@ -85,7 +85,7 @@ int xdrive_g30_run(const char *host, unsigned port, int action, unsigned value, 
 
     if (action == XDRIVE_ACTION_STATUS) {
         long nm = actual_split_nm(fd);
-        hsfz_emit(out, cap, &pos, "Transfer case: %s.", act ? "all-wheel drive" : "rear-wheel drive");
+        hsfz_emit(out, cap, &pos, "%s", act ? "Transfer case: all-wheel drive." : "Transfer case: rear-wheel drive.");
         if (nm >= 0) hsfz_emit(out, cap, &pos, " Front-axle torque: %ld Nm.", nm);
         if (have_idx) hsfz_emit(out, cap, &pos, " DSC %06X.", idx);
         xdrive_close(fd); return 0;

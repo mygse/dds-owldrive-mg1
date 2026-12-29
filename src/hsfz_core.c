@@ -30,6 +30,7 @@
 #include <spawn.h>
 #include <pthread.h>
 #include <sys/stat.h>
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 
 static volatile sig_atomic_t *s_run;          /* cancel flag; NULL => always run */
 

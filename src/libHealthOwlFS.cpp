@@ -18,7 +18,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
-
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 namespace {
 const unsigned kPoll = 0x48444632u;          /* "HDF2" */
 const unsigned kKeys = 0x48444B32u;          /* "HDK2" */
@@ -74,7 +74,7 @@ class HealthOwlFS : public bmw::PluginApp {
     static uint32_t now() { return (uint32_t)hsfz_mono_ms(); }
     void text(unsigned k, const char *v) {
         if (strncmp(v, txt_[k], sizeof txt_[k]) != 0) {
-            updateModel(50u + k, bmw::BasicString<char>(v));
+            updateModel(50u + k, bmw::BasicString<char>(OWL_MENU(v)));
             strncpy(txt_[k], v, sizeof txt_[k] - 1); txt_[k][sizeof txt_[k] - 1] = 0;
         }
     }

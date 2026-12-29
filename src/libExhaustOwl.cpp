@@ -36,6 +36,7 @@ struct WorkerCtx {
     int mode;
     int writefd;
     volatile sig_atomic_t* cancel;
+    volatile sig_atomic_t* confirmed;        /* set to 1 when the engine unit has confirmed the request */
 };
 
 extern "C" void* exhaust_thread(void* arg) {
@@ -46,7 +47,7 @@ extern "C" void* exhaust_thread(void* arg) {
         strncpy(buf, "Diagnostics busy. Try again.", sizeof buf - 1);
     } else {
         hsfz_set_cancel(c->cancel);
-        exhaust_flap_run(c->host, c->port, c->mode, buf, sizeof buf);
+        if (exhaust_flap_run(c->host, c->port, c->mode, buf, sizeof buf) == 0) *c->confirmed = 1;
         close(lock);
     }
     unsigned n = 0; while (n < sizeof buf && buf[n]) ++n;
@@ -67,7 +68,7 @@ class ExhaustOwlApp : public bmw::PluginApp {
     bool active_;
     int pipe_;
     unsigned generation_;
-    volatile sig_atomic_t cancel_;
+    volatile sig_atomic_t cancel_, confirmed_;
     char result_[160];
     size_t used_;
     int pendingMode_;      /* mode of the in-flight request (tiles go active on its confirmed ack) */
@@ -106,6 +107,7 @@ class ExhaustOwlApp : public bmw::PluginApp {
         c->writefd = channel[1];
         cancel_ = 1;
         c->cancel = &cancel_;
+        confirmed_ = 0; c->confirmed = &confirmed_;       /* the previous worker has been joined: nobody else writes it */
         if (pthread_create(&tid_, 0, exhaust_thread, c) != 0) {
             delete c; close(channel[0]); close(channel[1]);
             status("Could not start worker."); return true;
@@ -129,7 +131,7 @@ public:
     ExhaustOwlApp(bmw::IDispatcher& d, bmw::BasicString<char> name, unsigned maj, unsigned min,
                    bmw::RHMIInterfaceVersion v, const bmw::Bundle& cfg, const bmw::Bundle& res)
         : PluginApp(d, name, maj, min, v, cfg, res),
-          tid_(0), active_(false), pipe_(-1), generation_(0), cancel_(1), used_(0), pendingMode_(EXHAUST_AUTO) {}
+          tid_(0), active_(false), pipe_(-1), generation_(0), cancel_(1), confirmed_(0), used_(0), pendingMode_(EXHAUST_AUTO) {}
     virtual ~ExhaustOwlApp() { pause_.destroy(); stopWorker(); }
     virtual bool onFinalize() { pause_.finalize(); stopWorker(); return true; }
 
@@ -162,9 +164,9 @@ public:
                 while (used_ && (result_[used_ - 1] == '\n' || result_[used_ - 1] == '\r')) --used_;
                 result_[used_] = 0;
                 status(used_ ? result_ : "No result from the diagnostic worker.");
-                if (!strncmp(result_, "Confirmed", 9)) setTiles(pendingMode_);   /* reflect only a confirmed ack */
                 close(pipe_); pipe_ = -1;
                 joinWorker();
+                if (confirmed_) setTiles(pendingMode_);   /* reflect only a confirmed ack */
                 return true;
             }
         }

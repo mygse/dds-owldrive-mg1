@@ -22,7 +22,7 @@ int main(void) {
     f.long_mg = 350; f.stft_pct_x10 = -50; f.ltft_pct_x10 = 30; f.boost_peak_cpsi = 2250;   /* tiles added 2026-11-30 */
     f.oilt_dC = 1050;           /* engine oil temperature, added 2026-12-08 */
     unsigned exp_step[TD_CAT] = {21, 18, 13, 21, 22, 18, 16, 15, 18, 21, 26, 16, 22, 13, 18, 27, 22};
-    const char *exp_txt[TD_CAT] = {"15.0 psi", "4000", "120 kph", "4.5 bar", "90 C", "85 C", "30 C",
+    const char *exp_txt[TD_CAT] = {"15.0 psi", "4000", "120 km/h", "4.5 bar", "90 C", "85 C", "30 C",
                                    "14.7", "200 bar", "65 %", "80 %", "15.0 deg",
                                    "0.35 g", "-5.0 %", "3.0 %", "22.5 psi", "105 C"};
     unsigned i;

@@ -9,6 +9,7 @@
  * lines per page with Prev/Next. Literal divisors only (no __aeabi_idiv). Header-only, no allocation. */
 #include <stdio.h>
 #include <string.h>
+#include "owl_lang.h"   /* the page line goes through its formatter in the other languages; last */
 
 enum { RP_LINES = 6, RP_COLS = 56 };
 

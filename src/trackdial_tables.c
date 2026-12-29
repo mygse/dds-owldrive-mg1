@@ -33,7 +33,7 @@ void td_fmt(char *b, unsigned cap, long raw, unsigned i) {
     switch (i) {
     case 0: { long s = raw * 10 / 100; long a = s < 0 ? -s : s; snprintf(b, cap, "%s%ld.%01ld psi", s < 0 ? "-" : "", a / 10, a % 10); return; }
     case 1: { long s = raw / 1; snprintf(b, cap, "%ld", s); return; }
-    case 2: { long s = raw / 1; snprintf(b, cap, "%ld kph", s); return; }
+    case 2: { long s = raw / 1; snprintf(b, cap, "%ld km/h", s); return; }
     case 3: { long s = raw * 10 / 100; long a = s < 0 ? -s : s; snprintf(b, cap, "%s%ld.%01ld bar", s < 0 ? "-" : "", a / 10, a % 10); return; }
     case 4: { long s = raw / 10; snprintf(b, cap, "%ld C", s); return; }
     case 5: { long s = raw / 10; snprintf(b, cap, "%ld C", s); return; }

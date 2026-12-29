@@ -21,6 +21,7 @@
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 
 namespace {
 const unsigned kPoll = 0x53504F52u;          /* "SPOR" */

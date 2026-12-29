@@ -4,6 +4,7 @@
 #include "../health_units.h"
 #include <stdio.h>
 #include <string.h>
+#include "../owl_lang.h"   /* counts and special signs in texts; last */
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e, AMBER = 0xffb224, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23 };
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -55,8 +56,8 @@ static void choose(fs_buf *b, const fs_state *st) {
     txt(b, 28, 80, "WHICH FAULTS?", 34, INK);
     for (k = 0; k < 2; ++k) {
         const int x = k ? 512 : 28, on = k ? full : 1; const char *l1;
-        if (!k) { snprintf(big, sizeof big, "%s", HU_SHORT[u]); l1 = HU_LONG[u]; snprintf(l2, sizeof l2, "%d code%s", n[FSH_CODES], n[FSH_CODES] == 1 ? "" : "s"); }
-        else if (full) { snprintf(big, sizeof big, "%d UNIT%s", n[FSH_UNITS], n[FSH_UNITS] == 1 ? "" : "S"); l1 = "WITH FAULTS"; snprintf(l2, sizeof l2, "%d code%s", n[FSH_TOTAL], n[FSH_TOTAL] == 1 ? "" : "s"); }
+        if (!k) { snprintf(big, sizeof big, "%s", HU_SHORT[u]); l1 = HU_LONG[u]; snprintf(l2, sizeof l2, OWL_N(n[FSH_CODES], "%d code", "%d codes", "%d codes"), n[FSH_CODES]); }
+        else if (full) { snprintf(big, sizeof big, OWL_N(n[FSH_UNITS], "%d UNIT", "%d UNITS", "%d UNITS"), n[FSH_UNITS]); l1 = "WITH FAULTS"; snprintf(l2, sizeof l2, OWL_N(n[FSH_TOTAL], "%d code", "%d codes", "%d codes"), n[FSH_TOTAL]); }
         else { strcpy(big, "ALL"); l1 = "FULL SCAN NEEDED"; strcpy(l2, "Press FULL SCAN first"); }
         fs_fill(b, x, 100, 460, 256, PANEL); fs_frame(b, x, 100, 460, 256, on ? 2 : 1, on ? DIM : LINE);
         txt(b, x + 28, 146, k ? "ALL UNITS" : "THIS UNIT", 26, on ? AMBER : FAINT);
@@ -109,9 +110,9 @@ static void running(fs_buf *b, const fs_state *st) {
     fs_fill(b, 912, 56, 1, 420, LINE);
     txt(b, 936, 88, scan ? "SCANNING AGAIN" : "CLEARING", 22, AMBER);
     snprintf(t, sizeof t, "%d", n[FSH_AT]); x = 936 + txt(b, 936, 172, t, 84, INK);
-    snprintf(t, sizeof t, "OF %d UNIT%s", n[FSH_OF], n[FSH_OF] == 1 ? "" : "S"); txt(b, x + 14, 172, t, 26, DIM);
+    snprintf(t, sizeof t, OWL_N(n[FSH_OF], "OF %d UNIT", "OF %d UNITS", "OF %d UNITS"), n[FSH_OF]); txt(b, x + 14, 172, t, 26, DIM);
     fs_fill(b, 936, 194, 476, 10, TRACK); if (bar) fs_fill(b, 936, 194, bar, 10, AMBER);
-    if (n[FSH_NOWUNIT] >= 0) { const int u = unit(n[FSH_NOWUNIT]); snprintf(t, sizeof t, "%s \267 %s", HU_SHORT[u], HU_LONG[u]); txt(b, 936, 240, t, 22, INK); }
+    if (n[FSH_NOWUNIT] >= 0) { const int u = unit(n[FSH_NOWUNIT]); snprintf(t, sizeof t, "%s %s %s", HU_SHORT[u], OWL_DOT, HU_LONG[u]); txt(b, 936, 240, t, 22, INK); }
     button(b, 936, 268, 476, 76, "STOP", !n[FSH_STOPPING], 0);
     if (n[FSH_STOPPING]) txt(b, 936, 390, scan ? "Stopping." : "Stops after this unit.", 19, AMBER);
     else if (scan) txt(b, 936, 390, "Checks what is really gone.", 19, DIM);
@@ -129,9 +130,9 @@ static const char *reason(int nrc) {
     }
 }
 static void result(fs_buf *b, const fs_state *st) {
-    const int *n = st->n; int x = 28, i; char t[96]; unsigned p;
+    const int *n = st->n; int x = 28, i; char t[96];
     fs_page_frame(b, st, "Health Owl", "Result");
-    x = head(b, x, n[FSH_ACC], n[FSH_ACC] == 1 ? "UNIT CLEARED" : "UNITS CLEARED", OKC); x = head(b, x, n[FSH_TOGO], "CAME BACK", n[FSH_TOGO] ? RED : INK);
+    x = head(b, x, n[FSH_ACC], OWL_N(n[FSH_ACC], "UNIT CLEARED", "UNITS CLEARED", "UNITS CLEARED"), OKC); x = head(b, x, n[FSH_TOGO], "CAME BACK", n[FSH_TOGO] ? RED : INK);
     x = head(b, x, n[FSH_REF], "REFUSED", n[FSH_REF] ? AMBER : INK); x = head(b, x, n[FSH_SIL], "NO ANSWER", DIM);
     if (n[FSH_NSENT]) head(b, x, n[FSH_NSENT], "NOT SENT", INK);
     fs_health_tiles(b, st, -1);
@@ -140,20 +141,25 @@ static void result(fs_buf *b, const fs_state *st) {
     if (n[FSH_LTOTAL] > 3) { snprintf(t, sizeof t, "%d-%d OF %d   NEXT SHOWS MORE", n[FSH_LFIRST] + 1, n[FSH_LFIRST] + n[FSH_LN], n[FSH_LTOTAL]); rtxt(b, 1412, 88, t, 17, DIM); }
     if (!n[FSH_LTOTAL]) { fs_fill(b, 936, 112, 476, 1, LINE); txt(b, 936, 150, "Nothing", 30, OKC); txt(b, 936, 182, "No fault is stored in these units now.", 19, DIM); }
     for (i = 0; i < 3 && i < n[FSH_LN]; ++i) {
-        const int *l = &n[FSH_L0 + 4 * i], y = 112 + i * 92, c = l[2], one = c == 1; const char *sub; unsigned col; char r[48];
+        const int *l = &n[FSH_L0 + 4 * i], y = 112 + i * 92, c = l[2]; const char *sub; unsigned col; char r[48];
         fs_fill(b, 936, y, 476, 1, LINE); txt(b, 936, y + 38, HU_SHORT[unit(l[0])], 30, INK);
-        if (l[1] == FSH_K_BACK) { snprintf(r, sizeof r, one ? "1 fault is back" : "%d faults are back", c); col = RED; sub = one ? "It is still present: the cause is not repaired." : "They are still present: the cause is not repaired."; }
+        if (l[1] == FSH_K_BACK) { snprintf(r, sizeof r, OWL_N(c, "%d fault is back", "%d faults are back", "%d faults are back"), c); col = RED;
+            sub = OWL_N(c, "It is still present: the cause is not repaired.", "They are still present: the cause is not repaired.", "They are still present: the cause is not repaired."); }
         else if (l[1] == FSH_K_REFUSED) {
-            if (c >= 0) snprintf(r, sizeof r, one ? "refused, 1 fault remains" : "refused, %d faults remain", c); else strcpy(r, "refused");
+            if (c >= 0) snprintf(r, sizeof r, OWL_N(c, "refused, %d fault remains", "refused, %d faults remain", "refused, %d faults remain"), c); else strcpy(r, "refused");
             col = AMBER; snprintf(t, sizeof t, "%s (%02X).%s", reason(l[3]), l[3] & 0xFF, l[3] == 0x22 ? " Engine off may help." : l[3] == 0x21 ? " Try again later." : ""); sub = t;
         } else if (l[1] == FSH_K_SILENT) { strcpy(r, "no answer"); col = DIM; sub = "Not known if it cleared. Scan again later."; }
-        else { snprintf(r, sizeof r, one ? "not sent, 1 fault" : "not sent, %d faults", c); col = INK; sub = "Nothing was changed in this unit."; }
+        else { snprintf(r, sizeof r, OWL_N(c, "not sent, %d fault", "not sent, %d faults", "not sent, %d faults"), c); col = INK; sub = "Nothing was changed in this unit."; }
         rtxt(b, 1412, y + 37, r, 22, col); txt(b, 936, y + 70, sub, 19, DIM);
     }
     fs_fill(b, 936, 388, 476, 1, LINE);
     txt(b, 936, 422, "Some faults come back only after a drive.", 19, DIM);
-    p = (unsigned)snprintf(t, sizeof t, "%d code%s before, %d now", n[FSH_BEFORE], n[FSH_BEFORE] == 1 ? "" : "s", n[FSH_NOW]);
-    if (n[FSH_UNKNOWN]) snprintf(t + p, sizeof t - p, ", %d unit%s unknown.", n[FSH_UNKNOWN], n[FSH_UNKNOWN] == 1 ? "" : "s"); else snprintf(t + p, sizeof t - p, ".");
+    if (!n[FSH_UNKNOWN]) snprintf(t, sizeof t, OWL_N(n[FSH_BEFORE], "%d code before, %d now.", "%d codes before, %d now.", "%d codes before, %d now."), n[FSH_BEFORE], n[FSH_NOW]);
+    else snprintf(t, sizeof t, OWL_N(n[FSH_UNKNOWN],
+        OWL_N(n[FSH_BEFORE], "%d code before, %d now, %d unit unknown.", "%d codes before, %d now, %d unit unknown.", "%d codes before, %d now, %d unit unknown."),
+        OWL_N(n[FSH_BEFORE], "%d code before, %d now, %d units unknown.", "%d codes before, %d now, %d units unknown.", "%d codes before, %d now, %d units unknown."),
+        OWL_N(n[FSH_BEFORE], "%d code before, %d now, %d units unknown.", "%d codes before, %d now, %d units unknown.", "%d codes before, %d now, %d units unknown.")),
+        n[FSH_BEFORE], n[FSH_NOW], n[FSH_UNKNOWN]);
     txt(b, 936, 450, t, 19, DIM);
     keyrow(b, st);
 }
@@ -173,9 +179,9 @@ static void stopped(fs_buf *b, const fs_state *st) {
         switch (r[0]) {
             case FSH_R_SPEED: name = "Speed"; sub = "must be 0"; c = r[1] == 0 ? OKC : RED; if (r[1] < 0) strcpy(v, "--"); else snprintf(v, sizeof v, "%d km/h", r[1]); break;
             case FSH_R_GEAR:  name = "Gear"; sub = "must be P"; c = r[1] == 'P' ? OKC : RED; if (r[1]) snprintf(v, sizeof v, "%c", r[1]); else strcpy(v, "--"); break;
-            case FSH_R_ACCEPTED: name = "Accepted"; sub = r[2] ? "before the car moved" : "before the stop"; c = r[1] ? OKC : FAINT; snprintf(v, sizeof v, "%d unit%s", r[1], r[1] == 1 ? "" : "s"); break;
+            case FSH_R_ACCEPTED: name = "Accepted"; sub = r[2] ? "before the car moved" : "before the stop"; c = r[1] ? OKC : FAINT; snprintf(v, sizeof v, OWL_N(r[1], "%d unit", "%d units", "%d units"), r[1]); break;
             case FSH_R_BUSY:  name = HU_SHORT[unit(r[2])]; sub = "5 tries, not cleared"; c = AMBER; strcpy(v, "busy (21)"); break;
-            default:          name = "Not sent"; sub = "their faults are unchanged"; c = FAINT; snprintf(v, sizeof v, "%d unit%s", r[1], r[1] == 1 ? "" : "s"); break;
+            default:          name = "Not sent"; sub = "their faults are unchanged"; c = FAINT; snprintf(v, sizeof v, OWL_N(r[1], "%d unit", "%d units", "%d units"), r[1]); break;
         }
         fs_disc(b, 938, y - 7, 7, c, 255); txt(b, 960, y, name, 22, INK); rtxt(b, 1352, y, v, 22, c == OKC || c == FAINT ? INK : c); txt(b, 960, y + 27, sub, 17, DIM);
     }

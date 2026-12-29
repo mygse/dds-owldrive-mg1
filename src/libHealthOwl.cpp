@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 
 namespace {
 const unsigned kPoll = 0x484C5448u;          /* "HLTH" */
@@ -93,7 +94,7 @@ class HealthOwl : public bmw::PluginApp {
     char shown_[3][HM_TEXT];                 /* last text sent to models 51..53 */
     int page_;                               /* current report page (paginated scroll via Prev/Next) */
 
-    void status(const char *v) { updateModel(50u, bmw::BasicString<char>(v)); }
+    void status(const char *v) { updateModel(50u, bmw::BasicString<char>(OWL_MENU(v))); }
 
     /* Show LINES_PER_PAGE lines of the stored scan report starting at page_, with a "page X/Y" header.
      * The report (23 ECUs) can be far longer than the on-screen label, and the label does not scroll,
@@ -160,7 +161,7 @@ class HealthOwl : public bmw::PluginApp {
         post(bmw::Message(kDataUpdateMessage, d), 200u);
     }
     void say(unsigned k, const char *v) {
-        if (strncmp(shown_[k], v, sizeof shown_[k]) != 0) { updateModel(51u + k, bmw::BasicString<char>(v)); strncpy(shown_[k], v, sizeof shown_[k] - 1); shown_[k][sizeof shown_[k] - 1] = 0; }
+        if (strncmp(shown_[k], v, sizeof shown_[k]) != 0) { updateModel(51u + k, bmw::BasicString<char>(OWL_MENU(v))); strncpy(shown_[k], v, sizeof shown_[k] - 1); shown_[k][sizeof shown_[k] - 1] = 0; }
     }
     /* workers and texts of the clear pages */
     void step() {

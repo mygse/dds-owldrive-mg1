@@ -18,12 +18,12 @@ int exhaust_flap_run(const char *host, unsigned port, int mode, char *out, unsig
     static const unsigned char R_CLOSED[] = {0x2f, 0x60, 0xfd, 0x03, 0x23, 0x28};
     static const unsigned char ACK[]      = {0x6f, 0x60, 0xfd};
 
-    const unsigned char *req; unsigned reqlen; const char *label;
+    const unsigned char *req; unsigned reqlen; const char *done;
     switch (mode) {
-        case EXHAUST_OPEN:   req = R_OPEN;   reqlen = (unsigned)sizeof R_OPEN;   label = "open";   break;
-        case EXHAUST_CLOSED: req = R_CLOSED; reqlen = (unsigned)sizeof R_CLOSED; label = "closed"; break;
+        case EXHAUST_OPEN:   req = R_OPEN;   reqlen = (unsigned)sizeof R_OPEN;   done = "Confirmed: exhaust open.";   break;
+        case EXHAUST_CLOSED: req = R_CLOSED; reqlen = (unsigned)sizeof R_CLOSED; done = "Confirmed: exhaust closed."; break;
         case EXHAUST_AUTO:
-        default:             req = R_AUTO;   reqlen = (unsigned)sizeof R_AUTO;   label = "auto";   break;
+        default:             req = R_AUTO;   reqlen = (unsigned)sizeof R_AUTO;   done = "Confirmed: exhaust auto.";   break;
     }
 
     int fd = hsfz_connect(host, port);
@@ -35,7 +35,7 @@ int exhaust_flap_run(const char *host, unsigned port, int mode, char *out, unsig
     if (n == -2) { hsfz_emit(out, cap, &pos, "DME refused the flap request (NRC %02X).", nrc); close(fd); return -1; }
     if (n < 3)   { hsfz_emit(out, cap, &pos, "No response from the DME (flap)."); close(fd); return -1; }
 
-    hsfz_emit(out, cap, &pos, "Confirmed: exhaust %s.", label);
+    hsfz_emit(out, cap, &pos, "%s", done);
     close(fd);
     return 0;
 }

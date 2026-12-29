@@ -7,6 +7,7 @@ ShiftDeck (another installer, sits on menu slot 127 = our SportOwl, has an execu
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -189,6 +190,88 @@ real = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "work", "e
 if os.path.isfile(real):
     d = open(real, "rb").read(); e = bytearray(d); e[0x9E + 7] = 25; big = bytearray(d); big[0x9E + 8] = 9
     check("BMW's file: the one real copy gives 0, a value is read, every cut and every odd value is unknown", ci.crash_decode(d) == 0 and ci.crash_decode(bytes(e)) == 25 and ci.crash_decode(bytes(big)) is None and all(ci.crash_decode(d[:i]) is None for i in range(len(d))) and ci.crash_decode(b"\0" * 191) is None)
+
+# ---- the apps in three languages: one set per language, same names, slots and versions ----
+import shutil
+import subprocess
+
+
+def langs(text):
+    return dict(re.findall(r"^\s*language on car: (\S+)=([a-z]{2})\s*$", text, flags=re.M))
+
+
+def same_as_set(app, lang):
+    """Read the app back from the head unit: are its files those of this language's set? Returns (yes / no, VERSION file)."""
+    _, t = job({"action": "backup", "names": [app]})
+    got = [ln.split("->")[1].strip() for ln in t.splitlines() if "saved a copy     " + app in ln][0]
+    src, rd = os.path.join(info["source"] + ("" if lang == "en" else "-" + lang), app), lambda *p: open(os.path.join(*p), "rb").read()
+    return all(rd(got, f) == rd(src, f) for f in os.listdir(src) if f != "gateway-ip.txt"), rd(got, "VERSION")
+
+
+check("English so far: no language line was ever printed, and no other run showed one", not any("anguage" in t for t in (FIRST, OLDER, MIXED)))
+three = info["languages"] == ["en", "tr", "ru"]
+check("this installer holds all three app sets (missing: python build/stage_owl.py --lang all)", three, str(info["languages"]))
+if three:
+    ver = {a: apps[a]["version"] for a in apps}
+    for l in ("en", "tr", "ru"):
+        ok, text = job({"action": "check", "apps": [], "demoSet": l, "lang": l})
+        check("a head unit with the %s apps: found as ours, same version, language read" % l, ok and langs(text) == ({} if l == "en" else {a: l for a in apps})
+              and {a: v[0] for a, v in on_car(text).items() if a in ver} == ver and "another language" not in text and "different build" not in text, str(langs(text)))
+    ok, text = job({"action": "check", "apps": ["SportOwl"], "lang": "tr"})
+    check("the language option reaches the installer core", ok and "Language of the apps: Turkish" in text and info["source"] + "-tr" in text and "SportOwl (ru) on the head unit is in another language and will be replaced by the Turkish build" in text)
+    check("the apps that would stay in another language are named", "NOTE: these apps stay in another language than Turkish: " in text and "LaunchOwl (ru)" in text and "SportOwl (ru)," not in text.split("NOTE:")[1])
+    for l in ("tr", "en", "ru", "tr"):
+        ok, text = job({"action": "apply", "apps": ["SportOwl", "SportOwlFS"], "lang": l})
+        now = langs(job({"action": "check", "apps": [], "lang": l})[1])
+        check("change to %s: installed over the other language without a copy or a warning about a foreign build" % l, ok and "Done. 2 app(s)" in text and "saved a copy" not in text and "different build" not in text)
+        for a in ("SportOwl", "SportOwlFS"):
+            same, stamp = same_as_set(a, l)
+            check("   %s: the files are those of the %s set, the language is recorded" % (a, l), same and now.get(a, "en") == l and stamp == (ver[a] + "\n" + ("" if l == "en" else "lang=%s\n" % l)).encode(), str(stamp))
+    ok, text = job({"action": "backup", "names": ["SportOwl"], "lang": "en"})
+    before_restore = {(c["session"], c["name"]) for c in copies()}
+    job({"action": "apply", "apps": [], "remove": ["SportOwl"], "lang": "tr"})
+    ok, text = job({"action": "restore", "items": [{"session": max(s for s, n in before_restore if n == "SportOwl"), "name": "SportOwl"}]})
+    check("a restored copy keeps its language", ok and langs(job({"action": "check", "apps": []})[1]).get("SportOwl") == "tr")
+    ok, text = job({"action": "check", "apps": [], "demoSet": "mixed", "lang": "en"})
+    check("mixed languages on the car are reported", set(langs(text).values()) == {"tr", "ru"} and 0 < len(langs(text)) < len(apps))
+    ok, text = job({"action": "apply", "apps": sorted(apps), "lang": "ru"})
+    check("all apps in Russian over a mixed car: one language afterwards", ok and langs(job({"action": "check", "apps": []})[1]) == {a: "ru" for a in apps})
+    ok, text = job({"action": "check", "apps": ["SportOwl"], "lang": "xx"})
+    check("an unknown language falls back to English", ok and "Language of the apps" not in text)
+import tempfile
+core = os.path.join(os.path.dirname(os.path.abspath(ci.__file__)), "car_install.py")
+tmp = tempfile.mkdtemp(prefix="owlsets-")
+os.makedirs(os.path.join(tmp, "a", "SportOwl")); os.makedirs(os.path.join(tmp, "a-tr", "SportOwl"))
+open(os.path.join(tmp, "a-tr", ci.LANG_FILE), "w").write("ru\n")
+stop = lambda *a: subprocess.run([sys.executable, core, "--apps", "SportOwl", "--head", "127.0.0.1"] + list(a), capture_output=True, text=True, timeout=60)
+r1, r2, r3 = stop("--source", os.path.join(tmp, "a"), "--lang", "ru"), stop("--source", os.path.join(tmp, "a"), "--lang", "tr"), stop("--source", os.path.join(tmp, "a-tr"))
+check("a missing or wrongly marked app set stops before the head unit is contacted, English is never used instead",
+      all(r.returncode and "Connecting" not in r.stdout for r in (r1, r2, r3)) and "the Russian apps are not in this installer" in r1.stderr and "marked as language 'ru', not 'tr'" in r2.stderr and "marked as language 'ru', not 'en'" in r3.stderr, r1.stderr + r2.stderr + r3.stderr)
+shutil.rmtree(tmp)
+
+# ---- page texts in English, Turkish and Russian ----
+import compat_check as cc
+import lang_embed as le
+HERE = os.path.dirname(os.path.abspath(__file__))
+texts = le.load()
+bad = le.problems(texts)
+check("language files: same keys, same placeholders and markup, no empty text (%d keys each)" % len(texts["en"]), not bad and len({frozenset(t) for t in texts.values()}) == 1, "\n".join(bad))
+r = subprocess.run([sys.executable, os.path.join(HERE, "lang_embed.py"), "--check"], capture_output=True, text=True)
+check("index.html carries exactly these texts", r.returncode == 0, r.stdout.strip())
+page = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
+page = page[:page.index(le.BEGIN)] + page[page.index(le.END):]
+used = set(re.findall(r'data-i18n(?:-html)?="([^"]+)"', page)) | set(re.findall(r'"((?:page|log|common|col|conn|compat|have|pause|apps|plan|copies|tools|core)\.[A-Za-z0-9_.]*[A-Za-z0-9_])"', page))
+check("every key the page asks for exists", not [k for k in used if k not in texts["en"] and k + ".YES" not in texts["en"]], str(sorted(k for k in used if k not in texts["en"])))
+names = {v[0] for v in cc.VALUES.values()} | set(cc.UNIT.values())
+check("every value, control unit and refusal the compatibility check can name has a text", names <= set(texts["en"].values()) and all(texts["en"].get("nrc.%02X" % c) == n for c, n in cc.NRC.items()), str(names - set(texts["en"].values())))
+check("every app has its description in Turkish and Russian, and a note where English has one", all(a.get("desc_tr") and a.get("desc_ru") and bool(a.get("note")) == bool(a.get("note_tr")) == bool(a.get("note_ru")) for a in apps.values()))
+node = shutil.which("node")
+r = subprocess.run([node, os.path.join(HERE, "test_page.mjs"), url], capture_output=True, text=True, encoding="utf-8", errors="replace") if node and os.path.isfile(os.path.join(HERE, "test_page.mjs")) else None
+if r is None or r.returncode == 2:
+    print("SKIP  page in a real browser: needs Node 22 or newer and Chrome or Edge (test_page.mjs); NOT tested here")
+else:
+    print(r.stdout.strip())
+    check("page in a real browser (headless): languages, state, core verdicts", r.returncode == 0, r.stderr[-600:])
 
 print("\n%s" % ("ALL PASSED" if not fails else "%d FAILED" % fails))
 sys.exit(1 if fails else 0)

@@ -16,6 +16,7 @@
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 
 namespace {
 const unsigned kPoll = 0x44594632u;          /* "DYF2" */
@@ -57,7 +58,7 @@ class DynoOwlFS : public bmw::PluginApp {
     static uint32_t now() { return (uint32_t)hsfz_mono_ms(); }
     void text(unsigned k, const char *v) {
         if (strncmp(v, txt_[k], sizeof txt_[k]) != 0) {
-            updateModel(50u + k, bmw::BasicString<char>(v));
+            updateModel(50u + k, bmw::BasicString<char>(OWL_MENU(v)));
             strncpy(txt_[k], v, sizeof txt_[k] - 1); txt_[k][sizeof txt_[k] - 1] = 0;
         }
     }
@@ -86,16 +87,16 @@ class DynoOwlFS : public bmw::PluginApp {
 
         /* plain fallback page: state / last run / reason or message */
         char b[96]; const int s = dyno_state(&app_.rec);
-        if (!f.connected) snprintf(b, sizeof b, "Dyno Owl: no link to the engine unit%s", s == DY_ARMED ? " (armed)" : "");
-        else if (s == DY_RECORDING) { const int t = st.n[FSD_TENTHS]; snprintf(b, sizeof b, "RECORDING %d.%d s, %d points", t / 10, t % 10, st.n[FSD_POINTS]); }
+        if (!f.connected) snprintf(b, sizeof b, "%s", s == DY_ARMED ? "Dyno Owl: no link to the engine unit (armed)" : "Dyno Owl: no link to the engine unit");
+        else if (s == DY_RECORDING) { const int t = st.n[FSD_TENTHS]; snprintf(b, sizeof b, OWL_N(st.n[FSD_POINTS], "RECORDING %d.%d s, %d points", "RECORDING %d.%d s, %d points", "RECORDING %d.%d s, %d points"), t / 10, t % 10, st.n[FSD_POINTS]); }
         else if (s == DY_ARMED) snprintf(b, sizeof b, "%s", app_.manual ? "ARMED: press START, STOP at the end" : "ARMED: full throttle starts the recording");
-        else snprintf(b, sizeof b, "READY%s", app_.manual ? " (no pedal value: START / STOP)" : ": press ARM");
+        else snprintf(b, sizeof b, "%s", app_.manual ? "READY (no pedal value: START / STOP)" : "READY: press ARM");
         text(0u, b);
         if (app_.have_a) {
             const int tq = app_.a.pk_torque, tqn = tq >= 0 ? (tq + 5) / 10 : -((-tq + 5) / 10);
             snprintf(b, sizeof b, "Run %lu: %d hp at %d rpm, %d Nm at %d rpm", (unsigned long)app_.a.number, app_.a.pk_power,
                      app_.a.pk_power_rpm, tqn, app_.a.pk_torque_rpm);
-        } else snprintf(b, sizeof b, "%u runs stored", app_.nlist);
+        } else snprintf(b, sizeof b, OWL_N((int)app_.nlist, "%u runs stored", "%u runs stored", "%u runs stored"), app_.nlist);
         text(1u, b);
         if (st.s[0][0]) text(2u, st.s[0]);
         else if (st.s[6][0]) text(2u, st.s[6]);

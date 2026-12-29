@@ -23,6 +23,7 @@
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 
 namespace {
 const unsigned kPoll = 0x4C4E4348u;          /* "LNCH" */
@@ -105,7 +106,7 @@ class LaunchOwl : public bmw::PluginApp {
 
         /* ---- status line ---- */
         if (!f.connected) {
-            set(50u, "Gateway: connecting...  (plug ENET into OBD for live speed)");
+            set(50u, "Gateway: connecting...");
         } else {
             switch (f.state) {
                 case LT_ARMED:

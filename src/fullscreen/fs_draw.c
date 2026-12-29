@@ -102,12 +102,16 @@ static const fs_font *pick(int size) {
     for (i = 0; i < fs_font_count; ++i) { int d = fs_fonts[i].size - size; if (d < 0) d = -d; if (d < bd) { bd = d; best = i; } }
     return &fs_fonts[best];
 }
+#if OWL_LANG
+static int gi(unsigned char c) { return FS_FONT_MAP[c]; }      /* glyph number; bytes without a letter give '?' */
+#else
 static int gi(unsigned char c) {                               /* glyph index: ASCII 32..126, then degree, middle dot */
     if (c >= 32 && c < 127) return c - 32;
     if (c == 0xB0) return 95;
     if (c == 0xB7) return 96;
     return '?' - 32;
 }
+#endif
 int fs_text_w(const char *s, int size) {
     const fs_font *f = pick(size); int w = 0;
     for (; *s; ++s) w += f->g[gi((unsigned char)*s)].adv;

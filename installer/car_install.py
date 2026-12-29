@@ -19,6 +19,9 @@ Examples (from the repo root, the project folder):
   # install everything staged in a deploy folder:
   py build\\deploy\\car_install.py --apps all --source DEPLOY_2026-11-28
 
+  # the Turkish (tr) or Russian (ru) build of the apps; without --lang the English one:
+  py build\\deploy\\car_install.py --apps all --lang tr
+
 After it finishes: restart iDrive (hold the volume knob until the screen goes dark).
 """
 import argparse
@@ -278,6 +281,47 @@ ARCHIVED = ("EngineDeck", "EcoDeck", "TyreDeck", "TrackDeck", "SignalScout", "MH
             "EngineOwl",           # retired 2026-12-04 (after the car visit)
             "EngineOwlFS"          # retired 2026-12-21 (user): replaced by Dyno Owl (DynoOwlFS) on the same menu slot
             ) + tuple(sorted(RENAMED))
+
+
+# ---- language of the apps (2026-12-28): one build per language, same folder names, menu slots and versions -------------------------
+LANGS = {"en": "English", "tr": "Turkish", "ru": "Russian"}
+LANG_FILE = "language.txt"           # in the top folder of a Turkish / Russian app set, written by build/stage_owl.py
+
+
+def lang_source(source, lang):
+    """The folder with the apps of one language: the English set is <source>, the others lie beside it as <source>-tr, <source>-ru."""
+    return source if lang == "en" else source.rstrip("/\\") + "-" + lang
+
+
+def source_lang(source):
+    """The language a set says it is; a set without the note is English."""
+    try:
+        return io_read(os.path.join(source, LANG_FILE)).strip()
+    except Exception:
+        return "en"
+
+
+def version_stamp(ver, lang):
+    """The VERSION file on the head unit. Line 1 = version, as always; a second line only for another language than English."""
+    return ("%s\n" % ver + ("" if lang == "en" else "lang=%s\n" % lang)).encode()
+
+
+def car_langs(car, plugins, inv):
+    """{app: language} of the apps with a VERSION stamp of this installer. No second line = English (also every build before 2026-12-28)."""
+    out = {}
+    for a in inv:
+        if inv[a][0]:
+            rc, data, _ = car.run("cat %s/%s/VERSION 2>/dev/null" % (plugins, a))
+            m = re.search(r"^lang=([a-z]{2})\s*$", data.decode(errors="replace"), flags=re.M) if rc == 0 else None
+            out[a] = m.group(1) if m else "en"
+    return out
+
+
+def print_langs(langs):
+    """One line per app that is not English; the page reads them. An all-English head unit prints nothing."""
+    for a in sorted(langs):
+        if langs[a] != "en":
+            print("  language on car: %s=%s" % (a, langs[a]))
 
 
 def carry_settings(car, plugins, new, inv):
@@ -663,6 +707,7 @@ def main():
     ap.add_argument("--fs-log", action="store_true", help="read-only: show the full-screen renderer log from the car (no install)")
     ap.add_argument("--bridge-log", action="store_true", help="read-only: show the diagbridge log from the car (no install)")
     ap.add_argument("--source", default=DEF["source"], help="deploy folder holding the app subfolders")
+    ap.add_argument("--lang", choices=sorted(LANGS), default="en", help="language of the apps to install: en (default), tr or ru; taken from the folder <source>-tr / <source>-ru")
     ap.add_argument("--head", default=DEF["head"], help="head-unit SSH IP")
     ap.add_argument("--gateway", default=DEF["gateway"], help="diagnostic-gateway IP written to gateway-ip.txt")
     ap.add_argument("--password", default=DEF["password"], help="head-unit root password")
@@ -716,6 +761,7 @@ def main():
             gate_check(car, args.fw_dir, args.skip_gate, args.allow_other_framework)
             inv = inventory(car, args.plugins)
             print_inventory(inv)
+            print_langs(car_langs(car, args.plugins, inv))
             for p in paths:
                 restore_app(car, args.plugins, p, inv, args.dry_run)
             print("")
@@ -733,6 +779,7 @@ def main():
         try:
             inv = inventory(car, args.plugins)
             print_inventory(inv)
+            print_langs(car_langs(car, args.plugins, inv))
             for a in names:
                 if a not in inv:
                     print("  not on the car   %s" % a)
@@ -747,7 +794,13 @@ def main():
     if not args.apps and not args.remove:
         die("--apps is required (or use --remove / --backup / --restore / --probe / --bridge-log)")
 
-    src = os.path.abspath(args.source)
+    src = lang_source(os.path.abspath(args.source), args.lang)
+    if args.lang != "en" and args.apps and not os.path.isdir(src):
+        die("the %s apps are not in this installer (folder not found: %s). Nothing was changed." % (LANGS[args.lang], src))
+    if not args.apps:
+        src = os.path.abspath(args.source)       # removing only: the names are the same in every language
+    elif source_lang(src) != args.lang:
+        die("the apps in %s are marked as language '%s', not '%s'. Nothing was changed." % (src, source_lang(src), args.lang))
     if not os.path.isdir(src):
         die("source folder not found: " + src)
     available = sorted(d for d in os.listdir(src) if os.path.isdir(os.path.join(src, d)))
@@ -764,6 +817,7 @@ def main():
         try:
             inv = inventory(car, args.plugins)
             print_inventory(inv)
+            print_langs(car_langs(car, args.plugins, inv))
             for a in remove:
                 remove_app(car, args.plugins, a, inv, ours, backup_dir, args.dry_run)
             if not args.dry_run:
@@ -796,6 +850,8 @@ def main():
 
     versions = load_versions()
     print("Source : %s" % src)
+    if args.lang != "en":
+        print("Language of the apps: %s" % LANGS[args.lang])
     print("Apps   : %s" % ", ".join("%s v%s" % (a, versions.get(a, "0.0.0")) for a in want))
     if any(a.endswith("FS") for a in want):
         print("Drawing program of the full-screen apps: build %s" % load_versions("renderer"))
@@ -809,6 +865,8 @@ def main():
 
         inv = inventory(car, args.plugins)       # what is on the head unit now
         print_inventory(inv)
+        langs = car_langs(car, args.plugins, inv)
+        print_langs(langs)
         show_pause(car, args.plugins)
         retired = [] if args.keep_archived else [a for a in inv if a in ARCHIVED and a not in want and a not in remove]
         going = list(remove) + retired
@@ -820,6 +878,13 @@ def main():
         if old and not args.dry_run:
             print("  WARNING: from an older package and not being updated: %s. Install ALL apps of this package together: older ones do not\n"
                   "  know the pause after repeated restarts and bring an older link program (Health Owl then cannot clear faults)." % ", ".join(old))
+
+        switch = sorted(a for a in want if a in versions and langs.get(a, args.lang) != args.lang)
+        if switch:
+            print("  language: %s on the head unit is in another language and will be replaced by the %s build" % (", ".join("%s (%s)" % (a, langs[a]) for a in switch), LANGS[args.lang]))
+        mixed = sorted(a for a in langs if a in versions and a not in going and a not in want and langs[a] != args.lang)
+        if mixed:
+            print("  NOTE: these apps stay in another language than %s: %s" % (LANGS[args.lang], ", ".join("%s (%s)" % (a, langs[a]) for a in mixed)))
 
         # menu slot check: two apps with the same connector id cannot both load
         staying = {a: inv[a][1] for a in inv if a not in going and a not in want and inv[a][1]}
@@ -869,7 +934,7 @@ def main():
                 payload[a + ".manifest"] = set_manifest_slot(payload[a + ".manifest"], slots[a])
             if os.path.exists(os.path.join(sdir, "gateway-ip.txt")):
                 payload["gateway-ip.txt"] = (args.gateway + "\n").encode()
-            payload["VERSION"] = (ver + "\n").encode()
+            payload["VERSION"] = version_stamp(ver, args.lang)
             if "fsrender" in payload and gate and gate.get("screen") in PANELS_OK:      # the full-screen renderer draws for this panel
                 payload["screen.txt"] = ("%d %d\n" % gate["screen"]).encode()
             for f, data in payload.items():
@@ -883,7 +948,7 @@ def main():
                 if f in (BRIDGE, "fsrender", "lightworker"):                  # helper programs must be executable
                     car.run("chmod 755 %s" % remote)   # the plugin also does this before launching it
             carry_settings(car, args.plugins, a, inv)
-            print("  installed %-16s v%-8s (%d files, verified)%s" % (a, ver, len(payload), "" if slots[a] == local_id(src, a) else "  menu slot %s" % slots[a]))
+            print("  installed %-16s v%-8s (%d files, verified)%s%s" % (a, ver, len(payload), "" if args.lang == "en" else "  " + LANGS[args.lang], "" if slots[a] == local_id(src, a) else "  menu slot %s" % slots[a]))
 
         for a in [a for a in going if a in RENAMED]:
             remove_app(car, args.plugins, a, inv, ours, backup_dir, False, "removed old name")

@@ -4,6 +4,7 @@
 #include "fs_versions.h"   /* every app's own version, generated from build/deploy/versions.json */
 #include <stdio.h>
 #include <string.h>
+#include "../owl_lang.h"   /* counts and special signs in texts; last */
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, WHITE = 0xffffff };
@@ -19,8 +20,24 @@ static void fx(char *b, unsigned n, int v, int scale) {                 /* v / s
     else if (scale == 1000) snprintf(b, n, "%s%d.%03d", s, a / 1000, a % 1000);
     else snprintf(b, n, "%s%d", s, a);
 }
+#if OWL_LANG                                                   /* one-byte code pages: 1254 Turkish, 1251 Russian */
+static char up1(char ch) {
+    const unsigned c = (unsigned char)ch;
+#if OWL_LANG == 1
+    if (c == 'i') return (char)0xDD;                            /* i -> I with dot */
+    if (c == 0xFD) return 'I';                                  /* dotless i -> I */
+    if (c >= 0xE0 && c <= 0xFE && c != 0xF7) return (char)(c - 32);
+#else
+    if (c >= 0xE0) return (char)(c - 32);
+    if (c == 0xB8) return (char)0xA8;                           /* io */
+#endif
+    return c >= 'a' && c <= 'z' ? (char)(c - 32) : ch;
+}
+static void upper(char *d, const char *s, unsigned n) { unsigned i; for (i = 0; s[i] && i + 1 < n; ++i) d[i] = up1(s[i]); d[i] = 0; }
+#else
 static void upper(char *d, const char *s, unsigned n) {
     unsigned i; for (i = 0; s[i] && i + 1 < n; ++i) d[i] = (s[i] >= 'a' && s[i] <= 'z') ? (char)(s[i] - 32) : s[i]; d[i] = 0; }
+#endif
 static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
 static void frame(fs_buf *b, const fs_state *st, const char *name, const char *page) {
@@ -105,7 +122,7 @@ static void draw_tuning_knock(fs_buf *b, const fs_state *st) {
         for (g = 0; g < 2; ++g) {
             const int x = g ? 736 : 28, first = g ? left : 0, cnt = g ? n - left : left;
             if (cnt <= 0) continue;
-            if (n == 8) snprintf(t, sizeof t, "BANK %d \267 CYLINDERS %d - %d", g + 1, cyl[first], cyl[first + cnt - 1]);
+            if (n == 8) snprintf(t, sizeof t, "BANK %d %s CYLINDERS %d - %d", g + 1, OWL_DOT, cyl[first], cyl[first + cnt - 1]);
             else if (cnt > 1) snprintf(t, sizeof t, "CYLINDERS %d - %d", cyl[first], cyl[first + cnt - 1]);
             else snprintf(t, sizeof t, "CYLINDER %d", cyl[first]);
             fs_text(b, x, 74, t, 17, DIM, FS_LEFT);
@@ -162,7 +179,7 @@ static void draw_tuning(fs_buf *b, const fs_state *st) {
     if (st->page == 1) { draw_tuning_knock(b, st); return; }
     if (st->page == 2) { draw_tuning_customise(b, st); return; }
     { char pg[40];                                    /* measured refresh rate beside the page name */
-      if (st->n[117] > 0) snprintf(pg, sizeof pg, "Live \267 %d.%d/s", st->n[117] / 10, st->n[117] % 10); else strcpy(pg, "Live");
+      if (st->n[117] > 0) snprintf(pg, sizeof pg, "Live %s %d.%d/s", OWL_DOT, st->n[117] / 10, st->n[117] % 10); else strcpy(pg, "Live");
       frame(b, st, "Tuning Owl", pg); }
     for (g = 0; g < 2; ++g) {
         int x = g ? 736 : 28;
@@ -240,7 +257,7 @@ static void draw_health(fs_buf *b, const fs_state *st) {
     if (st->page > 1) { fs_health_draw(b, st); return; }
     frame(b, st, "Health Owl", st->n[5] == 1 ? "Scanning" : "Fault scan");
     snprintf(t, sizeof t, "%d", st->n[0]); x = 28 + fs_text(b, 28, 80, t, 34, INK, FS_LEFT) + 10;
-    x += fs_text(b, x, 80, "CONTROL UNITS", 17, DIM, FS_LEFT) + 36;
+    x += fs_text(b, x, 80, OWL_N(st->n[0], "CONTROL UNITS", "CONTROL UNITS", "CONTROL UNITS"), 17, DIM, FS_LEFT) + 36;
     snprintf(t, sizeof t, "%d", st->n[1]); x += fs_text(b, x, 80, t, 34, st->n[1] ? RED : INK, FS_LEFT) + 10;
     x += fs_text(b, x, 80, "WITH FAULTS", 17, DIM, FS_LEFT) + 36;
     snprintf(t, sizeof t, "%d", st->n[2]); x += fs_text(b, x, 80, t, 34, INK, FS_LEFT) + 10;
@@ -253,29 +270,29 @@ static void draw_health(fs_buf *b, const fs_state *st) {
     else if (st->n[5] == 1 && !(st->n[8 + sel] > 0 && cells > 0)) fs_text(b, 936, 88, "Scanning...", 22, DIM, FS_LEFT);
     else if (st->n[8 + sel] > 0 && cells > 0) {              /* also while the scan is still running (car 2026-12-09) */
         x = 936 + fs_text(b, 936, 88, HU_SHORT[selu], 30, INK, FS_LEFT) + 16;
-        snprintf(t, sizeof t, "%s \267 %d CODE%s", st->s[4], st->n[6], st->n[6] == 1 ? "" : "S"); fs_text(b, x, 88, t, 17, DIM, FS_LEFT);
+        snprintf(t, sizeof t, OWL_N(st->n[6], "%s %s %d CODE", "%s %s %d CODES", "%s %s %d CODES"), st->s[4], OWL_DOT, st->n[6]); fs_text(b, x, 88, t, 17, DIM, FS_LEFT);
         for (i = 0; i < 4 && st->n[7] + i < (st->n[124] ? st->n[124] : st->n[6]); ++i) {
             int y = 112 + i * 84, sb = st->n[120 + i];
             fs_fill(b, 936, y, 476, 1, LINE);
             if (st->s[6 + 2 * i][0]) {                       /* with description: code + flags, then the text on two lines */
                 fs_text(b, 936, y + 30, st->s[i], 26, RED, FS_LEFT);
-                snprintf(t, sizeof t, "%s%s%s", (sb & 0x01) ? "PRESENT NOW" : "NOT PRESENT NOW", (sb & 0x08) ? " \267 CONFIRMED" : " \267 PENDING",
-                         (sb & 0x80) ? " \267 LAMP" : "");
+                snprintf(t, sizeof t, "%s %s %s%s%s", (sb & 0x01) ? "PRESENT NOW" : "NOT PRESENT NOW", OWL_DOT, (sb & 0x08) ? "CONFIRMED" : "PENDING",
+                         (sb & 0x80) ? " " OWL_DOT " " : "", (sb & 0x80) ? "LAMP" : "");
                 fs_text(b, 1046, y + 28, t, 15, DIM, FS_LEFT);
                 fs_text(b, 936, y + 54, st->s[6 + 2 * i], 21, INK, FS_LEFT);
                 fs_text(b, 936, y + 77, st->s[7 + 2 * i], 21, INK, FS_LEFT);
                 continue;
             }
             fs_text(b, 936, y + 36, st->s[i], 30, RED, FS_LEFT);
-            snprintf(t, sizeof t, "%s%s%s", (sb & 0x01) ? "PRESENT NOW" : "NOT PRESENT NOW", (sb & 0x08) ? " \267 CONFIRMED" : " \267 PENDING",
-                     (sb & 0x80) ? " \267 WARNING LAMP" : "");
+            snprintf(t, sizeof t, "%s %s %s%s%s", (sb & 0x01) ? "PRESENT NOW" : "NOT PRESENT NOW", OWL_DOT, (sb & 0x08) ? "CONFIRMED" : "PENDING",
+                     (sb & 0x80) ? " " OWL_DOT " " : "", (sb & 0x80) ? "WARNING LAMP" : "");
             fs_text(b, 1060, y + 26, t, 17, INK, FS_LEFT);
             snprintf(t, sizeof t, "STATUS %02X", sb & 0xFF); fs_text(b, 1060, y + 52, t, 15, DIM, FS_LEFT);
         }
         if (st->n[124] > 4) { int a = st->n[7] + 1, z = st->n[7] + 4 < st->n[124] ? st->n[7] + 4 : st->n[124];
-                              snprintf(t, sizeof t, "%d-%d OF %d   NEXT SHOWS %s", a, z, st->n[6], z < st->n[124] ? "MORE" : "THE NEXT UNIT");
+                              snprintf(t, sizeof t, z < st->n[124] ? "%d-%d OF %d   NEXT SHOWS MORE" : "%d-%d OF %d   NEXT SHOWS THE NEXT UNIT", a, z, st->n[6]);
                               fs_text(b, 936, 468, t, 17, DIM, FS_LEFT); }
-    } else fs_text(b, 936, 88, st->n[1] ? "Press NEXT UNIT to pick a unit with faults." : "No fault codes stored.", 22, DIM, FS_LEFT);
+    } else fs_text(b, 936, 88, st->n[1] ? "Press NEXT to pick a unit with faults." : "No fault codes stored.", 22, DIM, FS_LEFT);
     keys(b, st, K_HEALTH, st->n[125] ? 5 : 4);         /* CLEAR FAULTS only when a finished scan found some */
 }
 
@@ -555,7 +572,7 @@ static void dy_keys(fs_buf *b, const fs_state *st) {
     keys(b, st, k, c);
 }
 static void dy_runpage(char *pg, unsigned n, const fs_state *st, const char *what) {
-    if (st->n[FSD_A_NUM]) snprintf(pg, n, "Run %d \267 %s", st->n[FSD_A_NUM], what); else snprintf(pg, n, "%s", what);
+    if (st->n[FSD_A_NUM]) snprintf(pg, n, "Run %d %s %s", st->n[FSD_A_NUM], OWL_DOT, what); else snprintf(pg, n, "%s", what);
 }
 
 static void draw_dyno_ready(fs_buf *b, const fs_state *st) {
@@ -564,7 +581,7 @@ static void draw_dyno_ready(fs_buf *b, const fs_state *st) {
     dy_frame(b, st, "Ready");
     if (state == 2) {
         w = fs_text(b, 80, 150, "RECORDING", 64, RED, FS_LEFT);
-        snprintf(t, sizeof t, "%d.%d s \267 %d points", n[FSD_TENTHS] / 10, n[FSD_TENTHS] % 10, n[FSD_POINTS]);
+        snprintf(t, sizeof t, OWL_N(n[FSD_POINTS], "%d.%d s %s %d points", "%d.%d s %s %d points", "%d.%d s %s %d points"), n[FSD_TENTHS] / 10, n[FSD_TENTHS] % 10, OWL_DOT, n[FSD_POINTS]);
         fs_text(b, 80 + w + 24, 150, t, 34, INK, FS_LEFT);
     } else fs_text(b, 80, 150, state == 1 ? "ARMED" : "READY", 84, state == 1 ? AMBER : INK, FS_LEFT);
     if (!live) strcpy(t, "No link to the engine unit yet.");
@@ -602,7 +619,7 @@ static void draw_dyno_ready(fs_buf *b, const fs_state *st) {
         const int y = 168 + i * 96; unsigned c = FAINT; const char *name = i == 0 ? "Oil temperature" : i == 1 ? "Gear" : "Intake temperature";
         strcpy(t, "--"); strcpy(h, "no value yet");
         if (i == 0 && (ok & 8)) {
-            snprintf(t, sizeof t, "%d \260C", dy_c(n[FSD_OIL]));
+            snprintf(t, sizeof t, "%d %sC", dy_c(n[FSD_OIL]), OWL_DEG);
             if (n[FSD_OIL] >= 800) { c = OKC; strcpy(h, "warm"); } else { c = AMBER; strcpy(h, "not warm yet: under 80 \260C"); }
         } else if (i == 1 && (ok & 4)) {
             snprintf(t, sizeof t, "%d", n[FSD_GEAR]);
@@ -611,11 +628,11 @@ static void draw_dyno_ready(fs_buf *b, const fs_state *st) {
             else { c = OKC; strcpy(h, "hold it for the whole pull"); }
         } else if (i == 2 && (ok & 16)) {
             const int now = dy_c(n[FSD_IAT]);
-            snprintf(t, sizeof t, "%d \260C", now);
+            snprintf(t, sizeof t, "%d %sC", now, OWL_DEG);
             if (n[FSD_REF_RUN] && n[FSD_REF_IAT] != FSD_NONE) {
                 const int ref = dy_c(n[FSD_REF_IAT]), d = now - ref;
-                if (d <= 3 && d >= -3) { c = OKC; snprintf(h, sizeof h, "close to run %d (%d \260C)", n[FSD_REF_RUN], ref); }
-                else { c = AMBER; snprintf(h, sizeof h, "%s than run %d (%d \260C)", d > 0 ? "higher" : "lower", n[FSD_REF_RUN], ref); }
+                if (d <= 3 && d >= -3) { c = OKC; snprintf(h, sizeof h, "close to run %d (%d %sC)", n[FSD_REF_RUN], ref, OWL_DEG); }
+                else { c = AMBER; snprintf(h, sizeof h, d > 0 ? "higher than run %d (%d %sC)" : "lower than run %d (%d %sC)", n[FSD_REF_RUN], ref, OWL_DEG); }
             } else { c = OKC; strcpy(h, "no earlier run to compare"); }
         }
         fs_disc(b, 938, y + 2, 7, c, 255);
@@ -671,11 +688,11 @@ static void draw_dyno_result(fs_buf *b, const fs_state *st) {
     { char g[12], ms[12];
       if (n[FSD_A_GEAR] > 0) snprintf(g, sizeof g, "%d", n[FSD_A_GEAR]); else strcpy(g, "--");
       snprintf(ms, sizeof ms, "%d.%d", n[FSD_A_MS] / 1000, (n[FSD_A_MS] % 1000) / 100);
-      snprintf(u, sizeof u, "Gear %s \267 %s s \267 %d points", g, ms, n[FSD_A_N]);
+      snprintf(u, sizeof u, OWL_N(n[FSD_A_N], "Gear %s %s %s s %s %d points", "Gear %s %s %s s %s %d points", "Gear %s %s %s s %s %d points"), g, OWL_DOT, ms, OWL_DOT, n[FSD_A_N]);
       fs_text(b, 1000, 404, u, 17, DIM, FS_LEFT);
-      if (n[FSD_A_OIL] != FSD_NONE) snprintf(g, sizeof g, "%d \260C", dy_c(n[FSD_A_OIL])); else strcpy(g, "--");
-      if (n[FSD_A_IAT] != FSD_NONE) snprintf(ms, sizeof ms, "%d \260C", dy_c(n[FSD_A_IAT])); else strcpy(ms, "--");
-      snprintf(u, sizeof u, "oil %s \267 intake %s", g, ms);
+      if (n[FSD_A_OIL] != FSD_NONE) snprintf(g, sizeof g, "%d %sC", dy_c(n[FSD_A_OIL]), OWL_DEG); else strcpy(g, "--");
+      if (n[FSD_A_IAT] != FSD_NONE) snprintf(ms, sizeof ms, "%d %sC", dy_c(n[FSD_A_IAT]), OWL_DEG); else strcpy(ms, "--");
+      snprintf(u, sizeof u, "oil %s %s intake %s", g, OWL_DOT, ms);
       fs_text(b, 1000, 428, u, 17, DIM, FS_LEFT); }
     fs_text(b, 1000, 456, "estimated from the engine unit", 15, DIM, FS_LEFT);
     if (st->s[0][0]) fs_text(b, 1000, 476, st->s[0], 15, RED, FS_LEFT);
@@ -742,8 +759,8 @@ static void dy_row_text(char *t, unsigned n, const int *row) {
     const int g = row[1] & 0xFF;
     char a[16], c2[16];
     if (g > 0) snprintf(a, sizeof a, "gear %d", g); else strcpy(a, "gear --");
-    if (row[4] != FSD_NONE) snprintf(c2, sizeof c2, "%d \260C", dy_c(row[4])); else strcpy(c2, "-- \260C");
-    snprintf(t, n, "%s \267 %s", a, c2);
+    if (row[4] != FSD_NONE) snprintf(c2, sizeof c2, "%d %sC", dy_c(row[4]), OWL_DEG); else strcpy(c2, "-- \260C");
+    snprintf(t, n, "%s %s %s", a, OWL_DOT, c2);
 }
 static void draw_dyno_compare(fs_buf *b, const fs_state *st) {
     const int *n = st->n; char t[48]; dy_chart c; int i, top, cnt = clampi(n[FSD_L_COUNT], 0, FSD_L_MAX), sel[FSD_L_MAX], ns = 0, y;
@@ -820,7 +837,7 @@ static void draw_dyno_runs(fs_buf *b, const fs_state *st) {
         fs_text(b, 250, y + 29, t, 22, INK, FS_LEFT);
         snprintf(t, sizeof t, "%d hp", row[2]); fs_text(b, 560, y + 29, t, 22, INK, FS_RIGHT);
         snprintf(t, sizeof t, "%d Nm", nm_round(row[3])); fs_text(b, 800, y + 29, t, 22, AMBER, FS_RIGHT);
-        if (row[4] != FSD_NONE) snprintf(t, sizeof t, "%d \260C", dy_c(row[4])); else strcpy(t, "--");
+        if (row[4] != FSD_NONE) snprintf(t, sizeof t, "%d %sC", dy_c(row[4]), OWL_DEG); else strcpy(t, "--");
         fs_text(b, 990, y + 29, t, 22, INK, FS_RIGHT);
         if (fl & 1) x += fs_text(b, x, y + 27, "LIFTED", 15, AMBER, FS_LEFT) + 18;
         if (row[1] & (1 << 16)) x += fs_text(b, x, y + 27, "KEPT", 15, BLUE, FS_LEFT) + 18;

@@ -96,7 +96,7 @@ enum { FSD_L_MAX = 10 };
 
 /* Light Owl (FS_APP_LIGHT, 2026-12-25): pages and n[] indexes. Angles in 0.01 degree, ages in seconds (-1 = never read),
  * FSL_NONE = no value. s[0..5] = key labels ("" = empty slot), s[6] = state word, s[7] / s[8] = the two lines under it
- * (BRIGHTNESS: one line made of s[7] s[8] s[11]), s[9] / s[10] = note beside the left / right lamp's name. */
+ * (BRIGHTNESS: one line made of s[7] s[8] s[11]), s[9] / s[10] = note beside the left / right lamp's name, its colour = n[FSL_NOTE0 / 1]. */
 enum { FSL_P_LIVE = 0, FSL_P_SAFETY, FSL_P_AIM, FSL_P_DIST, FSL_P_BRI, FSL_P_MOVING, FSL_P_LOST };
 enum {
     FSL_RUN = 0,        /* 1 = a test runs (header) */
@@ -130,8 +130,10 @@ enum {
     FSL_ENDS,           /* LOST: seconds until a running test has ended by itself, 0 = none running */
     FSL_SPWM0, FSL_SPWM1, FSL_SPWM2, FSL_SPWM3,   /* high-beam segments: left output 7, 9, right 7, 9: PWM % */
     FSL_SMA0, FSL_SMA1, FSL_SMA2, FSL_SMA3,       /* the same, mA */
+    FSL_NOTE0, FSL_NOTE1,                         /* AIM: what the note beside the lamp's name says, FSL_W_*  (2026-12-28) */
     FSL_COUNT
 };
+enum { FSL_W_HOLDING = 0, FSL_W_REFERENCING, FSL_W_REFUSED, FSL_W_RELEASED };
 #define FSL_NONE (-32768)
 enum { FSL_KEYS = 6 };
 

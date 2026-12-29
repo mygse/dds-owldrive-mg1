@@ -20,7 +20,7 @@ APPS = {
     'trackdial': dict(name='TrackOwl', eid=128,   # was 113 until 2026-11-30; 113 is used by another app
          prefix='TD', tbl='trackdial_tables', weight=204,
         tiles=8, defaults=[0, 1, 2, 3, 4, 5, 6, 7], gauges=[
-        ('BOOST', 'psi', -1500, 3000, 100, 1), ('RPM', '', 0, 7000, 1, 0), ('SPEED', 'kph', 0, 300, 1, 0),
+        ('BOOST', 'psi', -1500, 3000, 100, 1), ('RPM', '', 0, 7000, 1, 0), ('SPEED', 'km/h', 0, 300, 1, 0),
         ('OIL PRESS', 'bar', 0, 700, 100, 1), ('COOLANT', 'C', 0, 1300, 10, 0), ('TRANS', 'C', 0, 1500, 10, 0),
         ('INTAKE', 'C', -200, 800, 10, 0), ('AFR', '', 1000, 2000, 100, 1), ('RAIL', 'bar', 0, 35000, 100, 0),
         ('LOAD', '%', 0, 1000, 10, 0), ('THROTTLE', '%', 0, 1000, 10, 0), ('TIMING', 'deg', -100, 400, 10, 1),

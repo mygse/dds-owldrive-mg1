@@ -44,7 +44,7 @@
           <button id="201" text="Request rear-wheel drive" action="11" />
           <button id="202" text="Restore all-wheel drive" action="12" />
           <button id="210" text="Live inspection" action="13" />
-          <label id="203" model="50" />
+          <label id="203" model="50"><properties><property id="9" value="1080" /><property id="10" value="110" /></properties></label>
           <image id="9950" model="995">
             <properties><property id="20" value="1101" /><property id="21" value="408" /><property id="9" value="133" /><property id="10" value="36" /><property id="3" value="true" /></properties>
           </image>
@@ -56,16 +56,19 @@
       </hmiState>
       <hmiState id="101" parentId="100" text="Confirm rear-wheel drive">
         <components>
-          <label id="204" text="Car stationary and in Park. On most cars: engine off, and all-wheel drive returns when the engine is started or the ignition is cycled." />
+          <!-- a list row shows about 700 px unless it has a width (property 9): one sentence on three rows, seen whole in the emulator -->
+          <label id="204" text="Car stationary and in Park. On most cars: engine off,"><properties><property id="9" value="1240" /></properties></label>
+          <label id="211" text="and all-wheel drive returns when the engine is started"><properties><property id="9" value="1240" /></properties></label>
+          <label id="212" text="or the ignition is cycled."><properties><property id="9" value="1240" /></properties></label>
           <button id="205" action="22" text="Confirm rear-wheel drive" />
-          <label id="206" model="50" />
+          <label id="206" model="50"><properties><property id="9" value="1200" /><property id="10" value="110" /></properties></label>
         </components>
       </hmiState>
       <hmiState id="102" parentId="100" text="Restore all-wheel drive">
         <components>
-          <label id="207" text="Car stationary and in Park." />
+          <label id="207" text="Car stationary and in Park."><properties><property id="9" value="1200" /></properties></label>
           <button id="208" action="23" text="Restore all-wheel drive" />
-          <label id="209" model="50" />
+          <label id="209" model="50"><properties><property id="9" value="1200" /><property id="10" value="110" /></properties></label>
         </components>
       </hmiState>
       <hmiState id="103" parentId="100" text="xDrive Live Inspection">

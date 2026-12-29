@@ -1,4 +1,8 @@
 <p align="center">
+  <b>English</b> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a>
+</p>
+
+<p align="center">
   <a href="https://ddsperf.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-yellow.png">
@@ -49,19 +53,20 @@ Since v2.40 every app has its own version number, which moves only when that app
 
 | App | Menu page | Full screen |
 | --- | --- | --- |
-| Sport Owl | v1.19 | v2.41 |
-| Track Owl | v1.25 | v2.42 |
-| Tuning Owl | v1.22 | v2.42 |
-| Health Owl | v1.18 | v2.41 |
-| xDrive Owl | v1.21 | v2.41 |
-| Dyno Owl | - | v2.42 |
-| Launch Owl | v1.15 | - |
-| Exhaust Owl | v1.13 | - |
+| Sport Owl | v1.20 | v2.42 |
+| Track Owl | v1.26 | v2.43 |
+| Tuning Owl | v1.23 | v2.43 |
+| Health Owl | v1.19 | v2.42 |
+| xDrive Owl | v1.22 | v2.42 |
+| Dyno Owl | - | v2.43 |
+| Launch Owl | v1.16 | - |
+| Exhaust Owl | v1.14 | - |
 
 | Version | In short | On the car |
 | --- | --- | --- |
+| **v2.43** (2026-12-28; every app, see the table above) | All apps now also in Turkish and Russian; the installer installs the language it is shown in. Fixes: lines on full-screen pages were cut off after a middle dot or a degree sign; the pause after repeated iDrive restarts did not work in v2.42; the confirm page of xDrive Owl shows its whole safety line. Install all apps together | not yet tested |
 | **v2.42** (2026-12-28; every app, see the table above) | Hardening only: the link program checks standstill itself before it passes a headlight test command, and the apps' pause marker cannot be redirected. Install all apps together | installed and running |
-| **v2.41** (2026-12-27; every app) | Health Owl can clear stored faults, one unit or all, only standing in Park. All apps pause themselves after three quick iDrive restarts in a row. Install all apps together | tested (clearing faults); the pause has never been needed |
+| **v2.41** (2026-12-27; every app) | Health Owl can clear stored faults, one unit or all, only standing in Park. All apps pause themselves after three quick iDrive restarts in a row. Install all apps together | tested; clearing reached the unit, which refused it; the pause has never been needed |
 | **v2.40** (2026-12-27; Track Owl, Tuning Owl, Dyno Owl) | Fix: single values went blank for up to half a minute after a short pause of the link; gearbox temperature from the right source | tested |
 | **v2.37** | New app Dyno Owl: records a full-throttle pull and shows torque, power, boost and timing against engine speed. It replaces Engine Owl. Accelerator pedal as a value in Tuning Owl and Track Owl; xDrive switch re-checks Park before every repeat | tested |
 | **v2.36** | Track Owl (menu page): rev arc, large speed, boost bar and six rows in place of the tapes; Tuning Owl and Track Owl share one list of 28 values; Launch Owl: Clear records fix | tested |
@@ -244,7 +249,7 @@ also works with the engine running and lasts until the next ignition cycle; that
 Reads the stored faults of the car's control units. **Primary scan** asks the twelve main units and is quick;
 **Full scan** asks every unit the car can have. Also as a menu page.
 
-**Clearing faults** (tested on the car: the request goes out over the cable-free link and the unit's own answer is shown): one unit, or all units that showed faults in a full scan.
+**Clearing faults** (on the car so far: the request goes out over the cable-free link and the unit's answer is shown; the one unit tried refused it, so no fault has been cleared on the car yet): one unit, or all units that showed faults in a full scan.
 
 - It works only while the car stands in Park. Speed and selector are read again before every single unit, by the app and
   by the link program.
@@ -346,7 +351,10 @@ Not on the list:
 | Oil temperature and pressure, air mass, xDrive torque values while driving | Proven |
 | The installer | Proven |
 | Everything up to v2.28, including touch and the rear-wheel drive switch of xDrive Owl (with the ENET cable) | Proven |
-| v2.29 to v2.37: the rear-wheel drive switch without the ENET cable, live pages during a short silence, one boost reading, the new Track Owl menu page, the shared value list of Tuning Owl and Track Owl, Dyno Owl | Tested against simulated control units, not yet confirmed on the road |
+| v2.29 to v2.42: the rear-wheel drive switch without the ENET cable, live pages during a short silence, one boost reading, the new Track Owl menu page, the shared value list of Tuning Owl and Track Owl, Dyno Owl with recorded pulls, gearbox temperature | Proven |
+| Clearing faults in Health Owl | The request goes out over the cable-free link and the unit's answer is shown. Tried on one unit so far, which refused it (conditions not correct); no fault has been cleared on the car yet |
+| The pause after repeated iDrive restarts | Built and tested on the PC and in the emulator; it has never been needed on the car. In v2.42 it did not work; fixed in v2.43 |
+| Apps in Turkish and Russian | Built and checked on the PC and in the emulator; not yet on the car |
 | Any other engine unit, a four-cylinder, a car without xDrive | Not tested on a car |
 
 Apps that can send a command to the car, only when you press their button and confirm: Health Owl (clearing faults),
@@ -362,6 +370,9 @@ Everything else only reads.
 `OwlDriveInstaller.exe`. Nothing else has to be installed.
 
 You need an ENET cable and SSH enabled on the head unit. The cable is for installing only.
+
+The apps exist in English, Turkish and Russian, as separate builds. The installer installs the language its page is
+shown in; one car has one language at a time. Technical terms and BMW's fault descriptions stay English.
 
 **The [installation guide](INSTALL.md)** has every step with pictures, Mac and Linux, and what to do when something
 goes wrong.

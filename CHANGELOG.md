@@ -8,6 +8,40 @@ v2.40 a release is named after the highest app version in it. Newest first.
 used the apps. Every build is installed on that car and driven; what does not work comes back as a fix in a later entry.
 A single point that has not been seen on the car yet is named in its entry.
 
+## v2.43 — 2026-12-28 · not yet tested on the car
+
+**Install all apps together.** Every app changed.
+
+| App | Menu page | Full screen | What changed |
+| --- | --- | --- | --- |
+| Health Owl | 1.18 to 1.19 | 2.41 to 2.42 | languages, cut-off fix, pause fix |
+| Tuning Owl | 1.22 to 1.23 | 2.42 to 2.43 | languages, cut-off fix, pause fix |
+| Track Owl | 1.25 to 1.26 | 2.42 to 2.43 | languages, cut-off fix, pause fix, km/h |
+| Sport Owl | 1.19 to 1.20 | 2.41 to 2.42 | languages, cut-off fix, pause fix |
+| xDrive Owl | 1.21 to 1.22 | 2.41 to 2.42 | languages, cut-off fix, pause fix, whole safety line on the confirm page |
+| Dyno Owl | - | 2.42 to 2.43 | languages, cut-off fix, pause fix |
+| Launch Owl | 1.15 to 1.16 | - | languages, pause fix, no ENET cable asked for |
+| Exhaust Owl | 1.13 to 1.14 | - | languages, pause fix |
+
+Drawing program build 3. Link program build 3 (it reads the same pause marker).
+
+- **The apps in Turkish and Russian.** Every app now exists three times: English, Turkish, Russian. They are separate
+  builds without a language setting. Name, menu slot and version are the same in each language, so a car has one language
+  at a time. The usual technical terms, BMW's short unit names and BMW's fault descriptions stay English. The Russian has
+  not been read by a native speaker yet: corrections are welcome.
+- **The installer and the documents in three languages.** The installer installs the apps in the language its page is
+  shown in, and shows apps on the car that are in another language as a change.
+- **Fix: lines on full-screen pages were cut off.** On the car, a line ended after its first middle dot or degree sign, for
+  example "Gear 3 ·" on Dyno Owl's result page. The cause is most likely that the head unit's text function stops at such a
+  sign in a pattern; no pattern contains one any more. Seen on the car as a fault, not yet as a fix.
+- **Fix: the pause after repeated restarts did not work in v2.42.** The hardened check of the marker file refused the head
+  unit's own files, because the system there reports two names for every file in that folder. The apps ran as if there
+  were no pause. Found in the emulator, where the pause now works again; not measured on the car.
+- **xDrive Owl:** the page that confirms rear-wheel drive showed only the beginning of its safety line. It now shows all of it,
+  and the result line below has the full width.
+- **Three small corrections in English:** Health Owl names the key NEXT as it is written on the key, Track Owl (full screen)
+  says km/h, and Launch Owl no longer asks for the ENET cable.
+
 ## v2.42 — 2026-12-28 · installed and running on the car
 
 **Install all apps together.** Two hardening changes after a security review of the last build. Nothing new to see or use.
@@ -33,8 +67,10 @@ Link program build 2. Drawing program unchanged (build 2).
   temperature now reads.
 - **The pause marker cannot be redirected.** The small file in which the apps tell each other "paused" is no longer read or
   written through a link, or when the file has a second name. If it looks wrong, the apps behave as if there were no pause.
+  **Correction:** this check also refused the head unit's own files, so the pause did not work in this version (seen in the
+  emulator, not measured on the car). Fixed in v2.43.
 
-## v2.41 — 2026-12-27 · tested on the car (clearing faults; the pause has never been needed)
+## v2.41 — 2026-12-27 · tested on the car (a clear request reached the unit, which refused it; the pause has never been needed)
 
 **Install all apps together.** Every app changed, because all of them learned the pause and carry the new link program.
 
@@ -48,6 +84,7 @@ Link program build 2. Drawing program unchanged (build 2).
 | Dyno Owl | - | 2.40 to 2.41 | pause |
 | Launch Owl | 1.13 to 1.14 | - | pause, reader fix |
 | Exhaust Owl | 1.11 to 1.12 | - | pause, reader fix |
+
 Drawing program build 2 (new Health Owl pages). The link program has its own build number now: 1.
 
 - **Health Owl: clear faults**, in both versions. One unit, or all units that showed faults in a full scan. The request

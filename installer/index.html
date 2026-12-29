@@ -68,8 +68,11 @@ input.slot.changed { border-color: var(--accent); color: var(--accent); } input.
 .seg button { border: 0; padding: 5px 12px; font-size: 13px; background: transparent; color: var(--faint); }
 .seg button[aria-pressed=true] { background: var(--raise); color: var(--fg); }
 .seg button.rm[aria-pressed=true] { background: var(--bad); color: #14100a; }
+.lang { margin-left: auto; } .lang button { text-transform: none; }
 .fixed { font: 600 13px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--info); padding: 5px 0; }
 @media (max-width: 700px) { .cols { display: none; } .app { grid-template-columns: 22px minmax(0, 1fr) 74px; } .app .desc, .app .tags { grid-column: 2 / -1; justify-content: flex-start; } .have, .copy { grid-template-columns: minmax(0, 1fr) 74px; } .have .desc, .have .tags, .copy .desc, .copy .tags { grid-column: 1 / -1; justify-content: flex-start; } }
+/* longer words in the other languages: let the marks and buttons wrap instead of squeezing the description */
+@media (min-width: 701px) { html:not([lang=en]) .app { grid-template-columns: 22px minmax(0, 190px) 74px minmax(0, 1fr) fit-content(250px); } html:not([lang=en]) .have:not(.copy) { grid-template-columns: minmax(0, 200px) 74px minmax(0, 1fr) fit-content(310px); } }
 .warn { margin-top: 14px; padding: 10px 14px; border-left: 3px solid var(--bad); background: var(--panel); white-space: pre-wrap; }
 .plan { margin-top: 14px; padding: 14px; border: 1px solid var(--line); background: var(--panel); }
 .plan.ask { border-color: var(--accent); }
@@ -79,100 +82,1130 @@ input.slot.changed { border-color: var(--accent); color: var(--accent); } input.
 .logcol { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); background: var(--panel); }
 .loghead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .loghead span { font: 600 14px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.loghead small { display: block; color: var(--dim); font-size: 12px; }
 pre#log { margin: 0; padding: 12px; font: 12.5px/1.5 var(--mono); color: #c3cad2; overflow: auto; white-space: pre-wrap; word-break: break-word; min-height: 240px; flex: 1; }
 pre#log .e { color: var(--bad); } pre#log .g { color: var(--ok); } pre#log .h { color: var(--fg); }
 a { color: var(--info); }
 </style>
 </head>
 <body>
-<div class="top"><a class="brand" href="https://ddsperf.com" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 785.30 212.30" height="44" role="img" aria-label="DDS Performance"><svg x="0.00" y="0.00" width="785.30" height="212.30" viewBox="7.3 193.9 785.3 212.3"><g fill="#FFC20E" fill-rule="evenodd"><path d="M82.5 316.1L81.1 315.1L77.7 313.3L68.7 309.4L61.6 307L48.3 303.2L43.1 301.3L37.6 298.6L34.7 296.6L32.6 294.8L30.7 292.8L29 290.6L27.5 288.1L26.8 285.9L26.3 283L25.9 274.1L25.2 266L24.1 260.9L23.6 259.9L23.1 259.9L22.6 261L22 263L21.1 269L20.7 274.8L20.8 280.5L21.3 289.3L21.9 292.8L23 295.8L24.1 297.3L25.2 298.5L27.5 300.3L36.9 307L40 308.7L43.1 309.9L47.1 310.8L58.7 312.7L77.5 316.4L81.8 316.8L82.7 316.6L82.5 316.1Z M309.4 309.5L314.3 309.1L318.5 308.1L322.7 306.2L326.8 303.6L330.5 300.6L334.8 296L338.5 290.9L341.4 286L355.4 248.4L356.1 245.4L356.3 243L355.9 240.3L355.3 237.8L354.1 235.3L352.9 233.3L351 231.1L349.3 229.7L347.1 228.4L345.2 227.7L342.9 227.3L315.8 227.3L284.4 309.5L309.4 309.5Z M269.1 209.6L347.6 210.7L381.5 211.5L382 211.8L382.9 213.1L383.4 213.4L386.2 214.3L393.4 215.7L395.6 216.6L397.1 217.5L400 219.7L402.4 222.1L404.3 224.6L406 227.5L407.1 230.3L407.8 233.1L408.1 236L408.3 241.2L405.5 251.7L402.6 260.2L393.4 284.3L391.3 288.7L389.3 291.9L385 297.1L382.2 299.9L379.7 302.1L374.8 305.8L366.2 310.9L359.1 314.6L351.8 317.6L344.4 319.9L335.6 322.1L330.1 323.1L324.5 323.7L305.6 324.4L279.8 324.5L224.5 323.9L269.1 209.6Z M712.7 258L725.9 258.9L744.5 259.4L750.6 260L755.8 261.2L761.3 263.2L767.6 266.1L768.9 267L769.9 267.9L770.8 269.4L771.4 271.7L771.9 274.8L772.2 277.9L772 283.4L771.5 286.9L770.7 289.8L769.5 293.1L768.3 295.8L765.5 300.3L763.7 302.7L761.4 305.4L756.4 309.9L753.5 312.1L749.8 314.4L746.5 316.1L743.1 317.6L737.5 319.6L731.2 321.4L725.9 322.6L721 323.4L715.1 323.9L693.2 324.1L631.4 323.9L637.2 310.3L695.3 310.4L698.5 310L701 309.3L703.9 307.9L706.4 306.3L709 304.2L712.1 301.4L714.5 298.9L716.6 296.3L718.5 293.4L719.9 290.5L720.9 287.8L721.5 285.2L721.7 283L721.6 280.5L721 278.3L720.1 276.7L718.8 275.3L717.2 274.3L715.1 273.5L687.2 273.6L683.3 273.3L680 272.7L674.6 271.1L669.5 268.8L664.2 265.6L658.5 261.5L658.2 258.4L658.1 255.4L658.5 250.5L659.5 245.7L661.4 239.9L664.2 234.1L667.4 229.3L671.2 224.9L675.5 221L680.5 217.5L683.8 215.7L686.6 214.4L692.6 212.5L696.7 211.8L699.6 211.4L702.9 211.3L706.9 211.5L792.2 211.5L788.3 225.1L737.8 225L735.6 225.3L733.6 225.8L731.9 226.4L729.7 227.5L725.3 230.8L718.3 237.4L714.8 241.4L712.8 244.4L711.2 248L710.7 249.9L710.6 251.7L710.7 253.6L711.1 255.3L711.8 256.8L712.7 258Z M518.6 310.4L529.9 304.4L535.5 300.7L537.8 298.8L539.9 296.6L541.8 294L543.1 291.4L544 288.6L559.7 250.1L561.6 241.8L561.8 240.1L561.6 237.9L561.1 236.2L560.4 234.7L559 232.9L556.8 230.7L554.7 229.1L552.8 228.1L551.1 227.5L549.2 227.2L521.3 227.3L488.2 310.4L518.6 310.4Z M474.4 209.6L549.5 210.6L586.8 211.5L587.4 211.8L588.7 213.4L600.1 217L602.9 218.2L605.2 219.5L607.5 221.5L609.3 223.8L611 227L612.2 230.4L613.1 234.2L613.5 238L613.6 241.8L613.3 246L611.8 253L610.5 257.1L609 261.1L607 265.8L603.1 274L598.3 286.3L596.8 289.3L594.9 292.4L591 297.2L585.6 302.2L579 307.2L571.9 311.5L566 314.3L559 317L549.9 319.8L539.7 322.3L533.5 323.3L528.4 323.8L506.9 324.5L485.2 324.5L431.8 323.9L474.4 209.6Z M143.1 405.3L142.3 401.4L140.9 397.5L138.9 394L136.7 391.5L134.3 389.7L131.4 388.5L128.5 388L124.5 387.8L119.9 388.2L116.8 388.9L113.7 390.3L111.2 392.1L108.5 394.9L106.5 398.1L105.1 401.7L104.3 405.6L106.1 403.4L108.6 400.9L110.7 399.1L113.6 397.2L116.7 395.6L119.5 394.5L122 393.9L124.7 393.6L127.5 393.8L129.5 394.1L132 395L134.3 396.2L135.9 397.4L138.3 399.6L143.1 405.3Z M56 405.3L56.8 401.4L58.2 397.5L60 394.2L62.3 391.5L64.6 389.8L67.6 388.5L70.5 388L74.5 387.8L79.2 388.2L82 388.8L85 390L87.9 392.1L90.3 394.6L92.5 398.1L94 401.7L94.8 405.6L92.9 403.4L90.5 400.9L88.3 399.1L85.5 397.2L82.3 395.6L79.6 394.5L77.1 393.9L74.3 393.6L71.5 393.8L69.5 394.1L67.1 395L64.8 396.2L63 397.5L60.8 399.6L56 405.3Z M167.7 302.7L163.9 305L159.5 307.2L154.7 309.2L148.9 311L143 312.4L137.4 313.5L118.2 316.1L129.5 311.7L139.6 307.9L159.6 301.6L163.3 299.8L166.2 297.6L168.4 294.7L170.2 290.9L175.1 274L175.7 271.1L176.1 267.9L176.1 257.9L176.6 259.6L177.2 263.8L178.2 273.1L178.3 279.3L177.8 284.8L176.8 288.4L174.9 292.4L172.3 296.5L167.7 302.7Z M159.2 281.4L159 284L158.4 286.6L157.4 289.1L156.1 291.4L154.5 293.5L152.5 295.3L150.3 296.8L147.9 298L145.3 298.8L142.7 299.2L140 299.2L137.4 298.8L134.8 298L132.4 296.8L130.2 295.3L128.3 293.5L126.6 291.4L125.3 289.1L124.3 286.6L123.7 284L123.5 281.4L123.7 278.7L124.3 276.1L125.3 273.6L126.6 271.3L128.3 269.2L130.2 267.4L132.4 265.9L134.8 264.8L137.4 264L140 263.6L142.7 263.6L145.3 264L147.9 264.8L150.3 265.9L152.5 267.4L154.5 269.2L156.1 271.3L157.4 273.6L158.4 276.1L159 278.7L159.2 281.4Z M149.2 281.4L149 283.1L148.5 284.8L147.5 286.3L146.3 287.5L144.8 288.5L143.1 289.1L141.4 289.3L139.6 289.1L138 288.5L136.5 287.5L135.2 286.3L134.3 284.8L133.7 283.1L133.5 281.4L133.7 279.6L134.3 278L135.2 276.5L136.5 275.2L138 274.3L139.6 273.7L141.4 273.5L143.1 273.7L144.8 274.3L146.3 275.2L147.5 276.5L148.5 278L149 279.6L149.2 281.4Z M100.5 281.4L94 268.9L90 259.8L88.1 256.3L86.4 254L84.5 252L81.9 249.9L79.1 247.9L69.7 241.6L66.5 239.7L62.4 237.6L59 236.4L54.4 235.4L50 234.9L36.5 234.7L33.1 234.2L32.1 234.3L31.8 234.6L31.8 235.1L32.6 236L36 238.5L43.8 240.4L49 241.9L53.7 243.8L58.3 246.1L63.6 249.4L68.7 253L73.8 257.1L77.2 260.4L81.2 264.6L85.3 269.8L89 275.2L91.8 279.9L94.4 285.1L96.5 290.6L98 296.2L98.6 300.2L99.9 295L101.6 289.8L103.5 285.2L106.2 279.6L109.4 274.3L112.5 269.9L116.2 265.4L119.7 261.8L124 257.9L128.8 254L133.8 250.4L138.3 247.5L142.7 245.1L146.6 243.3L160.1 237.7L166.4 234.8L159.3 234.4L154 234.6L147.8 235.4L142.4 236.8L138.9 238.2L135.6 239.9L118.1 251L115.3 253.1L112.6 255.7L110.7 258L108.4 261.5L106.4 265.2L104.3 270L102.3 275.6L100.5 281.4Z M65.4 281.4L65.2 283.1L64.7 284.7L63.8 286.2L62.6 287.5L61.1 288.4L59.5 289.1L57.8 289.4L56.1 289.3L54.4 288.8L52.9 288L51.6 286.9L50.5 285.5L49.8 283.9L49.5 282.3L49.5 280.5L49.8 278.8L50.5 277.3L51.6 275.9L52.9 274.8L54.4 273.9L56.1 273.5L57.8 273.4L59.5 273.7L61.1 274.3L62.6 275.3L63.8 276.5L64.7 278L65.2 279.7L65.4 281.4Z M75 281.4L74.8 284L74.2 286.6L73.2 289L71.9 291.3L70.3 293.3L68.4 295.1L66.2 296.6L63.8 297.7L61.3 298.5L58.7 298.9L56.1 298.9L53.5 298.5L51 297.7L48.6 296.6L46.5 295.1L44.5 293.3L42.9 291.3L41.6 289L40.6 286.6L40 284L39.8 281.4L40 278.8L40.6 276.2L41.6 273.8L42.9 271.5L44.5 269.4L46.5 267.6L48.6 266.2L51 265L53.5 264.3L56.1 263.9L58.7 263.9L61.3 264.3L63.8 265L66.2 266.2L68.4 267.6L70.3 269.4L71.9 271.5L73.2 273.8L74.2 276.2L74.8 278.8L75 281.4Z M156.7 217.3L163.7 213.3L170 210.6L173.2 209.7L176 209.1L178.7 208.8L181.1 208.8L183.4 209.1L185.8 209.7L187.7 210.4L189.7 211.5L190.9 213L192.1 215L192.8 217.2L192.9 219.4L192.3 222.7L190.5 227L187.9 231.4L182.2 239.9L180.8 242.4L180 244.5L181.7 234.9L181.9 232.2L181.9 229.4L181.6 227.2L180.9 225L179.8 222.9L178.6 221.3L177.1 219.8L175.2 218.5L173.2 217.6L171.2 217.1L166.4 216.8L156.7 217.3Z M17.3 242.5L14.4 239.1L11.8 234.6L9.6 229.3L8.2 224L7.8 219.9L8.2 215.8L8.7 214.2L9.4 212.3L10.4 210.8L11.3 209.7L15.3 209.5L19.6 209.7L23.6 210.3L27.5 211.1L31.5 212.3L35.3 213.7L39 215.4L42.4 217.3L39.2 217.8L31.3 218.3L27.5 218.9L25.5 219.5L23.7 220.3L21.2 222L20.3 223.1L19.4 224.6L18.6 226.4L18 228.9L17.4 234.4L17.3 242.5Z M104.1 329.7L106.1 326.6L107.3 323.6L107.7 320.8L107.5 318.2L106.3 315.6L104.7 313.5L103 312L101.3 310.8L100.5 310.3L99.5 310.3L97.5 311.7L95.9 313.2L94.4 314.9L93.3 316.8L92.7 318.3L92.3 320.3L92.4 322.7L92.8 324.8L93.6 327.3L94.8 329.7L99.5 347.1L104.1 329.7Z M166.1 339.4L162.9 345.8L158.6 352.8L154.1 358.8L149.1 364.5L143.6 369.8L137.9 374.4L131 379.2L124 383.3L132.3 379.6L139 376L143.8 373.1L148.1 370.3L152.6 366.8L156.2 363.8L159.8 360.3L162.9 356.8L166.3 352.3L168.3 349.1L172 342.2L174 338.1L175.1 335.4L176 328.7L176.6 328.1L177.1 327.9L177.3 328.1L177.9 329.7L177.9 336.8L178.3 340.4L178.6 341.1L179 341.2L180.1 340L181.4 337.7L183.3 333.4L186.1 325.8L187.5 319.8L188.3 313.1L188.3 306.7L188 303.2L187.5 300.3L186.5 296.7L185.3 293.9L184.8 292.9L183.8 292.9L181.8 318.1L179.9 318.1L179 315.4L177.8 313.2L176.4 311.4L174.5 309.5L172.9 314.9L170.9 326.4L169.9 330.6L168.3 335.4L166.1 339.4Z M32.9 339.4L36.2 345.8L40.4 352.8L45 358.8L50 364.5L55.5 369.8L61.1 374.4L68 379.2L75.1 383.3L66.7 379.6L60.9 376.5L55.2 373.1L51.4 370.6L46.4 366.8L42 363L38.9 359.9L36.2 356.8L32.8 352.3L30.3 348.2L26.9 342L25 338.1L23.9 335.4L23.1 328.7L22.5 328.1L22 327.9L21.7 328.2L21.1 329.8L21.1 337.1L20.8 340.4L20.5 341.1L20.2 341.2L19.7 341L19.1 340.2L16.6 335.3L13.2 326.4L11.8 321.2L10.9 315.1L10.7 308.8L11.1 302.7L12.4 297.2L14.3 292.9L14.5 299.7L15.1 306L15.9 311.5L17.3 318.1L19.2 318.1L20 315.6L21.3 313.2L22.7 311.3L24.6 309.5L26.1 314.6L28.3 326.9L29.2 330.9L30.9 335.7L32.9 339.4Z M143.9 213.5L139.1 211.3L132.9 208.8L126.6 206.8L121.8 205.5L116.2 204.3L110.7 203.5L105.8 203L99.6 202.8L93.4 203L88.5 203.5L83 204.3L77.4 205.5L72.5 206.8L66.3 208.8L61.4 210.7L55.2 213.5L58.1 209.6L62 205.8L66.8 202.5L71.7 200L77.9 197.7L84.4 195.9L91.3 194.8L98 194.4L104.6 194.6L112.3 195.7L120.4 197.7L127.8 200.3L133.4 203.1L137.8 206.3L141.4 209.8L143.9 213.5Z"/><g transform="translate(201.9 372.6) scale(0.91577) translate(-201.9 -372.6)"><path d="M232.2 358.8L234.9 357.8L235.9 357.1L236.9 356.1L237.5 355.1L238 353.8L238.1 351L229.1 351A1 1 0 0 0 228.3 351.5L225.3 357.3A1 1 0 0 0 226.1 358.8L232.2 358.8Z M249.7 347.1L251.6 347.5L252.5 347.9L253.1 348.6L253.8 350.4L253.8 352.6L253.1 354.9L251.8 357L250.1 358.8L247.7 360.3L244 361.7L239.9 362.5L237.3 362.6L222.5 362.6L216.8 372.6L201.9 372.6L216.8 347.1L249.7 347.1Z M284.4 349.8L305.9 349.8L307.2 347.1L272.9 347.1L258.9 372.6L294.1 372.6L296.2 368.4L274.8 368.4L279.1 360.7L296.2 360.7L297.6 357.8L280 357.8L284.4 349.8Z M350.6 360.7L356.2 357.8L358.4 356.1L360.2 354.1L361.4 351.9L361.9 350L361.4 348.6L360.2 347.7L358.2 347.1L321.6 347.1L309.4 372.6L323.2 372.6L333.1 351.9L334.5 350.3L336.2 349.6L338.1 349.2L341.3 349L343.8 349.1L344.9 349.6L345.6 350.2L346.3 351.1L346.7 352.4L346.7 353.4L346.3 354.3L344.6 355.9L341.7 357.4L335.9 359.6L334.9 360.1L334.5 360.6L340 372.6L356.2 372.6L350.6 360.7Z M410.8 351L412.8 347.1L379.8 347.1L366.6 372.6L381.4 372.6L386.8 362L404.7 362L406.5 358.4L389.4 358.4L393.2 351L410.8 351Z M437.1 347.1L434.8 347.3L432.8 347.8L430.7 348.5L429.1 349.4L425.9 352L422.4 356.3L420.2 359.5L418.7 362L417.7 364.2L417.2 366L417.1 367.6L417.4 369.1L418.3 370.4L419.5 371.3L421.5 372.1L424.1 372.6L449.4 372.6L451.8 372.2L454 371.7L456.2 370.8L459.6 368.7L462.4 366.1L464 364L465 362.3L466.1 360L466.9 357.8L467.4 355.3L467.5 353.1L467.3 351.3L466.7 349.8L466.1 348.9L464.9 347.9L463.2 347.3L461.4 347.1L437.1 347.1Z M443.5 351L441.6 351.6L439.8 352.7L432.5 365.8L432.7 367.3L433.1 367.9L433.8 368.4L442.4 368.4L443.8 367.5L444.7 366.4L452.2 352.9L452.3 352.2L451.9 351.4L450.9 351L443.5 351Z M497.8 352.7L498.9 350.9L500.3 349.9L502.2 349.3L505 349.1L507.7 349L509.4 349.3L510.7 350.2L511.6 351.6L511.9 352.7L511.7 353.7L511.1 354.6L510.1 355.6L507.4 357.1L500.8 359.6L499.9 360.1L499.6 360.6L505.1 372.6L521.3 372.6L515.7 360.7L519.8 358.7L522.4 357.1L524.4 355.1L526.1 352.7L526.9 350.5L526.9 349.6L526.6 348.9L526.1 348.2L525.3 347.7L523.3 347.1L486.7 347.1L474.4 372.6L488.3 372.6L497.8 352.7Z M582.5 352.9L584.1 350.9L585.4 349.7L586.6 348.9L587.7 348.7L589.3 349L590.7 349.8L591.7 351.1L592.1 352.4L591.7 354L591.1 354.9L582.5 372.6L596.5 372.6L604.6 355.9L605.1 354.2L605.3 352.3L604.9 350.4L604 348.9L602.3 347.1L546.1 347.1L532.6 372.6L548.1 372.6L558 352.2L559 350.8L560.4 349.7L561.6 349L563.1 348.7L565 349L566.6 349.8L567.4 350.9L567.5 352.3L557.8 372.6L572.9 372.6L582.5 352.9Z M623.6 353.2L625.3 350.9L627.1 349.4L629.8 348L632.5 347.2L662.4 347.1L664.2 348.2L665.8 349.7L666.8 351.4L667.1 353.5L666.9 355L666.3 357L658.5 372.6L643.3 372.6L649.3 360.7L635.4 360.7L629.4 372.6L613.9 372.6L623.6 353.2Z M639.1 353.2L639.7 352.2L640.8 351.1L641.6 350.6L642.8 350.2L651.9 350.2L652.8 350.6L653.2 351.4L653 352.7L650.7 357.1L637.2 357.1L639.1 353.2Z M701.4 353.2L702.6 351.8L703.9 351L713.9 351L714 351.8L713.9 353.4L713.5 354.5L703.1 372.6L718.8 372.6L728.4 354.9L728.2 352.4L727.8 351.1L727.2 350.1L725.5 348.5L722.7 347.1L690.4 347.1L674.7 372.6L689.5 372.6L701.4 353.2Z"/><path d="M749.70 347.80L747.60 348.50L746.00 349.40L742.80 352.00L739.30 356.30L737.10 359.50L735.60 362.00L734.60 364.20L734.10 366.00L734.00 367.60L734.30 369.10L735.20 370.40L736.40 371.30L738.40 372.10L741.00 372.60L766.30 372.60L768.70 372.20L770.90 371.70L773.10 370.80L776.50 368.70L779.30 366.10L780.60 364.40L762.71 364.40L761.60 366.40L760.70 367.50L759.30 368.40L750.70 368.40L750.00 367.90L749.60 367.30L749.40 365.80L756.70 352.70L758.50 351.60L760.40 351.00L767.80 351.00L768.80 351.40L769.20 352.20L769.10 352.90L767.71 355.40L784.28 355.40L784.30 355.30L784.40 353.10L784.20 351.30L783.60 349.80L783.00 348.90L781.80 347.90L780.10 347.30L778.30 347.10L754.00 347.10L751.70 347.30Z"/><path transform="translate(528.70 0)" d="M284.4 349.8L305.9 349.8L307.2 347.1L272.9 347.1L258.9 372.6L294.1 372.6L296.2 368.4L274.8 368.4L279.1 360.7L296.2 360.7L297.6 357.8L280 357.8L284.4 349.8Z"/></g></g></svg></svg></a><h1>OwlDrive Installer</h1><span>iDrive apps for BMW NBT Evo, built for Bosch MG1 engine control units</span><span class="demo" id="demo" hidden>Demo &middot; simulated head unit</span></div>
+<div class="top"><a class="brand" href="https://ddsperf.com" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 785.30 212.30" height="44" role="img" aria-label="DDS Performance"><svg x="0.00" y="0.00" width="785.30" height="212.30" viewBox="7.3 193.9 785.3 212.3"><g fill="#FFC20E" fill-rule="evenodd"><path d="M82.5 316.1L81.1 315.1L77.7 313.3L68.7 309.4L61.6 307L48.3 303.2L43.1 301.3L37.6 298.6L34.7 296.6L32.6 294.8L30.7 292.8L29 290.6L27.5 288.1L26.8 285.9L26.3 283L25.9 274.1L25.2 266L24.1 260.9L23.6 259.9L23.1 259.9L22.6 261L22 263L21.1 269L20.7 274.8L20.8 280.5L21.3 289.3L21.9 292.8L23 295.8L24.1 297.3L25.2 298.5L27.5 300.3L36.9 307L40 308.7L43.1 309.9L47.1 310.8L58.7 312.7L77.5 316.4L81.8 316.8L82.7 316.6L82.5 316.1Z M309.4 309.5L314.3 309.1L318.5 308.1L322.7 306.2L326.8 303.6L330.5 300.6L334.8 296L338.5 290.9L341.4 286L355.4 248.4L356.1 245.4L356.3 243L355.9 240.3L355.3 237.8L354.1 235.3L352.9 233.3L351 231.1L349.3 229.7L347.1 228.4L345.2 227.7L342.9 227.3L315.8 227.3L284.4 309.5L309.4 309.5Z M269.1 209.6L347.6 210.7L381.5 211.5L382 211.8L382.9 213.1L383.4 213.4L386.2 214.3L393.4 215.7L395.6 216.6L397.1 217.5L400 219.7L402.4 222.1L404.3 224.6L406 227.5L407.1 230.3L407.8 233.1L408.1 236L408.3 241.2L405.5 251.7L402.6 260.2L393.4 284.3L391.3 288.7L389.3 291.9L385 297.1L382.2 299.9L379.7 302.1L374.8 305.8L366.2 310.9L359.1 314.6L351.8 317.6L344.4 319.9L335.6 322.1L330.1 323.1L324.5 323.7L305.6 324.4L279.8 324.5L224.5 323.9L269.1 209.6Z M712.7 258L725.9 258.9L744.5 259.4L750.6 260L755.8 261.2L761.3 263.2L767.6 266.1L768.9 267L769.9 267.9L770.8 269.4L771.4 271.7L771.9 274.8L772.2 277.9L772 283.4L771.5 286.9L770.7 289.8L769.5 293.1L768.3 295.8L765.5 300.3L763.7 302.7L761.4 305.4L756.4 309.9L753.5 312.1L749.8 314.4L746.5 316.1L743.1 317.6L737.5 319.6L731.2 321.4L725.9 322.6L721 323.4L715.1 323.9L693.2 324.1L631.4 323.9L637.2 310.3L695.3 310.4L698.5 310L701 309.3L703.9 307.9L706.4 306.3L709 304.2L712.1 301.4L714.5 298.9L716.6 296.3L718.5 293.4L719.9 290.5L720.9 287.8L721.5 285.2L721.7 283L721.6 280.5L721 278.3L720.1 276.7L718.8 275.3L717.2 274.3L715.1 273.5L687.2 273.6L683.3 273.3L680 272.7L674.6 271.1L669.5 268.8L664.2 265.6L658.5 261.5L658.2 258.4L658.1 255.4L658.5 250.5L659.5 245.7L661.4 239.9L664.2 234.1L667.4 229.3L671.2 224.9L675.5 221L680.5 217.5L683.8 215.7L686.6 214.4L692.6 212.5L696.7 211.8L699.6 211.4L702.9 211.3L706.9 211.5L792.2 211.5L788.3 225.1L737.8 225L735.6 225.3L733.6 225.8L731.9 226.4L729.7 227.5L725.3 230.8L718.3 237.4L714.8 241.4L712.8 244.4L711.2 248L710.7 249.9L710.6 251.7L710.7 253.6L711.1 255.3L711.8 256.8L712.7 258Z M518.6 310.4L529.9 304.4L535.5 300.7L537.8 298.8L539.9 296.6L541.8 294L543.1 291.4L544 288.6L559.7 250.1L561.6 241.8L561.8 240.1L561.6 237.9L561.1 236.2L560.4 234.7L559 232.9L556.8 230.7L554.7 229.1L552.8 228.1L551.1 227.5L549.2 227.2L521.3 227.3L488.2 310.4L518.6 310.4Z M474.4 209.6L549.5 210.6L586.8 211.5L587.4 211.8L588.7 213.4L600.1 217L602.9 218.2L605.2 219.5L607.5 221.5L609.3 223.8L611 227L612.2 230.4L613.1 234.2L613.5 238L613.6 241.8L613.3 246L611.8 253L610.5 257.1L609 261.1L607 265.8L603.1 274L598.3 286.3L596.8 289.3L594.9 292.4L591 297.2L585.6 302.2L579 307.2L571.9 311.5L566 314.3L559 317L549.9 319.8L539.7 322.3L533.5 323.3L528.4 323.8L506.9 324.5L485.2 324.5L431.8 323.9L474.4 209.6Z M143.1 405.3L142.3 401.4L140.9 397.5L138.9 394L136.7 391.5L134.3 389.7L131.4 388.5L128.5 388L124.5 387.8L119.9 388.2L116.8 388.9L113.7 390.3L111.2 392.1L108.5 394.9L106.5 398.1L105.1 401.7L104.3 405.6L106.1 403.4L108.6 400.9L110.7 399.1L113.6 397.2L116.7 395.6L119.5 394.5L122 393.9L124.7 393.6L127.5 393.8L129.5 394.1L132 395L134.3 396.2L135.9 397.4L138.3 399.6L143.1 405.3Z M56 405.3L56.8 401.4L58.2 397.5L60 394.2L62.3 391.5L64.6 389.8L67.6 388.5L70.5 388L74.5 387.8L79.2 388.2L82 388.8L85 390L87.9 392.1L90.3 394.6L92.5 398.1L94 401.7L94.8 405.6L92.9 403.4L90.5 400.9L88.3 399.1L85.5 397.2L82.3 395.6L79.6 394.5L77.1 393.9L74.3 393.6L71.5 393.8L69.5 394.1L67.1 395L64.8 396.2L63 397.5L60.8 399.6L56 405.3Z M167.7 302.7L163.9 305L159.5 307.2L154.7 309.2L148.9 311L143 312.4L137.4 313.5L118.2 316.1L129.5 311.7L139.6 307.9L159.6 301.6L163.3 299.8L166.2 297.6L168.4 294.7L170.2 290.9L175.1 274L175.7 271.1L176.1 267.9L176.1 257.9L176.6 259.6L177.2 263.8L178.2 273.1L178.3 279.3L177.8 284.8L176.8 288.4L174.9 292.4L172.3 296.5L167.7 302.7Z M159.2 281.4L159 284L158.4 286.6L157.4 289.1L156.1 291.4L154.5 293.5L152.5 295.3L150.3 296.8L147.9 298L145.3 298.8L142.7 299.2L140 299.2L137.4 298.8L134.8 298L132.4 296.8L130.2 295.3L128.3 293.5L126.6 291.4L125.3 289.1L124.3 286.6L123.7 284L123.5 281.4L123.7 278.7L124.3 276.1L125.3 273.6L126.6 271.3L128.3 269.2L130.2 267.4L132.4 265.9L134.8 264.8L137.4 264L140 263.6L142.7 263.6L145.3 264L147.9 264.8L150.3 265.9L152.5 267.4L154.5 269.2L156.1 271.3L157.4 273.6L158.4 276.1L159 278.7L159.2 281.4Z M149.2 281.4L149 283.1L148.5 284.8L147.5 286.3L146.3 287.5L144.8 288.5L143.1 289.1L141.4 289.3L139.6 289.1L138 288.5L136.5 287.5L135.2 286.3L134.3 284.8L133.7 283.1L133.5 281.4L133.7 279.6L134.3 278L135.2 276.5L136.5 275.2L138 274.3L139.6 273.7L141.4 273.5L143.1 273.7L144.8 274.3L146.3 275.2L147.5 276.5L148.5 278L149 279.6L149.2 281.4Z M100.5 281.4L94 268.9L90 259.8L88.1 256.3L86.4 254L84.5 252L81.9 249.9L79.1 247.9L69.7 241.6L66.5 239.7L62.4 237.6L59 236.4L54.4 235.4L50 234.9L36.5 234.7L33.1 234.2L32.1 234.3L31.8 234.6L31.8 235.1L32.6 236L36 238.5L43.8 240.4L49 241.9L53.7 243.8L58.3 246.1L63.6 249.4L68.7 253L73.8 257.1L77.2 260.4L81.2 264.6L85.3 269.8L89 275.2L91.8 279.9L94.4 285.1L96.5 290.6L98 296.2L98.6 300.2L99.9 295L101.6 289.8L103.5 285.2L106.2 279.6L109.4 274.3L112.5 269.9L116.2 265.4L119.7 261.8L124 257.9L128.8 254L133.8 250.4L138.3 247.5L142.7 245.1L146.6 243.3L160.1 237.7L166.4 234.8L159.3 234.4L154 234.6L147.8 235.4L142.4 236.8L138.9 238.2L135.6 239.9L118.1 251L115.3 253.1L112.6 255.7L110.7 258L108.4 261.5L106.4 265.2L104.3 270L102.3 275.6L100.5 281.4Z M65.4 281.4L65.2 283.1L64.7 284.7L63.8 286.2L62.6 287.5L61.1 288.4L59.5 289.1L57.8 289.4L56.1 289.3L54.4 288.8L52.9 288L51.6 286.9L50.5 285.5L49.8 283.9L49.5 282.3L49.5 280.5L49.8 278.8L50.5 277.3L51.6 275.9L52.9 274.8L54.4 273.9L56.1 273.5L57.8 273.4L59.5 273.7L61.1 274.3L62.6 275.3L63.8 276.5L64.7 278L65.2 279.7L65.4 281.4Z M75 281.4L74.8 284L74.2 286.6L73.2 289L71.9 291.3L70.3 293.3L68.4 295.1L66.2 296.6L63.8 297.7L61.3 298.5L58.7 298.9L56.1 298.9L53.5 298.5L51 297.7L48.6 296.6L46.5 295.1L44.5 293.3L42.9 291.3L41.6 289L40.6 286.6L40 284L39.8 281.4L40 278.8L40.6 276.2L41.6 273.8L42.9 271.5L44.5 269.4L46.5 267.6L48.6 266.2L51 265L53.5 264.3L56.1 263.9L58.7 263.9L61.3 264.3L63.8 265L66.2 266.2L68.4 267.6L70.3 269.4L71.9 271.5L73.2 273.8L74.2 276.2L74.8 278.8L75 281.4Z M156.7 217.3L163.7 213.3L170 210.6L173.2 209.7L176 209.1L178.7 208.8L181.1 208.8L183.4 209.1L185.8 209.7L187.7 210.4L189.7 211.5L190.9 213L192.1 215L192.8 217.2L192.9 219.4L192.3 222.7L190.5 227L187.9 231.4L182.2 239.9L180.8 242.4L180 244.5L181.7 234.9L181.9 232.2L181.9 229.4L181.6 227.2L180.9 225L179.8 222.9L178.6 221.3L177.1 219.8L175.2 218.5L173.2 217.6L171.2 217.1L166.4 216.8L156.7 217.3Z M17.3 242.5L14.4 239.1L11.8 234.6L9.6 229.3L8.2 224L7.8 219.9L8.2 215.8L8.7 214.2L9.4 212.3L10.4 210.8L11.3 209.7L15.3 209.5L19.6 209.7L23.6 210.3L27.5 211.1L31.5 212.3L35.3 213.7L39 215.4L42.4 217.3L39.2 217.8L31.3 218.3L27.5 218.9L25.5 219.5L23.7 220.3L21.2 222L20.3 223.1L19.4 224.6L18.6 226.4L18 228.9L17.4 234.4L17.3 242.5Z M104.1 329.7L106.1 326.6L107.3 323.6L107.7 320.8L107.5 318.2L106.3 315.6L104.7 313.5L103 312L101.3 310.8L100.5 310.3L99.5 310.3L97.5 311.7L95.9 313.2L94.4 314.9L93.3 316.8L92.7 318.3L92.3 320.3L92.4 322.7L92.8 324.8L93.6 327.3L94.8 329.7L99.5 347.1L104.1 329.7Z M166.1 339.4L162.9 345.8L158.6 352.8L154.1 358.8L149.1 364.5L143.6 369.8L137.9 374.4L131 379.2L124 383.3L132.3 379.6L139 376L143.8 373.1L148.1 370.3L152.6 366.8L156.2 363.8L159.8 360.3L162.9 356.8L166.3 352.3L168.3 349.1L172 342.2L174 338.1L175.1 335.4L176 328.7L176.6 328.1L177.1 327.9L177.3 328.1L177.9 329.7L177.9 336.8L178.3 340.4L178.6 341.1L179 341.2L180.1 340L181.4 337.7L183.3 333.4L186.1 325.8L187.5 319.8L188.3 313.1L188.3 306.7L188 303.2L187.5 300.3L186.5 296.7L185.3 293.9L184.8 292.9L183.8 292.9L181.8 318.1L179.9 318.1L179 315.4L177.8 313.2L176.4 311.4L174.5 309.5L172.9 314.9L170.9 326.4L169.9 330.6L168.3 335.4L166.1 339.4Z M32.9 339.4L36.2 345.8L40.4 352.8L45 358.8L50 364.5L55.5 369.8L61.1 374.4L68 379.2L75.1 383.3L66.7 379.6L60.9 376.5L55.2 373.1L51.4 370.6L46.4 366.8L42 363L38.9 359.9L36.2 356.8L32.8 352.3L30.3 348.2L26.9 342L25 338.1L23.9 335.4L23.1 328.7L22.5 328.1L22 327.9L21.7 328.2L21.1 329.8L21.1 337.1L20.8 340.4L20.5 341.1L20.2 341.2L19.7 341L19.1 340.2L16.6 335.3L13.2 326.4L11.8 321.2L10.9 315.1L10.7 308.8L11.1 302.7L12.4 297.2L14.3 292.9L14.5 299.7L15.1 306L15.9 311.5L17.3 318.1L19.2 318.1L20 315.6L21.3 313.2L22.7 311.3L24.6 309.5L26.1 314.6L28.3 326.9L29.2 330.9L30.9 335.7L32.9 339.4Z M143.9 213.5L139.1 211.3L132.9 208.8L126.6 206.8L121.8 205.5L116.2 204.3L110.7 203.5L105.8 203L99.6 202.8L93.4 203L88.5 203.5L83 204.3L77.4 205.5L72.5 206.8L66.3 208.8L61.4 210.7L55.2 213.5L58.1 209.6L62 205.8L66.8 202.5L71.7 200L77.9 197.7L84.4 195.9L91.3 194.8L98 194.4L104.6 194.6L112.3 195.7L120.4 197.7L127.8 200.3L133.4 203.1L137.8 206.3L141.4 209.8L143.9 213.5Z"/><g transform="translate(201.9 372.6) scale(0.91577) translate(-201.9 -372.6)"><path d="M232.2 358.8L234.9 357.8L235.9 357.1L236.9 356.1L237.5 355.1L238 353.8L238.1 351L229.1 351A1 1 0 0 0 228.3 351.5L225.3 357.3A1 1 0 0 0 226.1 358.8L232.2 358.8Z M249.7 347.1L251.6 347.5L252.5 347.9L253.1 348.6L253.8 350.4L253.8 352.6L253.1 354.9L251.8 357L250.1 358.8L247.7 360.3L244 361.7L239.9 362.5L237.3 362.6L222.5 362.6L216.8 372.6L201.9 372.6L216.8 347.1L249.7 347.1Z M284.4 349.8L305.9 349.8L307.2 347.1L272.9 347.1L258.9 372.6L294.1 372.6L296.2 368.4L274.8 368.4L279.1 360.7L296.2 360.7L297.6 357.8L280 357.8L284.4 349.8Z M350.6 360.7L356.2 357.8L358.4 356.1L360.2 354.1L361.4 351.9L361.9 350L361.4 348.6L360.2 347.7L358.2 347.1L321.6 347.1L309.4 372.6L323.2 372.6L333.1 351.9L334.5 350.3L336.2 349.6L338.1 349.2L341.3 349L343.8 349.1L344.9 349.6L345.6 350.2L346.3 351.1L346.7 352.4L346.7 353.4L346.3 354.3L344.6 355.9L341.7 357.4L335.9 359.6L334.9 360.1L334.5 360.6L340 372.6L356.2 372.6L350.6 360.7Z M410.8 351L412.8 347.1L379.8 347.1L366.6 372.6L381.4 372.6L386.8 362L404.7 362L406.5 358.4L389.4 358.4L393.2 351L410.8 351Z M437.1 347.1L434.8 347.3L432.8 347.8L430.7 348.5L429.1 349.4L425.9 352L422.4 356.3L420.2 359.5L418.7 362L417.7 364.2L417.2 366L417.1 367.6L417.4 369.1L418.3 370.4L419.5 371.3L421.5 372.1L424.1 372.6L449.4 372.6L451.8 372.2L454 371.7L456.2 370.8L459.6 368.7L462.4 366.1L464 364L465 362.3L466.1 360L466.9 357.8L467.4 355.3L467.5 353.1L467.3 351.3L466.7 349.8L466.1 348.9L464.9 347.9L463.2 347.3L461.4 347.1L437.1 347.1Z M443.5 351L441.6 351.6L439.8 352.7L432.5 365.8L432.7 367.3L433.1 367.9L433.8 368.4L442.4 368.4L443.8 367.5L444.7 366.4L452.2 352.9L452.3 352.2L451.9 351.4L450.9 351L443.5 351Z M497.8 352.7L498.9 350.9L500.3 349.9L502.2 349.3L505 349.1L507.7 349L509.4 349.3L510.7 350.2L511.6 351.6L511.9 352.7L511.7 353.7L511.1 354.6L510.1 355.6L507.4 357.1L500.8 359.6L499.9 360.1L499.6 360.6L505.1 372.6L521.3 372.6L515.7 360.7L519.8 358.7L522.4 357.1L524.4 355.1L526.1 352.7L526.9 350.5L526.9 349.6L526.6 348.9L526.1 348.2L525.3 347.7L523.3 347.1L486.7 347.1L474.4 372.6L488.3 372.6L497.8 352.7Z M582.5 352.9L584.1 350.9L585.4 349.7L586.6 348.9L587.7 348.7L589.3 349L590.7 349.8L591.7 351.1L592.1 352.4L591.7 354L591.1 354.9L582.5 372.6L596.5 372.6L604.6 355.9L605.1 354.2L605.3 352.3L604.9 350.4L604 348.9L602.3 347.1L546.1 347.1L532.6 372.6L548.1 372.6L558 352.2L559 350.8L560.4 349.7L561.6 349L563.1 348.7L565 349L566.6 349.8L567.4 350.9L567.5 352.3L557.8 372.6L572.9 372.6L582.5 352.9Z M623.6 353.2L625.3 350.9L627.1 349.4L629.8 348L632.5 347.2L662.4 347.1L664.2 348.2L665.8 349.7L666.8 351.4L667.1 353.5L666.9 355L666.3 357L658.5 372.6L643.3 372.6L649.3 360.7L635.4 360.7L629.4 372.6L613.9 372.6L623.6 353.2Z M639.1 353.2L639.7 352.2L640.8 351.1L641.6 350.6L642.8 350.2L651.9 350.2L652.8 350.6L653.2 351.4L653 352.7L650.7 357.1L637.2 357.1L639.1 353.2Z M701.4 353.2L702.6 351.8L703.9 351L713.9 351L714 351.8L713.9 353.4L713.5 354.5L703.1 372.6L718.8 372.6L728.4 354.9L728.2 352.4L727.8 351.1L727.2 350.1L725.5 348.5L722.7 347.1L690.4 347.1L674.7 372.6L689.5 372.6L701.4 353.2Z"/><path d="M749.70 347.80L747.60 348.50L746.00 349.40L742.80 352.00L739.30 356.30L737.10 359.50L735.60 362.00L734.60 364.20L734.10 366.00L734.00 367.60L734.30 369.10L735.20 370.40L736.40 371.30L738.40 372.10L741.00 372.60L766.30 372.60L768.70 372.20L770.90 371.70L773.10 370.80L776.50 368.70L779.30 366.10L780.60 364.40L762.71 364.40L761.60 366.40L760.70 367.50L759.30 368.40L750.70 368.40L750.00 367.90L749.60 367.30L749.40 365.80L756.70 352.70L758.50 351.60L760.40 351.00L767.80 351.00L768.80 351.40L769.20 352.20L769.10 352.90L767.71 355.40L784.28 355.40L784.30 355.30L784.40 353.10L784.20 351.30L783.60 349.80L783.00 348.90L781.80 347.90L780.10 347.30L778.30 347.10L754.00 347.10L751.70 347.30Z"/><path transform="translate(528.70 0)" d="M284.4 349.8L305.9 349.8L307.2 347.1L272.9 347.1L258.9 372.6L294.1 372.6L296.2 368.4L274.8 368.4L279.1 360.7L296.2 360.7L297.6 357.8L280 357.8L284.4 349.8Z"/></g></g></svg></svg></a><h1 lang="en">OwlDrive Installer</h1><span data-i18n="page.sub"></span><span class="demo" id="demo" hidden data-i18n="page.demo"></span><div class="seg lang" id="lang" role="group"><button data-lang="en" lang="en">English</button><button data-lang="tr" lang="tr">Türkçe</button><button data-lang="ru" lang="ru">Русский</button></div></div>
 <div class="page">
   <div class="steps">
 
     <section>
-      <h2><b>1</b> Connect to the car</h2>
-      <p>Park the car and wake iDrive. Plug the ENET cable into the OBD port. Enable SSH on the head unit with the <a href="https://ssh.bavarian-aa.uk/" target="_blank" rel="noopener">Bavarian SSH Client</a> (it locks again at every head unit restart). Then check the car; the check only reads.</p>
-      <div class="row"><button class="primary" id="b-check">Check the car</button><span id="adapters" style="color:var(--dim)"></span></div>
-      <details><summary>Connection settings</summary>
+      <h2><b>1</b> <span data-i18n="conn.title"></span></h2>
+      <p data-i18n-html="conn.intro"></p>
+      <div class="row"><button class="primary" id="b-check" data-i18n="conn.check"></button><span id="adapters" style="color:var(--dim)"></span></div>
+      <details><summary data-i18n="conn.settings"></summary>
         <div class="fields">
-          <label class="f">Head unit address<input type="text" id="f-head" autocomplete="off"></label>
-          <label class="f">Network adapter on this computer<select id="f-bind"></select></label>
-          <label class="f">Diagnostic gateway (written into each app)<input type="text" id="f-gateway" autocomplete="off"></label>
-          <label class="f">Head unit password<input type="password" id="f-password" autocomplete="off"></label>
+          <label class="f"><span data-i18n="conn.head"></span><input type="text" id="f-head" autocomplete="off"></label>
+          <label class="f"><span data-i18n="conn.bind"></span><select id="f-bind"></select></label>
+          <label class="f"><span data-i18n="conn.gateway"></span><input type="text" id="f-gateway" autocomplete="off"></label>
+          <label class="f"><span data-i18n="conn.password"></span><input type="password" id="f-password" autocomplete="off"></label>
         </div>
-        <label style="display:flex;gap:10px;align-items:baseline;margin-top:14px;color:var(--dim);cursor:pointer"><input type="checkbox" id="f-other" style="accent-color:var(--accent)"><span>Early beta: also allow a head unit with <b>another known NBT Evo firmware</b> than the one these apps were built and tested on. They are expected to load there, but nobody has tried it yet.</span></label>
+        <label style="display:flex;gap:10px;align-items:baseline;margin-top:14px;color:var(--dim);cursor:pointer"><input type="checkbox" id="f-other" style="accent-color:var(--accent)"><span data-i18n-html="conn.other"></span></label>
       </details>
-      <div class="status" id="st-check">Not checked yet.</div>
+      <div class="status" id="st-check" data-i18n="common.not_checked"></div>
     </section>
 
     <section>
-      <h2><b>&#10003;</b> Will it work on my car?</h2>
-      <p>Asks the car's control units over the ENET cable for every value the apps use and says which apps work. Ignition on. It only reads, needs nothing installed and does not touch the head unit.</p>
-      <div class="row"><button id="b-compat">Check my car</button><button id="b-xtest">xDrive switch test</button><button id="b-xyes" class="primary" hidden>Yes, switch and switch back</button><button id="b-xno" hidden>Cancel</button></div>
+      <h2><b>&#10003;</b> <span data-i18n="compat.title"></span></h2>
+      <p data-i18n="compat.intro"></p>
+      <div class="row"><button id="b-compat" data-i18n="compat.check"></button><button id="b-xtest" data-i18n="compat.xtest"></button><button id="b-xyes" class="primary" hidden data-i18n="compat.xyes"></button><button id="b-xno" hidden data-i18n="common.cancel"></button></div>
       <div id="compat" style="display:grid;gap:6px;margin-top:12px"></div>
-      <div class="status" id="st-compat">Not checked yet.</div>
+      <div class="status" id="st-compat" data-i18n="common.not_checked"></div>
     </section>
 
     <section>
-      <h2><b>2</b> On the head unit now</h2>
-      <p>Every app folder found on the head unit, from this installer or any other. Decide for each one whether it stays. Apps from other installers are left alone unless you choose Remove, and a copy is saved on this computer before one is removed.</p>
+      <h2><b>2</b> <span data-i18n="have.title"></span></h2>
+      <p data-i18n="have.intro"></p>
       <div id="pause"></div>
       <div class="status" id="st-pause" hidden></div>
-      <div id="have"><div class="status">Check the car to see what is installed.</div></div>
+      <div id="have"><div class="status" data-i18n="have.unchecked"></div></div>
       <div class="status" id="st-have" hidden></div>
     </section>
 
     <section>
-      <h2><b>3</b> OwlDrive apps to install</h2>
-      <p>The pilot line uses BMW's own menu pages. The full-screen line draws the whole screen itself; each of its apps falls back to a plain page if the full screen does not appear.</p>
-      <div class="row"><button class="small" data-pick="pilot">Pilot line</button><button class="small" data-pick="fs">Full-screen line</button><button class="small" data-pick="all">Everything</button><button class="small" data-pick="new">Only what is missing or older</button><button class="small" data-pick="none">Nothing</button><span id="count" style="color:var(--dim)"></span></div>
+      <h2><b>3</b> <span data-i18n="apps.title"></span></h2>
+      <p data-i18n="apps.intro"></p>
+      <div class="row"><button class="small" data-pick="pilot" data-i18n="apps.pilot"></button><button class="small" data-pick="fs" data-i18n="apps.fs"></button><button class="small" data-pick="all" data-i18n="apps.all"></button><button class="small" data-pick="new" data-i18n="apps.new"></button><button class="small" data-pick="none" data-i18n="apps.none"></button><span id="count" style="color:var(--dim)"></span></div>
       <div id="groups"></div>
     </section>
 
     <section>
-      <h2><b>4</b> Apply</h2>
-      <p>Every file is read back from the head unit and compared after it is sent. An app that sends commands only does so when you press its button in the car.</p>
+      <h2><b>4</b> <span data-i18n="plan.title"></span></h2>
+      <p data-i18n="plan.intro"></p>
       <div class="warn" id="conflicts" hidden></div>
       <div class="plan" id="plan"></div>
-      <div class="row" style="margin-top:14px"><button class="primary" id="b-apply" disabled>Apply these changes</button><button id="b-yes" class="primary" hidden>Yes, do it</button><button id="b-no" hidden>Cancel</button></div>
-      <div class="status" id="st-apply">Check the car first.</div>
+      <div class="row" style="margin-top:14px"><button class="primary" id="b-apply" disabled data-i18n="plan.apply"></button><button id="b-yes" class="primary" hidden data-i18n="plan.yes"></button><button id="b-no" hidden data-i18n="common.cancel"></button></div>
+      <div class="status" id="st-apply" data-i18n="common.check_first"></div>
     </section>
 
     <section>
-      <h2><b>5</b> Saved copies</h2>
-      <p>Copies of apps that were removed or replaced, kept on this computer. Restore puts one back on the head unit exactly as it was saved. Its folder name and its menu slot must be free on the head unit.</p>
-      <div id="copies"><div class="status">No saved copies yet.</div></div>
+      <h2><b>5</b> <span data-i18n="copies.title"></span></h2>
+      <p data-i18n="copies.intro"></p>
+      <div id="copies"><div class="status" data-i18n="copies.none"></div></div>
       <div class="status" id="st-restore" hidden></div>
     </section>
 
     <section>
-      <h2><b>6</b> After the install</h2>
-      <p>Restart iDrive (hold the volume knob until the screen goes dark). The apps appear under <b>My Vehicle</b>. These tools only read.</p>
+      <h2><b>6</b> <span data-i18n="tools.title"></span></h2>
+      <p data-i18n-html="tools.intro"></p>
       <div class="row">
-        <button id="b-probe">Cable-free test</button>
-        <button id="b-bridge-log">Cable-free log</button>
-        <button id="b-fs-log">Full-screen log</button>
+        <button id="b-probe" data-i18n="tools.probe"></button>
+        <button id="b-bridge-log" data-i18n="tools.bridge"></button>
+        <button id="b-fs-log" data-i18n="tools.fs"></button>
       </div>
-      <div class="status" id="st-tools">Cable-free test: asks the head unit to reach each control unit through its internal route. Run it with the cable in, after installing.</div>
+      <div class="status" id="st-tools" data-i18n="tools.hint"></div>
     </section>
 
     
   </div>
 
   <aside class="logcol">
-    <div class="loghead"><span id="logtitle">Installer log</span><button class="small" id="b-copy">Copy log</button></div>
-    <pre id="log">Nothing has run yet.</pre>
+    <div class="loghead"><div><span id="logtitle" data-i18n="log.title"></span><small id="lognote" data-i18n="log.note"></small></div><button class="small" id="b-copy" data-i18n="log.copy"></button></div>
+    <pre id="log" data-i18n="log.empty"></pre>
   </aside>
 </div>
-<div class="foot">OwlDrive apps and installer by <a href="https://ddsperf.com" target="_blank" rel="noopener">DDS Performance &middot; ddsperf.com</a>. Not affiliated with BMW. Use at your own risk; park the car before you install.</div>
+<div class="foot" data-i18n-html="page.foot"></div>
 
+<script>
+/* LANG-BEGIN: written by lang_embed.py from lang/*.json, do not edit here */
+var LANG = {
+"en": {
+"page.title": "OwlDrive Installer",
+"page.sub": "iDrive apps for BMW NBT Evo, built for Bosch MG1 engine control units",
+"page.demo": "Demo · simulated head unit",
+"page.lang": "Language",
+"page.foot": "OwlDrive apps and installer by <a href=\"https://ddsperf.com\" target=\"_blank\" rel=\"noopener\">DDS Performance &middot; ddsperf.com<\/a>. Not affiliated with BMW. Use at your own risk; park the car before you install.",
+"log.title": "Installer log",
+"log.note": "The log is always in English so it can be shared.",
+"log.copy": "Copy log",
+"log.copied": "Copied",
+"log.empty": "Nothing has run yet.",
+"common.cancel": "Cancel",
+"common.unknown": "unknown",
+"common.nothing": "nothing",
+"common.working": "Working...",
+"common.ready": "Ready.",
+"common.check_first": "Check the car first.",
+"common.not_checked": "Not checked yet.",
+"common.stopped": "It stopped. See the log on the right.",
+"common.in_log": "Shown in the log on the right.",
+"common.no_answer": "The installer program is not answering ({error}). Start it again.",
+"common.lost": "Lost contact with the installer program: {error}",
+"common.no_apps": "No apps found in {folder}",
+"col.app": "App",
+"col.slot": "Slot",
+"col.what": "What it is",
+"col.does": "What it does",
+"conn.title": "Connect to the car",
+"conn.intro": "Park the car and wake iDrive. Plug the ENET cable into the OBD port. Enable SSH on the head unit with the <a href=\"https://ssh.bavarian-aa.uk/\" target=\"_blank\" rel=\"noopener\">Bavarian SSH Client<\/a> (it locks again at every head unit restart). Then check the car; the check only reads.",
+"conn.check": "Check the car",
+"conn.settings": "Connection settings",
+"conn.head": "Head unit address",
+"conn.bind": "Network adapter on this computer",
+"conn.auto": "Find it automatically",
+"conn.gateway": "Diagnostic gateway (written into each app)",
+"conn.password": "Head unit password",
+"conn.other": "Early beta: also allow a head unit with <b>another known NBT Evo firmware<\/b> than the one these apps were built and tested on. They are expected to load there, but nobody has tried it yet.",
+"conn.adapters": "Car-side network address on this computer: {list}",
+"conn.no_adapter": "No car-side network address found on this computer yet. Is the ENET cable in?",
+"conn.about": "Firmware {firmware}, screen {screen}.",
+"conn.match": "Head unit reached and it matches these apps.",
+"conn.beta": "Head unit reached. EARLY BETA: its firmware is another version than these apps were tested on.",
+"conn.folders": "{n} app {n|folder|folders} on it: {ours} OwlDrive, {retired} old or retired, {other} from other installers. See step 2.",
+"conn.gate_bad": "Head unit reached, but its framework check did not pass. Do not install.",
+"compat.title": "Will it work on my car?",
+"compat.intro": "Asks the car's control units over the ENET cable for every value the apps use and says which apps work. Ignition on. It only reads, needs nothing installed and does not touch the head unit.",
+"compat.check": "Check my car",
+"compat.xtest": "xDrive switch test",
+"compat.xyes": "Yes, switch and switch back",
+"compat.xask": "This sends the switch command to the stability control: the car goes to the other drive mode for a moment and back. Engine running or ignition on, standing still, selector in Park, foot on the brake. Go ahead?",
+"compat.xnothing": "Nothing was sent.",
+"compat.done": "Checked. The log on the right is the full report; it contains no vehicle number and can be shared.",
+"compat.word.YES": "works",
+"compat.word.PARTLY": "works in part",
+"compat.word.NO": "does not work",
+"compat.word.UNCLEAR": "no clear answer",
+"compat.word.TEST": "needs a test",
+"have.title": "On the head unit now",
+"have.intro": "Every app folder found on the head unit, from this installer or any other. Decide for each one whether it stays. Apps from other installers are left alone unless you choose Remove, and a copy is saved on this computer before one is removed.",
+"have.unchecked": "Check the car to see what is installed.",
+"have.none": "No app folders on the head unit.",
+"have.is.current": "OwlDrive app, same version as in this installer.",
+"have.is.older": "OwlDrive app, a different version than this installer has (v{version}).",
+"have.is.language": "OwlDrive app, same version, but in another language: {now}.",
+"have.older_lang": " It is also in another language: {now}.",
+"have.lang_note": "OwlDrive apps on the head unit in another language than this page: {n}. To change the language (new: {lang}), press \"{button}\" in step 3 and then apply in step 4.",
+"have.is.samename": "A different build under a name this installer also uses, probably from another installer.",
+"have.is.retired": "An earlier OwlDrive app (old name, or retired). The installer removes it; saved settings of a renamed app are carried over.",
+"have.is.other": "From another installer. This installer does not know it.",
+"have.tag.current": "up to date",
+"have.tag.older": "other version",
+"have.tag.language": "other language",
+"have.tag.samename": "other build",
+"have.tag.retired": "retired",
+"have.tag.other": "other installer",
+"have.will.current": "will be reinstalled",
+"have.will.samename": "will be replaced (copy saved)",
+"have.will.older": "will be updated",
+"have.will.language": "will be {lang}",
+"have.keep": "Keep",
+"have.remove": "Remove",
+"have.copy": "Save a copy",
+"have.copy_tip": "Copies this app to this computer. Nothing on the head unit changes.",
+"have.copy_log": "Save a copy of {app}",
+"have.copy_done": "A copy of {app} is saved on this computer (step 5). Nothing on the head unit was changed.",
+"pause.start1": "one normal start",
+"pause.start2": "two normal starts",
+"pause.start3": "three normal starts",
+"pause.of": "{n} of {limit}",
+"pause.over": "{n}, the limit is {limit}",
+"pause.paused": "OwlDrive apps are paused. iDrive restarted several times, each time within a minute (counted: {counted}). They start again by themselves after {starts}, or now:",
+"pause.end": "End the pause",
+"pause.when": "Takes effect at the next iDrive start.",
+"pause.over_now": "The pause is over. The apps start normally at the next iDrive start.",
+"pause.running": "OwlDrive apps are running. Quick restarts counted: {n} of {limit}.",
+"pause.bmw": "BMW's own crash counter: {value}. Only read, never changed; where BMW keeps this number is our inference until it has been compared on a car. The pause does not depend on it.",
+"apps.title": "OwlDrive apps to install",
+"apps.intro": "The pilot line uses BMW's own menu pages. The full-screen line draws the whole screen itself; each of its apps falls back to a plain page if the full screen does not appear.",
+"apps.pilot": "Pilot line",
+"apps.fs": "Full-screen line",
+"apps.pilot_sub": "BMW menu pages",
+"apps.fs_sub": "own full-screen pages",
+"apps.all": "Everything",
+"apps.new": "Only what is missing or older",
+"apps.none": "Nothing",
+"apps.count": "{n} of {total} selected",
+"apps.sends": "sends commands",
+"apps.tool": "test tool",
+"apps.on.current": "on the car",
+"apps.on.older": "on the car: v{version}",
+"apps.on.language": "on the car: {lang}",
+"apps.on.samename": "other build on the car",
+"apps.on.none": "not on the car",
+"apps.lang.en": "English",
+"apps.lang.tr": "Turkish",
+"apps.lang.ru": "Russian",
+"apps.slot_tip": "Menu slot. Default {slot}. Change it only to avoid a clash with another app.",
+"apps.slot_aria": "Menu slot for {app}",
+"plan.title": "Apply",
+"plan.intro": "Every file is read back from the head unit and compared after it is sent. An app that sends commands only does so when you press its button in the car.",
+"plan.apply": "Apply these changes",
+"plan.yes": "Yes, do it",
+"plan.lang": "App language",
+"plan.lang_text": "The apps are installed in the language of this page. For another language, switch the page at the top right.",
+"plan.lang_missing": "This installer does not contain the apps in this language ({lang}). Nothing can be installed until you switch the page to another language at the top right.",
+"plan.lang_change": "Language changes",
+"plan.lang_now": "{app} (now {now})",
+"plan.install": "Install",
+"plan.nothing_new": "nothing new",
+"plan.slots": "Menu slots",
+"plan.slot_line": "{app} on slot {slot} (default {default})",
+"plan.replace": "Replace",
+"plan.replace_note": "A different build under the same name is copied to this computer before it is replaced.",
+"plan.remove": "Remove",
+"plan.remove_note": "A copy of {apps} is saved first in {folder}",
+"plan.keep": "Keep as is",
+"plan.lang_mixed": "Will stay in another language: {apps}. Tick them in step 3 to change them too.",
+"plan.clash_car": "{app} and {other} (on the head unit) both use menu slot {slot}. Give {app} another slot in step 3, remove {other} in step 2, or untick {app}.",
+"plan.clash_both": "{app} and {other} are both set to menu slot {slot}. Give one of them another slot in step 3.",
+"plan.fix": "Use the next free slot for our app",
+"plan.clash": "Two apps want the same menu slot. Resolve it above.",
+"plan.nothing": "Nothing to change. Tick an app in step 3 or choose Remove in step 2.",
+"plan.old": "Install all OwlDrive apps of this package together. From an older package and not ticked: {apps}. Older apps do not know the pause and bring an older link program.",
+"plan.ask": "Please read the list above. Nothing has been changed yet.",
+"plan.log": "Apply changes",
+"plan.done": "Done.",
+"plan.done_installed": " Installed and verified: {apps}.",
+"plan.done_removed": " Removed: {apps}.",
+"plan.done_copies": "Copies of removed or replaced apps are in {folder}",
+"plan.done_restart": "Now restart iDrive: hold the volume knob until the screen goes dark. The apps are under My Vehicle.",
+"plan.failed": "Run Check the car again to see what is on the head unit now.",
+"copies.title": "Saved copies",
+"copies.intro": "Copies of apps that were removed or replaced, kept on this computer. Restore puts one back on the head unit exactly as it was saved. Its folder name and its menu slot must be free on the head unit.",
+"copies.none": "No saved copies yet.",
+"copies.none_long": "No saved copies yet. They appear here after an app from another installer is removed or replaced.",
+"copies.taken": "An app with this folder name is on the head unit. Remove it in step 2 and apply, then restore.",
+"copies.slot_taken": "{app} on the head unit uses the same menu slot {slot}. Remove it first.",
+"copies.desc": "Saved {saved}. {n} {n|file|files}, {kb} KB.",
+"copies.desc_slot": "Saved {saved}. {n} {n|file|files}, {kb} KB, menu slot {slot}.",
+"copies.restore": "Restore",
+"copies.confirm": "Confirm restore",
+"copies.log": "Restore {app}",
+"copies.done": "{app} is back on the head unit, every file verified.",
+"copies.done_exec": "A helper program could not be marked executable; see the log.",
+"copies.done_restart": "Restart iDrive so the menu updates.",
+"tools.title": "After the install",
+"tools.intro": "Restart iDrive (hold the volume knob until the screen goes dark). The apps appear under <b>My Vehicle<\/b>. These tools only read.",
+"tools.probe": "Cable-free test",
+"tools.bridge": "Cable-free log",
+"tools.fs": "Full-screen log",
+"tools.hint": "Cable-free test: asks the head unit to reach each control unit through its internal route. Run it with the cable in, after installing.",
+"tools.up": "The internal route is UP on this car. Each OK line in the log is a control unit that can be read with nothing in the OBD port.",
+"tools.down": "The internal route did not come up. Copy the log and send it.",
+"core.paramiko": "paramiko is not installed. Run: py -m pip install paramiko",
+"core.reach": "could not reach {host}:22 ({error}).\n  - Is SSH enabled (Bavarian client, re-locks each reboot)?\n  - ENET cable in?  - Right head-unit IP?\n  (If your PC has several 169.254.x.x adapters, pass --bind <your-ENET-169.254-ip>.)",
+"core.ssh": "could not open SSH to {host} ({error}).\n  - Is SSH enabled (Bavarian client, re-locks each reboot)?\n  - ENET cable in?  - Right head-unit IP?\n  If it's an algorithm/handshake error, tell me the message and I'll pin the legacy algos.",
+"core.not_evo": "head unit did not report 'QNX ... 6.5.0 ... armle'. This is not an NBT Evo head unit (an EntryNav2 or iDrive 7 unit needs a different build of the apps, which does not exist yet).",
+"core.fw_read": "could not read {file} from the head unit ({folder}). Without it the apps cannot be matched to this car.",
+"core.fw_other": "this head unit has a different framework version ({found}) than the one these apps were built and tested on ({ours}). They are expected to load, but that is unproven. To try it as an early beta, allow it explicitly (page: Connection settings; command line: --allow-other-framework).",
+"core.fw_unknown": "this head unit's framework is not a known NBT Evo version. Do NOT install. (Send the log; override only if you are certain: --skip-gate.)",
+"core.screen": "this head unit has a {screen} screen. The apps are laid out for the wide screens (1280x480, 1440x540, 1920x720); a layout for this narrower screen does not exist yet.",
+"core.no_bridge": "no {file} found under {folder} - install the apps first",
+"core.bk_list": "backup of {app}: cannot list {folder}",
+"core.bk_size": "backup of {app}: {file} came back as {got} bytes, the head unit says {want}. Nothing was removed.",
+"core.bk_empty": "backup of {app} found no files. Nothing was removed.",
+"core.rs_name": "saved copy has a file name this installer will not send: {file}",
+"core.rs_folder": "not a saved app folder: {folder}",
+"core.rs_manifest": "{folder} has no .manifest file, so it is not an app folder",
+"core.rs_there": "{app} is already on the head unit. Remove it first (a copy is saved), then restore this one.",
+"core.rs_slot": "menu slot conflict: {app} (saved copy) and {other} (on the head unit) both use menu slot {slot}. Remove {other} first.",
+"core.mkdir": "mkdir for {app} failed: {error}",
+"core.upload": "upload {file} failed: {error}",
+"core.verify": "verify FAILED for {file} (got {got} bytes, sent {want})",
+"core.counter": "the restart counter could not be written",
+"core.clash": "menu slot conflict. Remove the other app or leave ours out:\n{list}",
+"core.clash_car": "  {app} and {other} (on the head unit) both use menu slot {slot}",
+"core.clash_both": "  {app} and {other} (both being installed) both use menu slot {slot}",
+"core.slot_range": "menu slot for {app} must be a number from {min} to {max}, got {value}",
+"core.slot_tag": "cannot change the menu slot: expected one connector id in the manifest, found {n}",
+"core.source": "source folder not found: {folder}",
+"core.lang_missing": "the {language} apps are not in this installer (folder not found: {folder}). Nothing was changed.",
+"core.lang_mark": "the apps in {folder} are marked as language '{found}', not '{want}'. Nothing was changed.",
+"core.missing": "not in {folder}: {apps} available: {available}",
+"core.unexpected": "unexpected error\n{details}",
+"core.gateway": "the car's gateway does not answer ({error}).\n  - ENET cable in the OBD port and in this computer?\n  - Ignition on?\n  - If it still fails, choose the right network adapter in the connection settings.",
+"core.engine": "the engine unit does not answer. Switch the ignition on and run the check again.",
+"core.lost": "lost contact with the car ({error}).",
+"core.err.nocar": "no car found on the network cable",
+"core.err.noconn": "no connection to {addr} ({error})",
+"core.err.closed": "the gateway closed the connection",
+"core.err.data": "unexpected data from the gateway",
+"core.srv.nothing": "nothing to do: no app is selected for install or removal",
+"core.srv.noapp": "no app selected",
+"core.srv.nocopy": "no saved copy selected",
+"core.srv.busy": "another step is still running",
+"core.x.nomode": "NOT POSSIBLE: this stability control does not report a drive mode. Nothing was sent.",
+"core.x.notparked": "NOT STARTED: the car must stand still with the selector in Park. Nothing was sent.",
+"core.x.works": "THE SWITCH WORKS over the cable on this car. If the app on the head unit still fails, the head unit's own cable-free link is what refuses the command.",
+"core.x.refused_running": "THE STABILITY CONTROL ITSELF REFUSES the command on this car (last answer: {answer}). The head unit is not the cause. The engine is running. On most cars the switch is accepted only with the engine off: switch the engine off, ignition on, and run this test again.",
+"core.x.refused": "THE STABILITY CONTROL ITSELF REFUSES the command on this car (last answer: {answer}). The head unit is not the cause. Please send this report.",
+"core.x.unconfirmed": "NOT CONFIRMED ({answer}). Please send this report.",
+"core.a.accepted": "accepted",
+"core.a.none": "no answer",
+"core.a.short": "answer too short",
+"core.a.moved": "stopped: the car is no longer at 0 km/h in Park",
+"core.c.live": "{app}, live page",
+"core.c.switch": "{app}, switch",
+"core.c.all": "every value is there",
+"core.c.without": "without: {values}",
+"core.c.missing": "this car does not deliver {values}",
+"core.c.unclear": "no clear answer for {values}; run the check again with the engine running",
+"core.c.mode_ok": "the drive mode can be read; only the xDrive switch test shows whether this car takes the command",
+"core.c.mode_no": "the drive mode cannot be read ({reasons})",
+"core.c.exhaust": "cannot be checked by reading: press Open and Closed in the app and listen",
+"unit.engine_unit": "engine unit",
+"unit.gearbox_unit": "gearbox unit",
+"unit.transfer_case_unit": "transfer case unit",
+"unit.stability_control": "stability control",
+"unit.body_controller": "body controller",
+"unit.left_headlight_unit": "left headlight unit",
+"unit.right_headlight_unit": "right headlight unit",
+"nrc.10": "general reject",
+"nrc.11": "service not supported",
+"nrc.12": "function not supported",
+"nrc.13": "wrong length",
+"nrc.21": "busy",
+"nrc.22": "conditions not correct",
+"nrc.24": "wrong order",
+"nrc.25": "no answer from the unit behind the gateway",
+"nrc.31": "not known to this unit",
+"nrc.33": "locked",
+"nrc.72": "programming failure",
+"nrc.7E": "not in this session",
+"nrc.7F": "service not in this session",
+"val.engine_data_block": "engine data block",
+"val.engine_speed": "engine speed",
+"val.road_speed": "road speed",
+"val.coolant_temperature": "coolant temperature",
+"val.intake_air_temperature": "intake air temperature",
+"val.ignition_timing": "ignition timing",
+"val.afr": "AFR",
+"val.rail_pressure": "rail pressure",
+"val.outside_pressure": "outside pressure",
+"val.boost": "boost",
+"val.boost_target": "boost target",
+"val.afr_target": "AFR target",
+"val.rail_pressure_target": "rail pressure target",
+"val.timing_target": "timing target",
+"val.knock_retard": "knock retard",
+"val.torque": "torque",
+"val.coolant_target": "coolant target",
+"val.misfire_counters": "misfire counters",
+"val.oil_temperature": "oil temperature",
+"val.oil_pressure": "oil pressure",
+"val.air_mass": "air mass",
+"val.g_meter_acceleration": "g-meter, acceleration",
+"val.g_meter_cornering": "g-meter, cornering",
+"val.gearbox_temperature": "gearbox temperature",
+"val.gear": "gear",
+"val.accelerator_pedal": "accelerator pedal",
+"val.park_position": "Park position",
+"val.gearbox_shaft_speeds": "gearbox shaft speeds",
+"val.drive_mode": "drive mode",
+"val.front_axle_torque": "front axle torque",
+"val.left_headlight_values": "left headlight values",
+"val.right_headlight_values": "right headlight values",
+"val.headlight_level_the_car_asks_for": "headlight level the car asks for",
+"val.fault_memory": "fault memory"
+},
+"tr": {
+"page.title": "OwlDrive Installer",
+"page.sub": "BMW NBT Evo için iDrive uygulamaları, Bosch MG1 motor kontrol üniteleri için geliştirildi",
+"page.demo": "Demo · simüle edilmiş NBT",
+"page.lang": "Dil",
+"page.foot": "OwlDrive uygulamaları ve yükleyicisi: <a href=\"https://ddsperf.com\" target=\"_blank\" rel=\"noopener\">DDS Performance &middot; ddsperf.com<\/a>. BMW ile bağlantılı değildir. Kullanım riski size aittir; yüklemeden önce aracı park edin.",
+"log.title": "Yükleyici günlüğü",
+"log.note": "Günlük, paylaşılabilmesi için her zaman İngilizcedir.",
+"log.copy": "Günlüğü kopyala",
+"log.copied": "Kopyalandı",
+"log.empty": "Henüz hiçbir işlem çalıştırılmadı.",
+"common.cancel": "Vazgeç",
+"common.unknown": "bilinmiyor",
+"common.nothing": "yok",
+"common.working": "Çalışıyor...",
+"common.ready": "Hazır.",
+"common.check_first": "Önce aracı kontrol edin.",
+"common.not_checked": "Henüz kontrol edilmedi.",
+"common.stopped": "İşlem durdu. Sağdaki günlüğe bakın.",
+"common.in_log": "Sağdaki günlükte gösteriliyor.",
+"common.no_answer": "Yükleyici programı yanıt vermiyor ({error}). Programı yeniden başlatın.",
+"common.lost": "Yükleyici programıyla bağlantı kesildi: {error}",
+"common.no_apps": "Uygulama bulunamadı: {folder}",
+"col.app": "Uygulama",
+"col.slot": "Adres",
+"col.what": "Ne olduğu",
+"col.does": "Ne yaptığı",
+"conn.title": "Araca bağlanın",
+"conn.intro": "Aracı park edin ve iDrive'ı uyandırın. ENET kablosunu OBD soketine takın. NBT'de SSH'yi <a href=\"https://ssh.bavarian-aa.uk/\" target=\"_blank\" rel=\"noopener\">Bavarian SSH Client<\/a> ile açın (NBT her yeniden başladığında tekrar kilitlenir). Ardından aracı kontrol edin; kontrol yalnızca okuma yapar.",
+"conn.check": "Aracı kontrol et",
+"conn.settings": "Bağlantı ayarları",
+"conn.head": "NBT adresi",
+"conn.bind": "Bu bilgisayardaki ağ bağdaştırıcısı",
+"conn.auto": "Otomatik bul",
+"conn.gateway": "Diyagnostik gateway (her uygulamaya yazılır)",
+"conn.password": "NBT parolası",
+"conn.other": "Erken beta: Bu uygulamaların geliştirilip test edildiği yazılımdan farklı, <b>bilinen başka bir NBT Evo yazılımının<\/b> yüklü olduğu bir NBT'ye de izin ver. Uygulamaların orada da açılması beklenir, ancak bunu henüz kimse denemedi.",
+"conn.adapters": "Bu bilgisayarın araç tarafındaki ağ adresi: {list}",
+"conn.no_adapter": "Bu bilgisayarda araç tarafında bir ağ adresi henüz bulunamadı. ENET kablosu takılı mı?",
+"conn.about": "Yazılım: {firmware}, ekran: {screen}.",
+"conn.match": "NBT'ye ulaşıldı ve bu uygulamalarla uyumlu.",
+"conn.beta": "NBT'ye ulaşıldı. ERKEN BETA: Yazılımı, bu uygulamaların test edildiği sürümden farklı.",
+"conn.folders": "NBT'de {n} uygulama {n|klasörü} var: {ours} OwlDrive, {retired} eski veya artık sunulmayan, {other} başka yükleyicilerden. 2. adıma bakın.",
+"conn.gate_bad": "NBT'ye ulaşıldı, ancak framework kontrolü geçilemedi. Yükleme yapmayın.",
+"compat.title": "Aracımda çalışır mı?",
+"compat.intro": "Uygulamaların kullandığı her değeri ENET kablosu üzerinden aracın kontrol ünitelerine sorar ve hangi uygulamaların çalıştığını söyler. Kontak açık olmalı. Yalnızca okuma yapar, önceden bir şey yüklemek gerekmez ve NBT'ye dokunmaz.",
+"compat.check": "Aracımı kontrol et",
+"compat.xtest": "xDrive geçiş testi",
+"compat.xyes": "Evet, geç ve geri dön",
+"compat.xask": "Bu test, DSC ünitesine geçiş komutunu gönderir: Araç kısa süreliğine diğer sürüş moduna geçer ve geri döner. Motor çalışıyor veya kontak açık, araç hareketsiz, vites P konumunda, ayağınız frende olmalı. Devam edilsin mi?",
+"compat.xnothing": "Hiçbir şey gönderilmedi.",
+"compat.done": "Kontrol tamamlandı. Sağdaki günlük raporun tamamıdır; şasi numarası içermez ve paylaşılabilir.",
+"compat.word.YES": "çalışır",
+"compat.word.PARTLY": "kısmen çalışır",
+"compat.word.NO": "çalışmaz",
+"compat.word.UNCLEAR": "net bir yanıt yok",
+"compat.word.TEST": "test gerekiyor",
+"have.title": "Şu anda NBT'de",
+"have.intro": "NBT'de bulunan tüm uygulama klasörleri; bu yükleyiciden veya başkasından. Her birinin kalıp kalmayacağına siz karar verin. Başka yükleyicilerin uygulamalarına, Kaldır'ı seçmediğiniz sürece dokunulmaz ve biri kaldırılmadan önce bir kopyası bu bilgisayara kaydedilir.",
+"have.unchecked": "Nelerin yüklü olduğunu görmek için aracı kontrol edin.",
+"have.none": "NBT'de uygulama klasörü yok.",
+"have.is.current": "OwlDrive uygulaması, bu yükleyicideki sürümle aynı.",
+"have.is.older": "OwlDrive uygulaması, bu yükleyicidekinden (v{version}) farklı bir sürüm.",
+"have.is.language": "OwlDrive uygulaması, sürümü aynı ama dili farklı: {now}.",
+"have.older_lang": " Dili de farklı: {now}.",
+"have.lang_note": "NBT'deki {n} OwlDrive uygulaması bu sayfadan farklı bir dilde. Dilini değiştirmek için (yeni dil: {lang}) 3. adımda \"{button}\" düğmesine basın, ardından 4. adımda uygulayın.",
+"have.is.samename": "Bu yükleyicinin de kullandığı bir adla kurulmuş farklı bir derleme; muhtemelen başka bir yükleyiciden.",
+"have.is.retired": "Daha eski bir OwlDrive uygulaması (eski adıyla veya artık sunulmuyor). Yükleyici bunu kaldırır; adı değişen uygulamanın kayıtlı ayarları yenisine aktarılır.",
+"have.is.other": "Başka bir yükleyiciden. Bu yükleyici onu tanımıyor.",
+"have.tag.current": "güncel",
+"have.tag.older": "farklı sürüm",
+"have.tag.language": "farklı dil",
+"have.tag.samename": "farklı derleme",
+"have.tag.retired": "artık sunulmuyor",
+"have.tag.other": "başka yükleyici",
+"have.will.current": "yeniden yüklenecek",
+"have.will.samename": "değiştirilecek (kopyası kaydedilir)",
+"have.will.older": "güncellenecek",
+"have.will.language": "{lang} olacak",
+"have.keep": "Kalsın",
+"have.remove": "Kaldır",
+"have.copy": "Kopyasını kaydet",
+"have.copy_tip": "Bu uygulamayı bu bilgisayara kopyalar. NBT'de hiçbir şey değişmez.",
+"have.copy_log": "Kopya kaydetme: {app}",
+"have.copy_done": "{app} uygulamasının bir kopyası bu bilgisayara kaydedildi (5. adım). NBT'de hiçbir şey değiştirilmedi.",
+"pause.start1": "bir normal açılıştan",
+"pause.start2": "iki normal açılıştan",
+"pause.start3": "üç normal açılıştan",
+"pause.of": "{n} / {limit}",
+"pause.over": "{n}, sınır {limit}",
+"pause.paused": "OwlDrive uygulamaları duraklatıldı. iDrive, her seferinde bir dakika dolmadan, birkaç kez yeniden başladı (sayılan: {counted}). Uygulamalar {starts} sonra kendiliğinden tekrar çalışır; isterseniz hemen:",
+"pause.end": "Duraklatmayı bitir",
+"pause.when": "Bir sonraki iDrive açılışında geçerli olur.",
+"pause.over_now": "Duraklatma sona erdi. Uygulamalar bir sonraki iDrive açılışında normal şekilde başlar.",
+"pause.running": "OwlDrive uygulamaları çalışıyor. Sayılan hızlı yeniden başlatma: {n} / {limit}.",
+"pause.bmw": "BMW'nin kendi çökme sayacı: {value}. Yalnızca okunur, asla değiştirilmez; BMW'nin bu sayıyı nerede tuttuğu, bir araçta karşılaştırılana kadar bizim çıkarımımızdır. Duraklatma buna bağlı değildir.",
+"apps.title": "Yüklenecek OwlDrive uygulamaları",
+"apps.intro": "Pilot serisi BMW'nin kendi menü sayfalarını kullanır. Tam ekran serisi tüm ekranı kendisi çizer; tam ekran görüntü gelmezse bu serideki her uygulama sade bir sayfaya geçer.",
+"apps.pilot": "Pilot serisi",
+"apps.fs": "Tam ekran serisi",
+"apps.pilot_sub": "BMW menü sayfaları",
+"apps.fs_sub": "kendi tam ekran sayfaları",
+"apps.all": "Tümü",
+"apps.new": "Yalnızca eksik veya eski olanlar",
+"apps.none": "Hiçbiri",
+"apps.count": "{n} / {total} seçili",
+"apps.sends": "komut gönderir",
+"apps.tool": "test aracı",
+"apps.on.current": "araçta",
+"apps.on.older": "araçta: v{version}",
+"apps.on.language": "araçta: {lang}",
+"apps.on.samename": "araçta farklı derleme",
+"apps.on.none": "araçta yok",
+"apps.lang.en": "İngilizce",
+"apps.lang.tr": "Türkçe",
+"apps.lang.ru": "Rusça",
+"apps.slot_tip": "Menü adresi. Varsayılan: {slot}. Yalnızca başka bir uygulamayla çakışmayı önlemek için değiştirin.",
+"apps.slot_aria": "Menü adresi: {app}",
+"plan.title": "Uygula",
+"plan.intro": "Her dosya gönderildikten sonra NBT'den geri okunur ve karşılaştırılır. Komut gönderen uygulamalar bunu yalnızca araçta ilgili düğmeye bastığınızda yapar.",
+"plan.apply": "Bu değişiklikleri uygula",
+"plan.yes": "Evet, uygula",
+"plan.lang": "Uygulama dili",
+"plan.lang_text": "Uygulamalar bu sayfanın dilinde yüklenir. Başka bir dil için sağ üstten sayfanın dilini değiştirin.",
+"plan.lang_missing": "Bu yükleyicide uygulamaların bu dili ({lang}) yok. Sağ üstten sayfayı başka bir dile geçirene kadar hiçbir şey yüklenemez.",
+"plan.lang_change": "Dili değişecek",
+"plan.lang_now": "{app} (şu an {now})",
+"plan.install": "Yükle",
+"plan.nothing_new": "yeni uygulama yok",
+"plan.slots": "Menü adresleri",
+"plan.slot_line": "{app}: adres {slot} (varsayılan {default})",
+"plan.replace": "Değiştir",
+"plan.replace_note": "Aynı addaki farklı derleme, değiştirilmeden önce bu bilgisayara kopyalanır.",
+"plan.remove": "Kaldır",
+"plan.remove_note": "Önce kopyası kaydedilir: {apps}. Klasör: {folder}",
+"plan.keep": "Olduğu gibi kalsın",
+"plan.lang_mixed": "Farklı dilde kalacaklar: {apps}. Onları da değiştirmek için 3. adımda işaretleyin.",
+"plan.clash_car": "{app} ve {other} (NBT'de) aynı menü adresini kullanıyor: {slot}. 3. adımda {app} için başka bir adres seçin, 2. adımda {other} uygulamasını kaldırın veya {app} işaretini kaldırın.",
+"plan.clash_both": "{app} ve {other} için aynı menü adresi ayarlanmış: {slot}. 3. adımda birine başka bir adres verin.",
+"plan.fix": "Bizim uygulamaya sıradaki boş adresi ver",
+"plan.clash": "İki uygulama aynı menü adresini istiyor. Yukarıdan çözün.",
+"plan.nothing": "Değiştirilecek bir şey yok. 3. adımda bir uygulama işaretleyin veya 2. adımda Kaldır'ı seçin.",
+"plan.old": "Bu paketteki tüm OwlDrive uygulamalarını birlikte yükleyin. Daha eski bir paketten olup işaretlenmemiş olanlar: {apps}. Eski uygulamalar duraklatmayı bilmez ve daha eski bir bağlantı programı getirir.",
+"plan.ask": "Lütfen yukarıdaki listeyi okuyun. Henüz hiçbir şey değiştirilmedi.",
+"plan.log": "Değişiklikleri uygulama",
+"plan.done": "Tamamlandı.",
+"plan.done_installed": " Yüklendi ve doğrulandı: {apps}.",
+"plan.done_removed": " Kaldırıldı: {apps}.",
+"plan.done_copies": "Kaldırılan veya değiştirilen uygulamaların kopyaları şurada: {folder}",
+"plan.done_restart": "Şimdi iDrive'ı yeniden başlatın: Ekran kararana kadar ses düğmesini basılı tutun. Uygulamalar Aracım menüsünde.",
+"plan.failed": "NBT'de şu anda ne olduğunu görmek için \"Aracı kontrol et\" işlemini yeniden çalıştırın.",
+"copies.title": "Kayıtlı kopyalar",
+"copies.intro": "Kaldırılan veya değiştirilen uygulamaların bu bilgisayarda tutulan kopyaları. Geri yükle, kopyayı NBT'ye tam olarak kaydedildiği haliyle geri koyar. Klasör adı ve menü adresi NBT'de boş olmalıdır.",
+"copies.none": "Henüz kayıtlı kopya yok.",
+"copies.none_long": "Henüz kayıtlı kopya yok. Başka bir yükleyiciden gelen bir uygulama kaldırıldığında veya değiştirildiğinde kopyası burada görünür.",
+"copies.taken": "NBT'de bu klasör adına sahip bir uygulama var. Onu 2. adımda kaldırıp değişikliği uygulayın, ardından geri yükleyin.",
+"copies.slot_taken": "NBT'deki {app} aynı menü adresini kullanıyor: {slot}. Önce onu kaldırın.",
+"copies.desc": "Kayıt: {saved}. {n} {n|dosya}, {kb} KB.",
+"copies.desc_slot": "Kayıt: {saved}. {n} {n|dosya}, {kb} KB, menü adresi {slot}.",
+"copies.restore": "Geri yükle",
+"copies.confirm": "Geri yüklemeyi onayla",
+"copies.log": "Geri yükleme: {app}",
+"copies.done": "{app} yeniden NBT'de, tüm dosyalar doğrulandı.",
+"copies.done_exec": "Bir yardımcı program çalıştırılabilir olarak işaretlenemedi; günlüğe bakın.",
+"copies.done_restart": "Menünün güncellenmesi için iDrive'ı yeniden başlatın.",
+"tools.title": "Yüklemeden sonra",
+"tools.intro": "iDrive'ı yeniden başlatın (ekran kararana kadar ses düğmesini basılı tutun). Uygulamalar <b>Aracım<\/b> menüsünde görünür. Bu araçlar yalnızca okuma yapar.",
+"tools.probe": "Kablo olmadan test",
+"tools.bridge": "Kablo olmadan bağlantı günlüğü",
+"tools.fs": "Tam ekran günlüğü",
+"tools.hint": "Kablo olmadan test: NBT'den, her kontrol ünitesine kendi iç hattı üzerinden ulaşmasını ister. Yüklemeden sonra, kablo takılıyken çalıştırın.",
+"tools.up": "Bu araçta iç hat ÇALIŞIYOR. Günlükteki her OK satırı, OBD soketinde hiçbir şey yokken okunabilen bir kontrol ünitesidir.",
+"tools.down": "İç hat kurulamadı. Günlüğü kopyalayıp gönderin.",
+"core.paramiko": "paramiko kurulu değil. Şunu çalıştırın: py -m pip install paramiko",
+"core.reach": "{host}:22 adresine ulaşılamadı ({error}).\n  - SSH açık mı (Bavarian client; her yeniden başlatmada tekrar kilitlenir)?\n  - ENET kablosu takılı mı?  - NBT IP adresi doğru mu?\n  (Bilgisayarınızda birden fazla 169.254.x.x bağdaştırıcısı varsa --bind <your-ENET-169.254-ip> parametresini verin.)",
+"core.ssh": "{host} adresine SSH bağlantısı açılamadı ({error}).\n  - SSH açık mı (Bavarian client; her yeniden başlatmada tekrar kilitlenir)?\n  - ENET kablosu takılı mı?  - NBT IP adresi doğru mu?\n  Algoritma/handshake hatasıysa mesajı bana iletin, eski algoritmaları sabitleyeyim.",
+"core.not_evo": "NBT 'QNX ... 6.5.0 ... armle' bildirmedi. Bu bir NBT Evo değil (EntryNav2 veya iDrive 7 ünitesi için uygulamaların farklı bir derlemesi gerekir; bu henüz yok).",
+"core.fw_read": "{file} NBT'den okunamadı ({folder}). Bu dosya olmadan uygulamaların bu araca uygunluğu belirlenemez.",
+"core.fw_other": "Bu NBT'nin framework sürümü ({found}), bu uygulamaların geliştirilip test edildiği sürümden ({ours}) farklı. Uygulamaların açılması beklenir, ancak bu kanıtlanmış değil. Erken beta olarak denemek için buna açıkça izin verin (sayfada: Bağlantı ayarları; komut satırında: --allow-other-framework).",
+"core.fw_unknown": "Bu NBT'nin framework sürümü, bilinen bir NBT Evo sürümü değil. Yükleme YAPMAYIN. (Günlüğü gönderin; yalnızca eminseniz bu kontrolü atlayın: --skip-gate.)",
+"core.screen": "Bu NBT'nin ekranı {screen}. Uygulamalar geniş ekranlara (1280x480, 1440x540, 1920x720) göre tasarlandı; bu daha dar ekran için henüz bir düzen yok.",
+"core.no_bridge": "{file} bulunamadı ({folder}). Önce uygulamaları yükleyin.",
+"core.bk_list": "{app} kopyası: {folder} klasörünün içeriği listelenemiyor.",
+"core.bk_size": "{app} kopyası: {file} {got} bayt olarak geldi, NBT {want} bildiriyor. Hiçbir şey kaldırılmadı.",
+"core.bk_empty": "{app} kopyası için dosya bulunamadı. Hiçbir şey kaldırılmadı.",
+"core.rs_name": "Kayıtlı kopyada, bu yükleyicinin göndermeyeceği bir dosya adı var: {file}",
+"core.rs_folder": "Bu, kayıtlı bir uygulama klasörü değil: {folder}",
+"core.rs_manifest": "{folder} içinde .manifest dosyası yok; yani bir uygulama klasörü değil.",
+"core.rs_there": "{app} zaten NBT'de. Önce onu kaldırın (bir kopyası kaydedilir), ardından bunu geri yükleyin.",
+"core.rs_slot": "Menü adresi çakışması: {app} (kayıtlı kopya) ve {other} (NBT'de) aynı menü adresini kullanıyor: {slot}. Önce {other} uygulamasını kaldırın.",
+"core.mkdir": "{app} için klasör oluşturulamadı: {error}",
+"core.upload": "{file} gönderilemedi: {error}",
+"core.verify": "{file} doğrulaması BAŞARISIZ ({want} bayt gönderildi, {got} bayt geri okundu)",
+"core.counter": "Yeniden başlatma sayacı yazılamadı.",
+"core.clash": "Menü adresi çakışması. Diğer uygulamayı kaldırın veya bizimkini yüklemeyin:\n{list}",
+"core.clash_car": "  {app} ve {other} (NBT'de) aynı menü adresini kullanıyor: {slot}",
+"core.clash_both": "  {app} ve {other} (ikisi de yükleniyor) aynı menü adresini kullanıyor: {slot}",
+"core.slot_range": "{app} için menü adresi {min} ile {max} arasında bir sayı olmalı; girilen: {value}",
+"core.slot_tag": "Menü adresi değiştirilemiyor: Manifest içinde tek bir bağlayıcı numarası (connector id) bekleniyordu, bulunan: {n}",
+"core.source": "Kaynak klasör bulunamadı: {folder}",
+"core.lang_missing": "bu yükleyicide uygulamaların bu dili yok: {language} (klasör bulunamadı: {folder}). Hiçbir şey değiştirilmedi.",
+"core.lang_mark": "{folder} klasöründeki uygulamaların dili '{want}' değil, '{found}' olarak işaretlenmiş. Hiçbir şey değiştirilmedi.",
+"core.missing": "{folder} içinde yok: {apps}\n  Mevcut olanlar: {available}",
+"core.unexpected": "Beklenmeyen hata\n{details}",
+"core.gateway": "Aracın gateway'i yanıt vermiyor ({error}).\n  - ENET kablosu OBD soketine ve bu bilgisayara takılı mı?\n  - Kontak açık mı?\n  - Yine olmazsa bağlantı ayarlarından doğru ağ bağdaştırıcısını seçin.",
+"core.engine": "Motor kontrol ünitesi yanıt vermiyor. Kontağı açın ve kontrolü yeniden çalıştırın.",
+"core.lost": "Araçla bağlantı kesildi ({error}).",
+"core.err.nocar": "ağ kablosunda araç bulunamadı",
+"core.err.noconn": "{addr} adresine bağlantı yok ({error})",
+"core.err.closed": "gateway bağlantıyı kapattı",
+"core.err.data": "gateway'den beklenmeyen veri geldi",
+"core.srv.nothing": "Yapılacak bir şey yok: Yüklemek veya kaldırmak için uygulama seçilmedi.",
+"core.srv.noapp": "Uygulama seçilmedi.",
+"core.srv.nocopy": "Kayıtlı kopya seçilmedi.",
+"core.srv.busy": "Başka bir adım hâlâ çalışıyor.",
+"core.x.nomode": "MÜMKÜN DEĞİL: Bu DSC ünitesi bir sürüş modu bildirmiyor. Hiçbir şey gönderilmedi.",
+"core.x.notparked": "BAŞLATILMADI: Araç hareketsiz ve vites P konumunda olmalı. Hiçbir şey gönderilmedi.",
+"core.x.works": "Bu araçta GEÇİŞ, kablo üzerinden ÇALIŞIYOR. NBT'deki uygulama yine de başarısız oluyorsa komutu reddeden, NBT'nin kablo olmadan kullanılan kendi bağlantısıdır.",
+"core.x.refused_running": "Bu araçta komutu DSC ÜNİTESİNİN KENDİSİ REDDEDİYOR (son yanıt: {answer}). Sebep NBT değil. Motor çalışıyor. Çoğu araçta geçiş yalnızca motor kapalıyken kabul edilir: Motoru kapatın, kontağı açın ve bu testi yeniden çalıştırın.",
+"core.x.refused": "Bu araçta komutu DSC ÜNİTESİNİN KENDİSİ REDDEDİYOR (son yanıt: {answer}). Sebep NBT değil. Lütfen bu raporu gönderin.",
+"core.x.unconfirmed": "DOĞRULANMADI ({answer}). Lütfen bu raporu gönderin.",
+"core.a.accepted": "kabul edildi",
+"core.a.none": "yanıt yok",
+"core.a.short": "yanıt çok kısa",
+"core.a.moved": "durduruldu: araç artık 0 km/h ve P konumunda değil",
+"core.c.live": "{app}, canlı sayfa",
+"core.c.switch": "{app}, geçiş",
+"core.c.all": "tüm değerler mevcut",
+"core.c.without": "şu değerler olmadan: {values}",
+"core.c.missing": "bu araç şu değerleri vermiyor: {values}",
+"core.c.unclear": "şu değerler için net bir yanıt yok: {values}; kontrolü motor çalışırken tekrarlayın",
+"core.c.mode_ok": "sürüş modu okunabiliyor; bu aracın komutu kabul edip etmediğini yalnızca xDrive geçiş testi gösterir",
+"core.c.mode_no": "sürüş modu okunamıyor ({reasons})",
+"core.c.exhaust": "okuyarak kontrol edilemez: uygulamada AÇIK ve KAPALI düğmelerine basıp sesi dinleyin",
+"unit.engine_unit": "motor kontrol ünitesi",
+"unit.gearbox_unit": "şanzıman kontrol ünitesi",
+"unit.transfer_case_unit": "transfer kutusu kontrol ünitesi",
+"unit.stability_control": "DSC ünitesi",
+"unit.body_controller": "gövde kontrol ünitesi (BDC)",
+"unit.left_headlight_unit": "sol far kontrol ünitesi",
+"unit.right_headlight_unit": "sağ far kontrol ünitesi",
+"nrc.10": "genel ret",
+"nrc.11": "servis desteklenmiyor",
+"nrc.12": "fonksiyon desteklenmiyor",
+"nrc.13": "yanlış uzunluk",
+"nrc.21": "meşgul",
+"nrc.22": "koşullar uygun değil",
+"nrc.24": "yanlış sıra",
+"nrc.25": "gateway arkasındaki üniteden yanıt yok",
+"nrc.31": "bu ünite tarafından bilinmiyor",
+"nrc.33": "kilitli",
+"nrc.72": "programlama hatası",
+"nrc.7E": "bu oturumda kullanılamaz",
+"nrc.7F": "servis bu oturumda kullanılamaz",
+"val.engine_data_block": "motor veri bloğu",
+"val.engine_speed": "motor devri",
+"val.road_speed": "araç hızı",
+"val.coolant_temperature": "soğutma suyu sıcaklığı",
+"val.intake_air_temperature": "emme havası sıcaklığı",
+"val.ignition_timing": "ateşleme avansı",
+"val.afr": "AFR",
+"val.rail_pressure": "yakıt rayı basıncı",
+"val.outside_pressure": "dış ortam basıncı",
+"val.boost": "turbo basıncı",
+"val.boost_target": "hedef turbo basıncı",
+"val.afr_target": "hedef AFR",
+"val.rail_pressure_target": "hedef yakıt rayı basıncı",
+"val.timing_target": "hedef ateşleme avansı",
+"val.knock_retard": "vuruntu kaynaklı avans düşüşü",
+"val.torque": "tork",
+"val.coolant_target": "hedef soğutma suyu sıcaklığı",
+"val.misfire_counters": "tekleme sayaçları",
+"val.oil_temperature": "yağ sıcaklığı",
+"val.oil_pressure": "yağ basıncı",
+"val.air_mass": "hava kütlesi",
+"val.g_meter_acceleration": "g-metre (hızlanma)",
+"val.g_meter_cornering": "g-metre (viraj)",
+"val.gearbox_temperature": "şanzıman sıcaklığı",
+"val.gear": "vites",
+"val.accelerator_pedal": "gaz pedalı",
+"val.park_position": "P konumu",
+"val.gearbox_shaft_speeds": "şanzıman mil devirleri",
+"val.drive_mode": "sürüş modu",
+"val.front_axle_torque": "ön aks torku",
+"val.left_headlight_values": "sol far değerleri",
+"val.right_headlight_values": "sağ far değerleri",
+"val.headlight_level_the_car_asks_for": "aracın istediği far yüksekliği",
+"val.fault_memory": "arıza hafızası"
+},
+"ru": {
+"page.title": "OwlDrive Installer",
+"page.sub": "Приложения iDrive для BMW NBT Evo, созданные для блоков управления двигателем Bosch MG1",
+"page.demo": "Демо · имитация головного устройства",
+"page.lang": "Язык",
+"page.foot": "Приложения и установщик OwlDrive: <a href=\"https://ddsperf.com\" target=\"_blank\" rel=\"noopener\">DDS Performance &middot; ddsperf.com<\/a>. Не связано с BMW. Используйте на свой риск; перед установкой припаркуйте автомобиль.",
+"log.title": "Журнал установщика",
+"log.note": "Журнал всегда на английском, чтобы им можно было поделиться.",
+"log.copy": "Копировать журнал",
+"log.copied": "Скопировано",
+"log.empty": "Пока ничего не запускалось.",
+"common.cancel": "Отмена",
+"common.unknown": "неизвестно",
+"common.nothing": "ничего",
+"common.working": "Выполняется...",
+"common.ready": "Готово к применению.",
+"common.check_first": "Сначала проверьте автомобиль.",
+"common.not_checked": "Проверка ещё не выполнялась.",
+"common.stopped": "Работа остановлена. Смотрите журнал справа.",
+"common.in_log": "Показано в журнале справа.",
+"common.no_answer": "Программа установщика не отвечает ({error}). Запустите её снова.",
+"common.lost": "Потеряна связь с программой установщика: {error}",
+"common.no_apps": "Приложения не найдены в папке {folder}",
+"col.app": "Приложение",
+"col.slot": "Слот",
+"col.what": "Что это",
+"col.does": "Что делает",
+"conn.title": "Подключение к автомобилю",
+"conn.intro": "Припаркуйте автомобиль и разбудите iDrive. Подключите кабель ENET к разъёму OBD. Включите SSH на головном устройстве с помощью <a href=\"https://ssh.bavarian-aa.uk/\" target=\"_blank\" rel=\"noopener\">Bavarian SSH Client<\/a> (при каждом перезапуске головного устройства доступ снова блокируется). Затем проверьте автомобиль; проверка только читает данные.",
+"conn.check": "Проверить автомобиль",
+"conn.settings": "Настройки подключения",
+"conn.head": "Адрес головного устройства",
+"conn.bind": "Сетевой адаптер этого компьютера",
+"conn.auto": "Найти автоматически",
+"conn.gateway": "Диагностический шлюз (записывается в каждое приложение)",
+"conn.password": "Пароль головного устройства",
+"conn.other": "Ранняя бета: разрешить также головное устройство с <b>другой известной прошивкой NBT Evo<\/b>, а не только с той, для которой эти приложения созданы и на которой проверены. Ожидается, что они там загрузятся, но этого ещё никто не пробовал.",
+"conn.adapters": "Сетевой адрес этого компьютера со стороны автомобиля: {list}",
+"conn.no_adapter": "На этом компьютере пока не найден сетевой адрес со стороны автомобиля. Кабель ENET подключён?",
+"conn.about": "Прошивка: {firmware}, экран: {screen}.",
+"conn.match": "Связь с головным устройством есть, оно подходит для этих приложений.",
+"conn.beta": "Связь с головным устройством есть. РАННЯЯ БЕТА: его прошивка отличается от версии, на которой проверены эти приложения.",
+"conn.folders": "На нём {n} {n|папка|папки|папок} приложений: OwlDrive: {ours}, старых или снятых с поддержки: {retired}, из других установщиков: {other}. Смотрите шаг 2.",
+"conn.gate_bad": "Связь с головным устройством есть, но проверка фреймворка не пройдена. Не устанавливайте.",
+"compat.title": "Заработает ли это на моём автомобиле?",
+"compat.intro": "Запрашивает у блоков управления автомобиля по кабелю ENET все значения, которые нужны приложениям, и сообщает, какие приложения работают. Зажигание должно быть включено. Только чтение: ничего устанавливать не нужно, головное устройство не затрагивается.",
+"compat.check": "Проверить мой автомобиль",
+"compat.xtest": "Тест переключения xDrive",
+"compat.xyes": "Да, переключить и вернуть",
+"compat.xask": "Тест отправляет команду переключения в блок DSC: автомобиль на короткое время перейдёт в другой режим привода и вернётся обратно. Двигатель работает или зажигание включено, автомобиль стоит на месте, селектор в положении P, нога на тормозе. Продолжить?",
+"compat.xnothing": "Ничего не отправлено.",
+"compat.done": "Проверка завершена. Журнал справа — это полный отчёт; в нём нет VIN-номера, им можно делиться.",
+"compat.word.YES": "работает",
+"compat.word.PARTLY": "работает частично",
+"compat.word.NO": "не работает",
+"compat.word.UNCLEAR": "нет однозначного ответа",
+"compat.word.TEST": "нужен тест",
+"have.title": "Сейчас на головном устройстве",
+"have.intro": "Все папки приложений, найденные на головном устройстве, — из этого установщика или любого другого. Решите для каждой, останется ли она. Приложения из других установщиков не затрагиваются, пока вы не выберете «Удалить», а перед удалением такого приложения его копия сохраняется на этом компьютере.",
+"have.unchecked": "Проверьте автомобиль, чтобы увидеть, что установлено.",
+"have.none": "На головном устройстве нет папок приложений.",
+"have.is.current": "Приложение OwlDrive, та же версия, что и в этом установщике.",
+"have.is.older": "Приложение OwlDrive, версия отличается от имеющейся в этом установщике (v{version}).",
+"have.is.language": "Приложение OwlDrive, та же версия, но на другом языке: {now}.",
+"have.older_lang": " Язык тоже другой: {now}.",
+"have.lang_note": "Приложений OwlDrive на головном устройстве на другом языке, чем эта страница: {n}. Чтобы сменить язык (новый: {lang}), нажмите «{button}» на шаге 3, а затем примените изменения на шаге 4.",
+"have.is.samename": "Другая сборка под именем, которое использует и этот установщик; вероятно, из другого установщика.",
+"have.is.retired": "Более раннее приложение OwlDrive (со старым именем или снятое с поддержки). Установщик его удалит; сохранённые настройки переименованного приложения переносятся.",
+"have.is.other": "Из другого установщика. Этому установщику оно неизвестно.",
+"have.tag.current": "актуально",
+"have.tag.older": "другая версия",
+"have.tag.language": "другой язык",
+"have.tag.samename": "другая сборка",
+"have.tag.retired": "снято с поддержки",
+"have.tag.other": "другой установщик",
+"have.will.current": "будет переустановлено",
+"have.will.samename": "будет заменено (с сохранением копии)",
+"have.will.older": "будет обновлено",
+"have.will.language": "будет {lang}",
+"have.keep": "Оставить",
+"have.remove": "Удалить",
+"have.copy": "Сохранить копию",
+"have.copy_tip": "Копирует это приложение на этот компьютер. На головном устройстве ничего не меняется.",
+"have.copy_log": "Сохранение копии: {app}",
+"have.copy_done": "Копия {app} сохранена на этом компьютере (шаг 5). На головном устройстве ничего не изменено.",
+"pause.start1": "одного нормального запуска",
+"pause.start2": "двух нормальных запусков",
+"pause.start3": "трёх нормальных запусков",
+"pause.of": "{n} из {limit}",
+"pause.over": "{n}, предел — {limit}",
+"pause.paused": "Приложения OwlDrive приостановлены. iDrive перезапускался несколько раз, каждый раз в течение минуты (насчитано: {counted}). Они снова заработают сами после {starts} или сейчас:",
+"pause.end": "Завершить паузу",
+"pause.when": "Подействует при следующем запуске iDrive.",
+"pause.over_now": "Пауза завершена. При следующем запуске iDrive приложения запустятся как обычно.",
+"pause.running": "Приложения OwlDrive работают. Насчитано быстрых перезапусков: {n} из {limit}.",
+"pause.bmw": "Собственный счётчик сбоев BMW: {value}. Только читается и никогда не изменяется; где именно BMW хранит это число — наше предположение, пока оно не сверено на автомобиле. Пауза от него не зависит.",
+"apps.title": "Приложения OwlDrive для установки",
+"apps.intro": "Пилотная линейка использует штатные страницы меню BMW. Полноэкранная линейка сама рисует весь экран; если полноэкранный режим не появляется, каждое её приложение переходит на простую страницу.",
+"apps.pilot": "Пилотная линейка",
+"apps.fs": "Полноэкранная линейка",
+"apps.pilot_sub": "страницы меню BMW",
+"apps.fs_sub": "собственные полноэкранные страницы",
+"apps.all": "Все",
+"apps.new": "Только отсутствующие и устаревшие",
+"apps.none": "Ничего",
+"apps.count": "Выбрано: {n} из {total}",
+"apps.sends": "отправляет команды",
+"apps.tool": "тестовый инструмент",
+"apps.on.current": "в автомобиле",
+"apps.on.older": "в автомобиле: v{version}",
+"apps.on.language": "в автомобиле: {lang}",
+"apps.on.samename": "в автомобиле другая сборка",
+"apps.on.none": "нет в автомобиле",
+"apps.lang.en": "английский",
+"apps.lang.tr": "турецкий",
+"apps.lang.ru": "русский",
+"apps.slot_tip": "Слот меню. По умолчанию {slot}. Меняйте его, только чтобы избежать конфликта с другим приложением.",
+"apps.slot_aria": "Слот меню для {app}",
+"plan.title": "Применение",
+"plan.intro": "Каждый файл после отправки считывается с головного устройства и сравнивается. Приложение, которое отправляет команды, делает это только тогда, когда вы нажимаете его кнопку в автомобиле.",
+"plan.apply": "Применить эти изменения",
+"plan.yes": "Да, выполнить",
+"plan.lang": "Язык приложений",
+"plan.lang_text": "Приложения устанавливаются на языке этой страницы. Для другого языка переключите язык страницы справа вверху.",
+"plan.lang_missing": "В этом установщике нет приложений на этом языке ({lang}). Ничего нельзя установить, пока вы не переключите страницу на другой язык справа вверху.",
+"plan.lang_change": "Сменится язык",
+"plan.lang_now": "{app} (сейчас {now})",
+"plan.install": "Установить",
+"plan.nothing_new": "ничего нового",
+"plan.slots": "Слоты меню",
+"plan.slot_line": "{app}: слот {slot} (по умолчанию {default})",
+"plan.replace": "Заменить",
+"plan.replace_note": "Другая сборка с тем же именем копируется на этот компьютер, прежде чем будет заменена.",
+"plan.remove": "Удалить",
+"plan.remove_note": "Сначала сохраняется копия: {apps}. Папка: {folder}",
+"plan.keep": "Оставить как есть",
+"plan.lang_mixed": "Останутся на другом языке: {apps}. Чтобы сменить и их, отметьте их на шаге 3.",
+"plan.clash_car": "{app} и {other} (на головном устройстве) используют один и тот же слот меню {slot}. Задайте для {app} другой слот на шаге 3, удалите {other} на шаге 2 или снимите отметку с {app}.",
+"plan.clash_both": "Для {app} и {other} задан один и тот же слот меню {slot}. Задайте одному из них другой слот на шаге 3.",
+"plan.fix": "Взять следующий свободный слот для нашего приложения",
+"plan.clash": "Два приложения претендуют на один слот меню. Устраните конфликт выше.",
+"plan.nothing": "Менять нечего. Отметьте приложение на шаге 3 или выберите «Удалить» на шаге 2.",
+"plan.old": "Устанавливайте все приложения OwlDrive из этого пакета вместе. Из более старого пакета и не отмечены: {apps}. Старые приложения не поддерживают паузу и приносят с собой старую программу связи.",
+"plan.ask": "Пожалуйста, прочитайте список выше. Пока ничего не изменено.",
+"plan.log": "Применение изменений",
+"plan.done": "Готово.",
+"plan.done_installed": " Установлено и проверено: {apps}.",
+"plan.done_removed": " Удалено: {apps}.",
+"plan.done_copies": "Копии удалённых или заменённых приложений находятся в папке {folder}",
+"plan.done_restart": "Теперь перезапустите iDrive: удерживайте регулятор громкости, пока экран не погаснет. Приложения находятся в меню «Мой автомобиль».",
+"plan.failed": "Снова запустите «Проверить автомобиль», чтобы увидеть, что сейчас есть на головном устройстве.",
+"copies.title": "Сохранённые копии",
+"copies.intro": "Копии удалённых или заменённых приложений, которые хранятся на этом компьютере. «Восстановить» возвращает копию на головное устройство точно в том виде, в каком она была сохранена. Имя её папки и её слот меню должны быть свободны на головном устройстве.",
+"copies.none": "Сохранённых копий пока нет.",
+"copies.none_long": "Сохранённых копий пока нет. Они появятся здесь после удаления или замены приложения из другого установщика.",
+"copies.taken": "На головном устройстве есть приложение с таким именем папки. Удалите его на шаге 2 и примените изменения, затем восстановите копию.",
+"copies.slot_taken": "{app} на головном устройстве использует тот же слот меню {slot}. Сначала удалите его.",
+"copies.desc": "Сохранено {saved}. {n} {n|файл|файла|файлов}, {kb} КБ.",
+"copies.desc_slot": "Сохранено {saved}. {n} {n|файл|файла|файлов}, {kb} КБ, слот меню {slot}.",
+"copies.restore": "Восстановить",
+"copies.confirm": "Подтвердить восстановление",
+"copies.log": "Восстановление: {app}",
+"copies.done": "{app} снова на головном устройстве, все файлы проверены.",
+"copies.done_exec": "Вспомогательную программу не удалось пометить как исполняемую; смотрите журнал.",
+"copies.done_restart": "Перезапустите iDrive, чтобы меню обновилось.",
+"tools.title": "После установки",
+"tools.intro": "Перезапустите iDrive (удерживайте регулятор громкости, пока экран не погаснет). Приложения появятся в меню <b>«Мой автомобиль»<\/b>. Эти инструменты только читают данные.",
+"tools.probe": "Тест работы без кабеля",
+"tools.bridge": "Журнал работы без кабеля",
+"tools.fs": "Журнал полноэкранного режима",
+"tools.hint": "Тест работы без кабеля: просит головное устройство связаться с каждым блоком управления по своему внутреннему каналу. Запускайте его после установки, с подключённым кабелем.",
+"tools.up": "Внутренний канал на этом автомобиле РАБОТАЕТ. Каждая строка OK в журнале — это блок управления, который можно читать, когда к разъёму OBD ничего не подключено.",
+"tools.down": "Внутренний канал не установился. Скопируйте журнал и отправьте его.",
+"core.paramiko": "paramiko не установлен. Выполните: py -m pip install paramiko",
+"core.reach": "Не удалось связаться с {host}:22 ({error}).\n  - Включён ли SSH (Bavarian client; снова блокируется при каждой перезагрузке)?\n  - Подключён ли кабель ENET?  - Верен ли IP-адрес головного устройства?\n  (Если на компьютере несколько адаптеров 169.254.x.x, укажите --bind <your-ENET-169.254-ip>.)",
+"core.ssh": "Не удалось открыть SSH-соединение с {host} ({error}).\n  - Включён ли SSH (Bavarian client; снова блокируется при каждой перезагрузке)?\n  - Подключён ли кабель ENET?  - Верен ли IP-адрес головного устройства?\n  Если это ошибка алгоритма/handshake, пришлите мне текст сообщения, и я закреплю старые алгоритмы.",
+"core.not_evo": "Головное устройство не сообщило 'QNX ... 6.5.0 ... armle'. Это не головное устройство NBT Evo (для EntryNav2 или iDrive 7 нужна другая сборка приложений, которой пока нет).",
+"core.fw_read": "Не удалось прочитать {file} с головного устройства ({folder}). Без этого файла нельзя определить, подходят ли приложения к этому автомобилю.",
+"core.fw_other": "Версия фреймворка этого головного устройства ({found}) отличается от той, для которой эти приложения созданы и на которой проверены ({ours}). Ожидается, что они загрузятся, но это не доказано. Чтобы попробовать в режиме ранней беты, явно разрешите это (на странице: «Настройки подключения»; в командной строке: --allow-other-framework).",
+"core.fw_unknown": "Фреймворк этого головного устройства не относится к известным версиям NBT Evo. НЕ устанавливайте. (Отправьте журнал; обходите эту проверку, только если полностью уверены: --skip-gate.)",
+"core.screen": "Экран этого головного устройства — {screen}. Приложения рассчитаны на широкие экраны (1280x480, 1440x540, 1920x720); для этого более узкого экрана макета пока нет.",
+"core.no_bridge": "{file} не найден в {folder}. Сначала установите приложения.",
+"core.bk_list": "Копия {app}: не удаётся прочитать содержимое папки {folder}.",
+"core.bk_size": "Копия {app}: размер полученного файла {file} — {got} байт, а головное устройство сообщает {want}. Ничего не удалено.",
+"core.bk_empty": "Для копии {app} не найдено ни одного файла. Ничего не удалено.",
+"core.rs_name": "В сохранённой копии есть файл с именем, которое этот установщик не отправит: {file}",
+"core.rs_folder": "Это не папка сохранённого приложения: {folder}",
+"core.rs_manifest": "В {folder} нет файла .manifest, значит, это не папка приложения.",
+"core.rs_there": "{app} уже есть на головном устройстве. Сначала удалите его (копия сохранится), затем восстановите эту копию.",
+"core.rs_slot": "Конфликт слотов меню: {app} (сохранённая копия) и {other} (на головном устройстве) используют один слот меню {slot}. Сначала удалите {other}.",
+"core.mkdir": "Не удалось создать папку для {app}: {error}",
+"core.upload": "Не удалось отправить {file}: {error}",
+"core.verify": "Проверка {file} НЕ ПРОЙДЕНА (отправлено байт: {want}, считано обратно: {got})",
+"core.counter": "Не удалось записать счётчик перезапусков.",
+"core.clash": "Конфликт слотов меню. Удалите другое приложение или не устанавливайте наше:\n{list}",
+"core.clash_car": "  {app} и {other} (на головном устройстве) используют один слот меню {slot}",
+"core.clash_both": "  {app} и {other} (оба устанавливаются) используют один слот меню {slot}",
+"core.slot_range": "Слот меню для {app} должен быть числом от {min} до {max}, указано: {value}",
+"core.slot_tag": "Не удаётся изменить слот меню: в манифесте ожидался один идентификатор (connector id), найдено: {n}",
+"core.source": "Исходная папка не найдена: {folder}",
+"core.lang_missing": "в этом установщике нет приложений на этом языке: {language} (папка не найдена: {folder}). Ничего не изменено.",
+"core.lang_mark": "приложения в папке {folder} помечены как язык '{found}', а не '{want}'. Ничего не изменено.",
+"core.missing": "Нет в {folder}: {apps}\n  Имеются: {available}",
+"core.unexpected": "Непредвиденная ошибка\n{details}",
+"core.gateway": "Шлюз автомобиля не отвечает ({error}).\n  - Кабель ENET подключён к разъёму OBD и к этому компьютеру?\n  - Зажигание включено?\n  - Если не помогает, выберите правильный сетевой адаптер в настройках подключения.",
+"core.engine": "Блок управления двигателем не отвечает. Включите зажигание и запустите проверку снова.",
+"core.lost": "Потеряна связь с автомобилем ({error}).",
+"core.err.nocar": "на сетевом кабеле автомобиль не найден",
+"core.err.noconn": "нет соединения с {addr} ({error})",
+"core.err.closed": "шлюз закрыл соединение",
+"core.err.data": "неожиданные данные от шлюза",
+"core.srv.nothing": "Делать нечего: не выбрано ни одного приложения для установки или удаления.",
+"core.srv.noapp": "Приложение не выбрано.",
+"core.srv.nocopy": "Сохранённая копия не выбрана.",
+"core.srv.busy": "Ещё выполняется другой шаг.",
+"core.x.nomode": "НЕВОЗМОЖНО: этот блок DSC не сообщает режим привода. Ничего не отправлено.",
+"core.x.notparked": "НЕ ЗАПУЩЕНО: автомобиль должен стоять на месте, селектор — в положении P. Ничего не отправлено.",
+"core.x.works": "ПЕРЕКЛЮЧЕНИЕ РАБОТАЕТ по кабелю на этом автомобиле. Если приложение на головном устройстве всё равно не срабатывает, команду отклоняет собственный канал головного устройства для работы без кабеля.",
+"core.x.refused_running": "На этом автомобиле команду ОТКЛОНЯЕТ САМ БЛОК DSC (последний ответ: {answer}). Головное устройство ни при чём. Двигатель работает. На большинстве автомобилей переключение принимается только при заглушённом двигателе: заглушите двигатель, включите зажигание и запустите тест снова.",
+"core.x.refused": "На этом автомобиле команду ОТКЛОНЯЕТ САМ БЛОК DSC (последний ответ: {answer}). Головное устройство ни при чём. Пожалуйста, отправьте этот отчёт.",
+"core.x.unconfirmed": "НЕ ПОДТВЕРЖДЕНО ({answer}). Пожалуйста, отправьте этот отчёт.",
+"core.a.accepted": "принято",
+"core.a.none": "нет ответа",
+"core.a.short": "слишком короткий ответ",
+"core.a.moved": "остановлено: автомобиль больше не стоит на месте (0 км/ч) в положении P",
+"core.c.live": "{app}, страница живых данных",
+"core.c.switch": "{app}, переключение",
+"core.c.all": "все значения есть",
+"core.c.without": "без следующих значений: {values}",
+"core.c.missing": "этот автомобиль не передаёт следующие значения: {values}",
+"core.c.unclear": "нет однозначного ответа по следующим значениям: {values}; повторите проверку при работающем двигателе",
+"core.c.mode_ok": "режим привода читается; принимает ли этот автомобиль команду, покажет только тест переключения xDrive",
+"core.c.mode_no": "режим привода не читается ({reasons})",
+"core.c.exhaust": "чтением не проверить: нажмите в приложении ОТКРЫТА и ЗАКРЫТА и послушайте звук",
+"unit.engine_unit": "блок управления двигателем",
+"unit.gearbox_unit": "блок управления коробкой передач",
+"unit.transfer_case_unit": "блок управления раздаточной коробкой",
+"unit.stability_control": "блок DSC",
+"unit.body_controller": "блок управления кузовом (BDC)",
+"unit.left_headlight_unit": "блок управления левой фарой",
+"unit.right_headlight_unit": "блок управления правой фарой",
+"nrc.10": "общий отказ",
+"nrc.11": "сервис не поддерживается",
+"nrc.12": "функция не поддерживается",
+"nrc.13": "неверная длина",
+"nrc.21": "занят",
+"nrc.22": "условия не выполнены",
+"nrc.24": "неверный порядок",
+"nrc.25": "нет ответа от блока за шлюзом",
+"nrc.31": "неизвестно этому блоку",
+"nrc.33": "заблокировано",
+"nrc.72": "ошибка программирования",
+"nrc.7E": "недоступно в этой сессии",
+"nrc.7F": "сервис недоступен в этой сессии",
+"val.engine_data_block": "блок данных двигателя",
+"val.engine_speed": "обороты двигателя",
+"val.road_speed": "скорость автомобиля",
+"val.coolant_temperature": "температура охлаждающей жидкости",
+"val.intake_air_temperature": "температура воздуха на впуске",
+"val.ignition_timing": "угол опережения зажигания",
+"val.afr": "AFR",
+"val.rail_pressure": "давление в топливной рампе",
+"val.outside_pressure": "атмосферное давление",
+"val.boost": "давление наддува",
+"val.boost_target": "целевое давление наддува",
+"val.afr_target": "целевой AFR",
+"val.rail_pressure_target": "целевое давление в топливной рампе",
+"val.timing_target": "целевой угол опережения зажигания",
+"val.knock_retard": "откат зажигания по детонации",
+"val.torque": "крутящий момент",
+"val.coolant_target": "целевая температура охлаждающей жидкости",
+"val.misfire_counters": "счётчики пропусков воспламенения",
+"val.oil_temperature": "температура масла",
+"val.oil_pressure": "давление масла",
+"val.air_mass": "масса воздуха",
+"val.g_meter_acceleration": "g-метр (ускорение)",
+"val.g_meter_cornering": "g-метр (повороты)",
+"val.gearbox_temperature": "температура коробки передач",
+"val.gear": "передача",
+"val.accelerator_pedal": "педаль акселератора",
+"val.park_position": "положение P",
+"val.gearbox_shaft_speeds": "обороты валов коробки передач",
+"val.drive_mode": "режим привода",
+"val.front_axle_torque": "момент на передней оси",
+"val.left_headlight_values": "данные левой фары",
+"val.right_headlight_values": "данные правой фары",
+"val.headlight_level_the_car_asks_for": "запрошенный автомобилем уровень фар",
+"val.fault_memory": "память ошибок"
+}
+};
+/* LANG-END */
+</script>
 <script>
 (function () {
   var TOKEN = new URLSearchParams(location.search).get("t") || "";
   var $ = function (id) { return document.getElementById(id); };
   var pause = null, info = null, byId = {}, onCar = null, gateOk = false, busy = false, logText = "";
+  var asking = false;   // step 4 waits for "Yes, do it"
+  var applied = false;  // the box of step 4 shows the result of a finished apply: refresh() leaves it alone
+  var compatText = "";  // output of the last compatibility check
   var pick = {};        // Deck app id -> true when ticked for install
   var slot = {};        // Deck app id -> menu slot chosen on this page (empty = the app's default)
+
+  /* ---- language: every text of the page comes from LANG (lang/*.json). Nothing below may test a shown text; the installer core's
+     own output is always English and may be tested. */
+  var LANGS = ["en", "tr", "ru"], lang = "en";
+  function plural(l, n, forms) {
+    var i = 0, a = Math.abs(n) % 100, b = a % 10;
+    if (l === "en") i = n === 1 ? 0 : 1;
+    else if (l === "ru") i = a > 10 && a < 15 ? 2 : b === 1 ? 0 : b >= 2 && b <= 4 ? 1 : 2;
+    return forms[Math.min(i, forms.length - 1)];
+  }
+  function t(key, p) {
+    var l = lang, s = LANG[l][key];
+    if (!s) { l = "en"; s = LANG.en[key]; }
+    if (!s) return key;
+    return s.replace(/\{(\w+)((?:\|[^{}|]*)*)\}/g, function (all, name, forms) {
+      if (!p || p[name] === undefined) return all;
+      return forms ? plural(l, p[name], forms.slice(1).split("|")) : String(p[name]);
+    });
+  }
+  function put(e, text) {      /* names stay English inside Turkish capitals (xDrive -> XDRIVE, not XDRİVE) */
+    if (lang !== "tr" || !/Drive|Owl|Deck/.test(text)) { e.textContent = text; return; }
+    e.textContent = "";
+    text.split(/([A-Za-z]*(?:Drive|Owl|Deck)[A-Za-z]*)/).forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2) { var n = document.createElement("bdi"); n.lang = "en"; n.textContent = part; e.appendChild(n); } else e.appendChild(document.createTextNode(part));
+    });
+  }
+  function firstLang() {
+    var c = "", m = /(?:^|; )owllang=(\w+)/.exec(document.cookie);
+    try { c = localStorage.getItem("owllang") || ""; } catch (e) {}
+    if (LANGS.indexOf(c) < 0) c = m ? m[1] : "";          /* the program may use another port next time: only the cookie is kept then */
+    if (LANGS.indexOf(c) < 0) c = (navigator.language || "").toLowerCase().slice(0, 2);
+    return LANGS.indexOf(c) < 0 ? "en" : c;
+  }
+  function setLang(l) {
+    lang = l; document.documentElement.lang = l; document.title = t("page.title");
+    document.querySelectorAll("[data-i18n]").forEach(function (e) { put(e, t(e.getAttribute("data-i18n"))); });
+    document.querySelectorAll("[data-i18n-html]").forEach(function (e) { e.innerHTML = t(e.getAttribute("data-i18n-html")); });
+    document.querySelectorAll("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === l ? "true" : "false"); });
+    $("lang").setAttribute("aria-label", t("page.lang"));
+    Object.keys(shown).forEach(function (id) { put($(id), shown[id]()); });
+    renderCompat();
+    if (info) { renderAdapters(); if (asking) draw(); else refresh(); }      /* the plan now names the apps of this language */
+  }
+  document.querySelectorAll("[data-lang]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var l = b.getAttribute("data-lang");
+      try { localStorage.setItem("owllang", l); } catch (e) {}
+      document.cookie = "owllang=" + l + "; max-age=31536000; path=/; SameSite=Strict";
+      setLang(l);
+    });
+  });
+
+  /* ---- the installer core speaks English (its log is for bug reports). Its fixed verdicts are shown in the page's language in the
+     status boxes; anything not listed here is shown as it came. Each rule: text key, pattern on the text with single spaces, names. */
+  var CORE = [
+    ["core.paramiko", /^paramiko is not installed\. Run: py -m pip install paramiko$/, []],
+    ["core.reach", /^could not reach (\S+):22 \((.*)\)\. - Is SSH enabled .*-ip>\.\)$/, ["host", "error"]],
+    ["core.ssh", /^could not open SSH to (\S+) \((.*)\)\. - Is SSH enabled .*legacy algos\.$/, ["host", "error"]],
+    ["core.not_evo", /^head unit did not report 'QNX .* which does not exist yet\)\.$/, []],
+    ["core.fw_read", /^could not read (\S+) from the head unit \((.*?)\)\. Without it the apps cannot be matched to this car\.$/, ["file", "folder"]],
+    ["core.fw_other", /^this head unit has a different framework version \((.*?)\) than the one these apps were built and tested on \((.*?)\)\. They are expected to load.*$/, ["found", "ours"]],
+    ["core.fw_unknown", /^this head unit's framework is not a known NBT Evo version\..*$/, []],
+    ["core.screen", /^this head unit has a (\d+x\d+) screen\..*$/, ["screen"]],
+    ["core.no_bridge", /^no (\S+) found under (.*) - install the apps first$/, ["file", "folder"]],
+    ["core.bk_list", /^backup of (\S+): cannot list (.*)$/, ["app", "folder"]],
+    ["core.bk_size", /^backup of (\S+): (.*) came back as (\d+) bytes, the head unit says (-?\d+)\. Nothing was removed\.$/, ["app", "file", "got", "want"]],
+    ["core.bk_empty", /^backup of (\S+) found no files\. Nothing was removed\.$/, ["app"]],
+    ["core.rs_name", /^saved copy has a file name this installer will not send: (.*)$/, ["file"]],
+    ["core.rs_folder", /^not a saved app folder: (.*)$/, ["folder"]],
+    ["core.rs_manifest", /^(.*) has no \.manifest file, so it is not an app folder$/, ["folder"]],
+    ["core.rs_there", /^(\S+) is already on the head unit\. Remove it first \(a copy is saved\), then restore this one\.$/, ["app"]],
+    ["core.rs_slot", /^menu slot conflict: (\S+) \(saved copy\) and (\S+) \(on the head unit\) both use menu slot (\d+)\. Remove \S+ first\.$/, ["app", "other", "slot"]],
+    ["core.mkdir", /^mkdir (?:for )?(\S+) failed: ?(.*)$/, ["app", "error"]],
+    ["core.upload", /^upload (.*?) failed: ?(.*)$/, ["file", "error"]],
+    ["core.verify", /^verify FAILED for (.*) \(got (\d+) bytes, sent (\d+)\)$/, ["file", "got", "want"]],
+    ["core.counter", /^the restart counter could not be written$/, []],
+    ["core.clash", /^menu slot conflict\. Remove the other app or leave ours out: (.*)$/, ["list"]],
+    ["core.slot_range", /^menu slot for (\S+) must be a number from (\d+) to (\d+), got (.*)$/, ["app", "min", "max", "value"]],
+    ["core.slot_tag", /^cannot change the menu slot: expected one connector id in the manifest, found (\d+)$/, ["n"]],
+    ["core.source", /^source folder not found: (.*)$/, ["folder"]],
+    ["core.lang_missing", /^the (English|Turkish|Russian) apps are not in this installer \(folder not found: (.*)\)\. Nothing was changed\.$/, ["language", "folder"]],
+    ["core.lang_mark", /^the apps in (.*) are marked as language '(.*)', not '(.*)'\. Nothing was changed\.$/, ["folder", "found", "want"]],
+    ["core.missing", /^not in (.*?): (?!\\|\/)(.*) available: (.*)$/, ["folder", "apps", "available"]],
+    ["core.gateway", /^the car's gateway does not answer \((.*)\)\. - ENET cable in the OBD port .*$/, ["error"]],
+    ["core.engine", /^the engine unit does not answer\. Switch the ignition on and run the check again\.$/, []],
+    ["core.lost", /^lost contact with the car \((.*)\)\.$/, ["error"]],
+    ["core.srv.nothing", /^nothing to do: no app is selected for install or removal$/, []],
+    ["core.srv.noapp", /^no app selected$/, []],
+    ["core.srv.nocopy", /^no saved copy selected$/, []],
+    ["core.srv.busy", /^another step is still running$/, []],
+    ["core.x.nomode", /^NOT POSSIBLE: this stability control does not report a drive mode\. Nothing was sent\.$/, []],
+    ["core.x.notparked", /^NOT STARTED: the car must stand still with the selector in Park\. Nothing was sent\.$/, []],
+    ["core.x.works", /^THE SWITCH WORKS over the cable on this car\. If the app .* refuses the command\.$/, []],
+    ["core.x.refused_running", /^THE STABILITY CONTROL ITSELF REFUSES the command on this car \(last answer: (.*?)\)\. The head unit is not the cause\. The engine is running\. .* run this test again\.$/, ["answer"]],
+    ["core.x.refused", /^THE STABILITY CONTROL ITSELF REFUSES the command on this car \(last answer: (.*?)\)\. The head unit is not the cause\. Please send this report\.$/, ["answer"]],
+    ["core.x.unconfirmed", /^NOT CONFIRMED \((.*)\)\. Please send this report\.$/, ["answer"]]
+  ];
+  var PARTS = [      /* pieces inside a verdict: the reason in brackets, a control unit's answer, the per-app details */
+    ["core.err.nocar", /^no car found on the network cable$/, []],
+    ["core.err.noconn", /^no connection to (\S+) \((.*)\)$/, ["addr", "error"]],
+    ["core.err.closed", /^the gateway closed the connection$/, []],
+    ["core.err.data", /^unexpected data from the gateway$/, []],
+    ["core.a.accepted", /^accepted$/, []],
+    ["core.a.none", /^no answer$/, []],
+    ["core.a.short", /^answer too short$/, []],
+    ["core.a.moved", /^stopped: the car is no longer at 0 km\/h in Park$/, []],
+    ["core.c.live", /^(.*), live page$/, ["app"]],
+    ["core.c.switch", /^(.*), switch$/, ["app"]],
+    ["core.c.all", /^every value is there$/, []],
+    ["core.c.without", /^without: (.*)$/, ["values"]],
+    ["core.c.missing", /^this car does not deliver (.*)$/, ["values"]],
+    ["core.c.unclear", /^no clear answer for (.*); run the check again with the engine running$/, ["values"]],
+    ["core.c.mode_ok", /^the drive mode can be read; only the xDrive switch test shows whether this car takes the command$/, []],
+    ["core.c.mode_no", /^the drive mode cannot be read \((.*)\)$/, ["reasons"]],
+    ["core.c.exhaust", /^cannot be checked by reading: press Open and Closed in the app and listen$/, []]
+  ];
+  function byRules(rules, text) {      /* the translated text, or null when no rule knows it */
+    var s = text.replace(/\s+/g, " ").trim();
+    for (var i = 0; i < rules.length; i++) {
+      var m = rules[i][1].exec(s); if (!m) continue;
+      var p = {}; rules[i][2].forEach(function (name, n) { p[name] = (inside[name] || String)(m[n + 1]); });
+      return t(rules[i][0], p);
+    }
+    return null;
+  }
+  function word(prefix, text) { var k = prefix + text.toLowerCase().replace(/[^a-z0-9]+/g, "_"); return LANG.en[k] === text ? t(k) : text; }
+  var inside = {
+    error: function (s) { return byRules(PARTS, s) || s; },
+    answer: function (s) { var m = /^NRC ([0-9A-F]{2}) (.*)$/.exec(s); return m ? "NRC " + m[1] + " " + (LANG.en["nrc." + m[1]] === m[2] ? t("nrc." + m[1]) : m[2]) : byRules(PARTS, s) || s; },
+    values: function (s) {      /* a list of value names; two of the names hold a comma themselves */
+      var a = s.split(", "), out = [];
+      for (var i = 0; i < a.length; i++) { var w = i + 1 < a.length && a[i] === "g-meter" ? a[i] + ", " + a[++i] : a[i]; out.push(word("val.", w)); }
+      return out.join(", ");
+    },
+    reasons: function (s) {
+      return s.split("; ").map(function (r) { var m = /^(.*) ([0-9A-F]+): (.*)$/.exec(r); return m ? word("unit.", m[1]) + " " + m[2] + ": " + inside.answer(m[3]) : r; }).join("; ");
+    },
+    list: function (s) {
+      var out = [], m, re = /(\S+) and (\S+) \((on the head unit|both being installed)\) both use menu slot (\S+)/g;
+      while ((m = re.exec(s))) out.push(t(m[3] === "on the head unit" ? "core.clash_car" : "core.clash_both", { app: m[1], other: m[2], slot: m[4] }));
+      return out.length ? out.join("\n") : s;
+    }
+  };
+  function core(text) {
+    if (lang === "en") return text;
+    var m = /^unexpected error\n([\s\S]*)$/.exec(text);
+    return m ? t("core.unexpected", { details: m[1] }) : byRules(CORE, text) || text;
+  }
+  inside.language = function (s) { return langName({ English: "en", Turkish: "tr", Russian: "ru" }[s]); };
+  function part(text) { return lang === "en" ? text : byRules(PARTS, text) || text; }
+  window.OWL = { rules: function (text) { return byRules(CORE, text) || byRules(PARTS, text); }, core: core, part: part, t: t };      /* for the page test */
+
   function eff(id) { return slot[id] || byId[id].slot; }
   function used(except) {            /* every slot that is, or would be, taken */
     var u = {}; info.apps.forEach(function (a) { if (a.id !== except) u[pick[a.id] ? eff(a.id) : a.slot] = 1; });
@@ -186,17 +1219,26 @@ a { color: var(--info); }
     return fetch(path, { method: body ? "POST" : "GET", headers: { "X-Token": TOKEN, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); return j; }); });
   }
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-  function status(id, cls, text) { var s = $(id); s.className = "status " + (cls || ""); s.textContent = text; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) put(e, text); return e; }
+  var shown = {};       // element id -> function that gives its text in the current language
+  function show(id, text) { shown[id] = text; $(id).removeAttribute("data-i18n"); put($(id), text()); }
+  function status(id, cls, text) { if (id === "st-apply") applied = false; $(id).className = "status " + (cls || ""); show(id, text); }
+  function say(key, p) { return function () { return t(key, p); }; }
+  function clearApply() { applied = false; show("st-apply", function () { return ""; }); }
   function slotsFor(ids) { var o = {}; ids.forEach(function (i) { if (eff(i) !== byId[i].slot) o[i] = parseInt(eff(i), 10); }); return o; }
   function installs() { return info.apps.filter(function (a) { return pick[a.id]; }).map(function (a) { return a.id; }); }
   function removals() { return onCar ? Object.keys(onCar).filter(function (n) { return drop[n] && !pick[n]; }).sort() : []; }
   function title(n) { return byId[n] ? byId[n].title : n; }
 
+  /* the apps are installed in the language this page is shown in */
+  function langName(l) { return LANG.en["apps.lang." + l] ? t("apps.lang." + l) : l; }
+  function hasLang() { return info.languages.indexOf(lang) >= 0; }
+  function otherLang(n) { return !!(onCar && onCar[n] && byId[n] && onCar[n].version && onCar[n].lang !== lang); }
+
   /* what kind of thing is this folder on the head unit */
   function kind(n) {
     var c = onCar[n], a = byId[n];
-    if (a && c.version) return c.version === a.version ? "current" : "older";
+    if (a && c.version) return c.version !== a.version ? "older" : c.lang !== lang ? "language" : "current";
     if (a) return "samename";
     if (info.archived.indexOf(n) >= 0) return "retired";
     return "other";
@@ -210,79 +1252,78 @@ a { color: var(--info); }
   function renderPause() {
     var box = $("pause"); box.textContent = "";
     if (!onCar || !pause) return;
-    var starts = { 3: "one normal start", 4: "two normal starts", 5: "three normal starts" }[pause.n] || "one normal start", d;
+    var d;
     if (pause.paused) {
-      d = el("div", "warn", "OwlDrive apps are paused. iDrive restarted several times, each time within a minute (counted: " + (pause.n > pause.limit ? pause.n + ", the limit is " + pause.limit : pause.n + " of " + pause.limit) + "). They start again by themselves after " + starts + ", or now:");
-      var r = el("div", "row"), k = el("button", "primary", "End the pause"), s = el("span", "", "Takes effect at the next iDrive start.");
+      d = el("div", "warn", t("pause.paused", { counted: t(pause.n > pause.limit ? "pause.over" : "pause.of", { n: pause.n, limit: pause.limit }), starts: t({ 4: "pause.start2", 5: "pause.start3" }[pause.n] || "pause.start1") }));
+      var r = el("div", "row"), k = el("button", "primary", t("pause.end")), s = el("span", "", t("pause.when"));
       r.style.marginTop = "10px"; s.style.color = "var(--dim)"; k.id = "b-pause"; k.disabled = busy || !gateOk;
       k.addEventListener("click", function () {
-        run({ action: "pause-reset" }, "st-pause", "End the pause", function (ok, text) {
+        run({ action: "pause-reset" }, "st-pause", say("pause.end"), function (ok, text) {
           if (ok) { pause.paused = false; pause.n = 0; }
-          status("st-pause", ok ? "ok" : "bad", ok ? "The pause is over. The apps start normally at the next iDrive start." : stopReason(text));
+          status("st-pause", ok ? "ok" : "bad", ok ? say("pause.over_now") : stopReason(text));
         });
         $("st-pause").hidden = false;
       });
       r.appendChild(k); r.appendChild(s); d.appendChild(r);
-    } else d = el("div", "status ok", "OwlDrive apps are running. Quick restarts counted: " + pause.n + " of " + pause.limit + ".");
+    } else d = el("div", "status ok", t("pause.running", { n: pause.n, limit: pause.limit }));
     box.appendChild(d);
-    var b = el("p", "", "BMW's own crash counter: " + (pause.bmw === "unknown" ? "unknown" : pause.bmw + " of " + pause.bmwLimit) + ". Only read, never changed; where BMW keeps this number is our inference until it has been compared on a car. The pause does not depend on it.");
+    var b = el("p", "", t("pause.bmw", { value: pause.bmw === "unknown" ? t("common.unknown") : t("pause.of", { n: pause.bmw, limit: pause.bmwLimit }) }));
     b.id = "bmw-counter"; b.style.cssText = "margin:10px 0 18px;color:var(--dim);font-size:13px"; box.appendChild(b);
   }
 
   function renderHave() {
     renderPause();
     var box = $("have"); box.textContent = "";
-    if (!onCar) { box.appendChild(el("div", "status", "Check the car to see what is installed.")); return; }
+    if (!onCar) { box.appendChild(el("div", "status", t("have.unchecked"))); return; }
     var names = Object.keys(onCar).sort(function (x, y) { return title(x).localeCompare(title(y)); });
-    if (!names.length) { box.appendChild(el("div", "status", "No app folders on the head unit.")); return; }
+    if (!names.length) { box.appendChild(el("div", "status", t("have.none"))); return; }
+    var others = names.filter(otherLang).length;
+    if (others) { var ln = el("div", "status", t("have.lang_note", { n: others, lang: langName(lang), button: t("apps.new") })); ln.id = "lang-note"; ln.style.marginBottom = "12px"; box.appendChild(ln); }
     names.forEach(function (n) {
       var c = onCar[n], k = kind(n), row = el("div", "have");
       var nm = el("span", "name", title(n)); if (c.version) nm.appendChild(el("span", "ver", "v" + c.version));
-      var what = { current: "OwlDrive app, same version as in this installer.", older: "OwlDrive app, a different version than this installer has (v" + (byId[n] ? byId[n].version : "") + ").",
-        samename: "A different build under a name this installer also uses, probably from another installer.",
-        retired: "An earlier OwlDrive app (old name, or retired). The installer removes it; saved settings of a renamed app are carried over.", other: "From another installer. This installer does not know it." }[k];
-      var desc = el("span", "desc", what), tags = el("span", "tags"), sl = el("span", "slot", c.slot || "-");
-      tags.appendChild(el("span", "tag " + (k === "current" ? "on" : k === "older" ? "old" : k === "other" ? "" : "sends"), { current: "up to date", older: "other version", samename: "other build", retired: "retired", other: "other installer" }[k]));
-      if (pick[n]) tags.appendChild(el("span", "fixed", k === "current" ? "will be reinstalled" : k === "samename" ? "will be replaced (copy saved)" : "will be updated"));
+      var desc = el("span", "desc", t("have.is." + k, { version: byId[n] ? byId[n].version : "", now: langName(c.lang), lang: langName(lang) }) + (k === "older" && otherLang(n) ? t("have.older_lang", { now: langName(c.lang) }) : "")), tags = el("span", "tags"), sl = el("span", "slot", c.slot || "-");
+      tags.appendChild(el("span", "tag " + (k === "current" ? "on" : k === "older" || k === "language" ? "old" : k === "other" ? "" : "sends"), t("have.tag." + k)));
+      if (pick[n]) tags.appendChild(el("span", "fixed", t(k === "current" ? "have.will.current" : k === "samename" ? "have.will.samename" : k === "language" ? "have.will.language" : "have.will.older", { lang: langName(lang) })));
       else {
-        var seg = el("span", "seg"), keep = el("button", "", "Keep"), rm = el("button", "rm", "Remove");
+        var seg = el("span", "seg"), keep = el("button", "", t("have.keep")), rm = el("button", "rm", t("have.remove"));
         keep.setAttribute("aria-pressed", drop[n] ? "false" : "true"); rm.setAttribute("aria-pressed", drop[n] ? "true" : "false");
         keep.addEventListener("click", function () { drop[n] = false; refresh(); });
         rm.addEventListener("click", function () { drop[n] = true; refresh(); });
         seg.appendChild(keep); seg.appendChild(rm); tags.appendChild(seg);
       }
-      var cp = el("button", "small", "Save a copy"); cp.disabled = busy; cp.title = "Copies this app to this computer. Nothing on the head unit changes.";
+      var cp = el("button", "small", t("have.copy")); cp.disabled = busy; cp.title = t("have.copy_tip");
       cp.addEventListener("click", function () {
         $("st-have").hidden = false;
-        run({ action: "backup", names: [n] }, "st-have", "Save a copy of " + n, function (ok, text) {
-          status("st-have", ok ? "ok" : "bad", ok ? "A copy of " + title(n) + " is saved on this computer (step 5). Nothing on the head unit was changed." : stopReason(text));
+        run({ action: "backup", names: [n] }, "st-have", say("have.copy_log", { app: n }), function (ok, text) {
+          status("st-have", ok ? "ok" : "bad", ok ? say("have.copy_done", { app: title(n) }) : stopReason(text));
         });
       });
       tags.appendChild(cp);
       row.appendChild(nm); row.appendChild(sl); row.appendChild(desc); row.appendChild(tags); box.appendChild(row);
     });
-    var head = el("div", "cols h"); ["App", "Slot", "What it is", ""].forEach(function (t) { head.appendChild(el("span", "", t)); });
-    box.insertBefore(head, box.firstChild);
+    var head = el("div", "cols h"); [t("col.app"), t("col.slot"), t("col.what"), ""].forEach(function (h) { head.appendChild(el("span", "", h)); });
+    box.insertBefore(head, box.querySelector(".have"));
   }
 
   function renderApps() {
     var groups = $("groups"); groups.textContent = "";
-    [["pilot", "Pilot line", "BMW menu pages"], ["fs", "Full-screen line", "own full-screen pages"]].forEach(function (g) {
+    [["pilot", t("apps.pilot"), t("apps.pilot_sub")], ["fs", t("apps.fs"), t("apps.fs_sub")]].forEach(function (g) {
       var list = info.apps.filter(function (a) { return a.line === g[0]; });
       if (!list.length) return;
       var box = el("div", "group"), h = el("h3", "", g[1]); h.appendChild(el("span", "", g[2])); box.appendChild(h);
-      var head = el("div", "cols a"); ["", "App", "Slot", "What it does", ""].forEach(function (t) { head.appendChild(el("span", "", t)); }); box.appendChild(head);
+      var head = el("div", "cols a"); ["", t("col.app"), t("col.slot"), t("col.does"), ""].forEach(function (c) { head.appendChild(el("span", "", c)); }); box.appendChild(head);
       list.forEach(function (a) {
         var row = el("div", "app"), lab = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = !!pick[a.id];
         cb.addEventListener("change", function () { pick[a.id] = cb.checked; refresh(); });
         var name = el("span", "name", a.title); if (a.version) name.appendChild(el("span", "ver", "v" + a.version));
-        var desc = el("span", "desc", a.desc + (a.note ? " " + a.note : "")), tags = el("span", "tags");
-        if (a.sends) tags.appendChild(el("span", "tag sends", "sends commands"));
-        if (a.tool) tags.appendChild(el("span", "tag", "test tool"));
-        if (onCar && onCar[a.id]) { var k = kind(a.id); tags.appendChild(el("span", "tag " + (k === "current" ? "on" : "old"), k === "current" ? "on the car" : k === "older" ? "on the car: v" + onCar[a.id].version : "other build on the car")); }
-        else if (onCar) tags.appendChild(el("span", "tag", "not on the car"));
+        var note = a["note_" + lang] || a.note, desc = el("span", "desc", (a["desc_" + lang] || a.desc) + (note ? " " + note : "")), tags = el("span", "tags");
+        if (a.sends) tags.appendChild(el("span", "tag sends", t("apps.sends")));
+        if (a.tool) tags.appendChild(el("span", "tag", t("apps.tool")));
+        if (onCar && onCar[a.id]) { var k = kind(a.id); tags.appendChild(el("span", "tag " + (k === "current" ? "on" : "old"), t(k === "current" ? "apps.on.current" : k === "older" ? "apps.on.older" : k === "language" ? "apps.on.language" : "apps.on.samename", { version: onCar[a.id].version, lang: langName(onCar[a.id].lang) }))); }
+        else if (onCar) tags.appendChild(el("span", "tag", t("apps.on.none")));
         var sl = el("input", "slot" + (eff(a.id) !== a.slot ? " changed" : "") + (clashing[a.id] ? " clash" : "")); sl.type = "number"; sl.min = info.slotRange[0]; sl.max = info.slotRange[1];
-        sl.value = eff(a.id); sl.title = "Menu slot. Default " + a.slot + ". Change it only to avoid a clash with another app."; sl.setAttribute("aria-label", "Menu slot for " + a.title);
+        sl.value = eff(a.id); sl.title = t("apps.slot_tip", { slot: a.slot }); sl.setAttribute("aria-label", t("apps.slot_aria", { app: a.title }));
         sl.addEventListener("change", function () {
           var v = parseInt(sl.value, 10);
           slot[a.id] = (isNaN(v) || v < info.slotRange[0] || v > info.slotRange[1] || String(v) === a.slot) ? "" : String(v);
@@ -306,11 +1347,11 @@ a { color: var(--info); }
       Object.keys(onCar).forEach(function (n) {
         if (n !== id && ins.indexOf(n) < 0 && rem.indexOf(n) < 0 && onCar[n].slot === sl) {
           clashing[id] = 1;
-          out.push(title(id) + " and " + title(n) + " (on the head unit) both use menu slot " + sl + ". Give " + title(id) + " another slot in step 3, remove " + title(n) + " in step 2, or untick " + title(id) + ".");
+          out.push(t("plan.clash_car", { app: title(id), other: title(n), slot: sl }));
         }
       });
       ins.forEach(function (other) {
-        if (other < id && eff(other) === sl) { clashing[id] = clashing[other] = 1; out.push(title(other) + " and " + title(id) + " are both set to menu slot " + sl + ". Give one of them another slot in step 3."); }
+        if (other < id && eff(other) === sl) { clashing[id] = clashing[other] = 1; out.push(t("plan.clash_both", { app: title(other), other: title(id), slot: sl })); }
       });
     });
     return out;
@@ -321,69 +1362,80 @@ a { color: var(--info); }
     refresh();
   }
 
-  function renderPlan(asking) {
+  function renderPlan() {
     var plan = $("plan"), ins = installs(), rem = removals(), dl = el("dl"); plan.textContent = ""; plan.className = "plan" + (asking ? " ask" : "");
     function line(k, v, small) { dl.appendChild(el("dt", "", k)); var dd = el("dd", "", v); if (small) dd.appendChild(el("small", "", small)); dl.appendChild(dd); }
     var fresh = ins.filter(function (i) { return !onCar || !onCar[i]; }), again = ins.filter(function (i) { return onCar && onCar[i]; });
     var moved = ins.filter(function (i) { return eff(i) !== byId[i].slot; });
-    line("Install", fresh.length ? fresh.map(title).join(", ") : "nothing new");
-    if (moved.length) line("Menu slots", moved.map(function (i) { return title(i) + " on slot " + eff(i) + " (default " + byId[i].slot + ")"; }).join(", "));
-    if (again.length) line("Replace", again.map(title).join(", "), again.some(function (i) { return kind(i) === "samename"; }) ? "A different build under the same name is copied to this computer before it is replaced." : "");
+    if (ins.length) line(t("plan.lang"), langName(lang), t(hasLang() ? "plan.lang_text" : "plan.lang_missing", { lang: langName(lang) }));
+    line(t("plan.install"), fresh.length ? fresh.map(title).join(", ") : t("plan.nothing_new"));
+    if (moved.length) line(t("plan.slots"), moved.map(function (i) { return t("plan.slot_line", { app: title(i), slot: eff(i), "default": byId[i].slot }); }).join(", "));
+    if (again.length) line(t("plan.replace"), again.map(title).join(", "), again.some(function (i) { return kind(i) === "samename"; }) ? t("plan.replace_note") : "");
+    var turned = ins.filter(otherLang);
+    if (turned.length) line(t("plan.lang_change"), turned.map(function (i) { return t("plan.lang_now", { app: title(i), now: langName(onCar[i].lang) }); }).join(", "));
     if (onCar) {
       var saved = rem.filter(function (n) { var k = kind(n); return k === "other" || k === "samename" || !onCar[n].version; });
-      line("Remove", rem.length ? rem.map(title).join(", ") : "nothing", saved.length ? "A copy of " + saved.map(title).join(", ") + " is saved first in " + info.backups : "");
+      line(t("plan.remove"), rem.length ? rem.map(title).join(", ") : t("common.nothing"), saved.length ? t("plan.remove_note", { apps: saved.map(title).join(", "), folder: info.backups }) : "");
       var stay = Object.keys(onCar).filter(function (n) { return rem.indexOf(n) < 0 && ins.indexOf(n) < 0; }).sort();
-      line("Keep as is", stay.length ? stay.map(title).join(", ") : "nothing");
+      var mixed = ins.length ? stay.filter(otherLang) : [];
+      line(t("plan.keep"), stay.length ? stay.map(title).join(", ") : t("common.nothing"), mixed.length ? t("plan.lang_mixed", { apps: mixed.map(title).join(", ") }) : "");
     }
     plan.appendChild(dl);
+    $("b-yes").disabled = ins.length > 0 && !hasLang();
   }
 
   var copies = [], armed = "";
   function loadCopies() { return api("/api/backups").then(function (b) { copies = b.copies; info.backups = b.folder; renderCopies(); }).catch(function () {}); }
   function renderCopies() {
     var box = $("copies"); box.textContent = "";
-    if (!copies.length) { box.appendChild(el("div", "status", "No saved copies yet. They appear here after an app from another installer is removed or replaced.")); return; }
+    if (!copies.length) { box.appendChild(el("div", "status", t("copies.none_long"))); return; }
     copies.forEach(function (c) {
       var key = c.session + "/" + c.name, row = el("div", "have copy");
       var nm = el("span", "name", c.name);
       var why = "";
-      if (!onCar || !gateOk) why = "Check the car first.";
-      else if (onCar[c.name]) why = "An app with this folder name is on the head unit. Remove it in step 2 and apply, then restore.";
-      else { Object.keys(onCar).forEach(function (n) { if (c.slot && onCar[n].slot === c.slot) why = title(n) + " on the head unit uses the same menu slot " + c.slot + ". Remove it first."; }); }
-      var desc = el("span", "desc", "Saved " + c.saved + ". " + c.files + " file" + (c.files === 1 ? "" : "s") + ", " + c.kb + " KB" + (c.slot ? ", menu slot " + c.slot : "") + "." + (why ? " " + why : ""));
-      var tags = el("span", "tags"), b = el("button", armed === key ? "primary" : "", armed === key ? "Confirm restore" : "Restore");
+      if (!onCar || !gateOk) why = t("common.check_first");
+      else if (onCar[c.name]) why = t("copies.taken");
+      else { Object.keys(onCar).forEach(function (n) { if (c.slot && onCar[n].slot === c.slot) why = t("copies.slot_taken", { app: title(n), slot: c.slot }); }); }
+      var desc = el("span", "desc", t(c.slot ? "copies.desc_slot" : "copies.desc", { saved: c.saved, n: c.files, kb: c.kb, slot: c.slot }) + (why ? " " + why : ""));
+      var tags = el("span", "tags"), b = el("button", armed === key ? "primary" : "", t(armed === key ? "copies.confirm" : "copies.restore"));
       b.disabled = busy || !!why;
       b.addEventListener("click", function () {
         if (armed !== key) { armed = key; renderCopies(); return; }
         armed = ""; $("st-restore").hidden = false;
-        run({ action: "restore", items: [{ session: c.session, name: c.name }] }, "st-restore", "Restore " + c.name, function (ok, text) {
-          if (ok) { onCar[c.name] = { version: "", slot: c.slot }; status("st-restore", "ok", title(c.name) + " is back on the head unit, every file verified." + (/WARNING/.test(text) ? "\nA helper program could not be marked executable; see the log." : "") + "\nRestart iDrive so the menu updates."); }
+        run({ action: "restore", items: [{ session: c.session, name: c.name }] }, "st-restore", say("copies.log", { app: c.name }), function (ok, text) {
+          if (ok) { onCar[c.name] = { version: "", slot: c.slot }; status("st-restore", "ok", function () { return t("copies.done", { app: title(c.name) }) + (/WARNING/.test(text) ? "\n" + t("copies.done_exec") : "") + "\n" + t("copies.done_restart"); }); }
           else status("st-restore", "bad", stopReason(text));
         });
       });
-      if (armed === key) { var no = el("button", "", "Cancel"); no.addEventListener("click", function () { armed = ""; renderCopies(); }); tags.appendChild(no); }
+      if (armed === key) { var no = el("button", "", t("common.cancel")); no.addEventListener("click", function () { armed = ""; renderCopies(); }); tags.appendChild(no); }
       tags.appendChild(b); row.appendChild(nm); row.appendChild(desc); row.appendChild(tags); box.appendChild(row);
     });
   }
 
+  function draw() {      /* everything that is built from the page's state; returns the slot clashes */
+    var clash = conflicts();
+    renderHave(); renderApps(); renderPlan(); renderCopies();
+    var c = $("conflicts");
+    c.hidden = !clash.length; put(c, clash.join("\n"));
+    if (clash.length) { var fx = el("button", "small", t("plan.fix")); fx.style.cssText = "display:block;margin-top:10px"; fx.addEventListener("click", fixClashes); c.appendChild(fx); }
+    $("count").textContent = t("apps.count", { n: installs().length, total: info.apps.length });
+    return clash;
+  }
   function refresh() {
     if (!info) return;
-    var clash = conflicts();
-    renderHave(); renderApps(); renderPlan(false); renderCopies();
-    var ins = installs(), rem = removals(), c = $("conflicts");
-    c.hidden = !clash.length; c.textContent = clash.join("\n");
-    if (clash.length) { var fx = el("button", "small", "Use the next free slot for our app"); fx.style.cssText = "display:block;margin-top:10px"; fx.addEventListener("click", fixClashes); c.appendChild(fx); }
-    $("count").textContent = ins.length + " of " + info.apps.length + " selected";
+    asking = false;
+    var clash = draw(), ins = installs(), rem = removals();
     $("b-apply").hidden = false; $("b-yes").hidden = true; $("b-no").hidden = true;
-    $("b-apply").disabled = busy || !gateOk || clash.length > 0 || (!ins.length && !rem.length);
+    $("b-apply").disabled = busy || !gateOk || clash.length > 0 || (ins.length && !hasLang()) || (!ins.length && !rem.length);
     ["b-check", "b-compat", "b-xtest", "b-probe", "b-bridge-log", "b-fs-log"].forEach(function (b) { $(b).disabled = busy; });
     if (!busy && gateOk) {
-      if (clash.length) status("st-apply", "bad", "Two apps want the same menu slot. Resolve it above.");
-      else if (!ins.length && !rem.length) status("st-apply", "", "Nothing to change. Tick an app in step 3 or choose Remove in step 2.");
-      else if (!/^(Installed|Done|Removed)/.test($("st-apply").textContent)) {
+      if (clash.length) status("st-apply", "bad", say("plan.clash"));
+      else if (!ins.length && !rem.length) { if (!applied) status("st-apply", "", say("plan.nothing")); }      /* the result of a finished apply stays readable */
+      else if (ins.length && !hasLang()) status("st-apply", "bad", function () { return t("plan.lang_missing", { lang: langName(lang) }); });
+      else if (!applied) {
         var old = !ins.length ? [] : info.apps.filter(function (a) { return onCar && onCar[a.id] && kind(a.id) === "older" && !pick[a.id] && !drop[a.id]; });
-        if (old.length) status("st-apply", "bad", "Install all OwlDrive apps of this package together. From an older package and not ticked: " + old.map(function (a) { return a.title; }).join(", ") + ". Older apps do not know the pause and bring an older link program.");
-        else status("st-apply", "", "Ready.");
+        if (old.length) status("st-apply", "bad", say("plan.old", { apps: old.map(function (a) { return a.title; }).join(", ") }));
+        else status("st-apply", "", say("common.ready"));
       }
     }
   }
@@ -393,25 +1445,26 @@ a { color: var(--info); }
       var k = b.getAttribute("data-pick");
       info.apps.forEach(function (a) {
         var missing = !onCar || !onCar[a.id] || kind(a.id) === "older";
-        pick[a.id] = k === "all" || (k === "pilot" && a.line === "pilot" && !a.tool) || (k === "fs" && a.line === "fs") || (k === "new" && missing && !a.tool && (a.line === "pilot" || (onCar && onCar[a.id])));
+        pick[a.id] = k === "all" || (k === "pilot" && a.line === "pilot" && !a.tool) || (k === "fs" && a.line === "fs") || (k === "new" && (otherLang(a.id) || (missing && !a.tool && (a.line === "pilot" || (onCar && onCar[a.id])))));
       });
-      $("st-apply").textContent = ""; refresh();
+      clearApply(); refresh();
     });
   });
 
-  function conn() { return { head: $("f-head").value.trim(), gateway: $("f-gateway").value.trim(), password: $("f-password").value, bind: $("f-bind").value, allowOther: $("f-other").checked, demoCase: (/^#demo-(other|narrow)$/.exec(location.hash) || [])[1] }; }
+  function conn() { return { head: $("f-head").value.trim(), gateway: $("f-gateway").value.trim(), password: $("f-password").value, bind: $("f-bind").value, allowOther: $("f-other").checked, lang: lang, demoCase: (/^#demo-(other|narrow)$/.exec(location.hash) || [])[1], demoSet: (/^#demo-(en|tr|ru|mixed)$/.exec(location.hash) || [])[1] }; }
   function paint(lines) {
     var log = $("log");
     lines.forEach(function (ln) {
       logText += ln;
-      log.appendChild(el("span", /STOP:|FAILED|WARNING|mismatch|CONFLICT/.test(ln) ? "e" : /verified|gate: OK|tunnel: UP|^Done\.|saved a copy/.test(ln) ? "g" : /^(Safety gate|Connecting|Source|Apps|Head|DRY RUN|DEMO)/.test(ln) ? "h" : "", ln));
+      var e = el("span", /STOP:|FAILED|WARNING|mismatch|CONFLICT/.test(ln) ? "e" : /verified|gate: OK|tunnel: UP|^Done\.|saved a copy/.test(ln) ? "g" : /^(Safety gate|Connecting|Source|Apps|Head|DRY RUN|DEMO)/.test(ln) ? "h" : "");
+      e.textContent = ln; log.appendChild(e);
     });
     log.scrollTop = log.scrollHeight;
   }
-  function run(body, statusId, ttl, done) {
+  function run(body, statusId, ttl, done) {      /* ttl: function that gives the log's title */
     if (busy) return;
-    busy = true; logText = ""; $("log").textContent = ""; $("logtitle").textContent = ttl; refresh();
-    status(statusId, "run", "Working...");
+    busy = true; logText = ""; $("log").removeAttribute("data-i18n"); $("log").textContent = ""; show("logtitle", ttl); refresh();
+    status(statusId, "run", say("common.working"));
     api("/api/run", Object.assign(body, conn())).then(function () {
       var next = 0;
       (function poll() {
@@ -419,38 +1472,40 @@ a { color: var(--info); }
           next = j.next; paint(j.lines);
           if (j.running) return setTimeout(poll, 350);
           busy = false; done(j.ok, logText); refresh(); loadCopies();
-        }).catch(function (e) { busy = false; status(statusId, "bad", "Lost contact with the installer program: " + e.message); refresh(); });
+        }).catch(function (e) { busy = false; status(statusId, "bad", function () { return t("common.lost", { error: core(e.message) }); }); refresh(); });
       })();
-    }).catch(function (e) { busy = false; status(statusId, "bad", e.message); refresh(); });
+    }).catch(function (e) { busy = false; status(statusId, "bad", function () { return core(e.message); }); refresh(); });
   }
   function about(text) {      /* firmware and screen, as the installer core printed them */
     var f = /^\s*firmware: (\S+)/m.exec(text), sc = /^\s*screen: (\S+)/m.exec(text);
-    return "Firmware " + (f ? f[1] : "unknown") + ", screen " + (sc ? sc[1].replace("x", " x ") : "unknown") + ".";
+    return t("conn.about", { firmware: f && f[1] !== "unknown" ? f[1] : t("common.unknown"), screen: sc && sc[1] !== "unknown" ? sc[1].replace("x", " x ") : t("common.unknown") });
   }
-  function stopReason(text) { var i = text.lastIndexOf("STOP:"); return i < 0 ? "It stopped. See the log on the right." : text.slice(i + 5).trim(); }
+  function stopReason(text) { var i = text.lastIndexOf("STOP:"); return i < 0 ? say("common.stopped") : function () { return core(text.slice(i + 5).trim()); }; }
   function readInventory(text) {
     var inv = {};
     text.split("\n").forEach(function (ln) {
       var m = /^\s*on car: (\S+) \| version=(\S+) \| id=(\S+)/.exec(ln);
-      if (m) inv[m[1]] = { version: m[2] === "-" ? "" : m[2], slot: m[3] === "-" ? "" : m[3] };
+      if (m) inv[m[1]] = { version: m[2] === "-" ? "" : m[2], slot: m[3] === "-" ? "" : m[3], lang: "en" };
+      m = /^\s*language on car: (\S+)=([a-z]{2})\s*$/.exec(ln);      /* only the apps that are not English */
+      if (m && inv[m[1]]) inv[m[1]].lang = m[2];
     });
     return inv;
   }
 
   $("b-check").addEventListener("click", function () {
-    run({ action: "check", apps: installs(), slots: slotsFor(installs()) }, "st-check", "Check the car", function (ok, text) {
+    run({ action: "check", apps: installs(), slots: slotsFor(installs()) }, "st-check", say("conn.check"), function (ok, text) {
       gateOk = ok && /framework gate: OK/.test(text);
       onCar = ok ? readInventory(text) : null; pause = ok ? readPause(text) : null; $("st-pause").hidden = true;
       if (ok) {
         var names = Object.keys(onCar), n = { other: 0, retired: 0, ours: 0 };
         names.forEach(function (x) { var k = kind(x); n[k === "other" || k === "samename" ? "other" : k === "retired" ? "retired" : "ours"]++; if (k === "retired" && drop[x] === undefined) drop[x] = true;
           /* one of ours that was installed on another slot keeps that slot when it is updated */
-          if ((k === "current" || k === "older") && onCar[x].slot && onCar[x].slot !== byId[x].slot && !slot[x]) slot[x] = onCar[x].slot; });
+          if ((k === "current" || k === "older" || k === "language") && onCar[x].slot && onCar[x].slot !== byId[x].slot && !slot[x]) slot[x] = onCar[x].slot; });
         status("st-check", gateOk ? "ok" : "bad", gateOk
-          ? (/early beta on/.test(text) ? "Head unit reached. EARLY BETA: its firmware is another version than these apps were tested on." : "Head unit reached and it matches these apps.") + "\n" + about(text) + "\n" + names.length + " app folder" + (names.length === 1 ? "" : "s") + " on it: " + n.ours + " OwlDrive, " + n.retired + " old or retired, " + n.other + " from other installers. See step 2."
-          : "Head unit reached, but its framework check did not pass. Do not install.");
-        status("st-apply", "", gateOk ? "Ready." : "Check the car first.");
-      } else { status("st-check", "bad", stopReason(text)); status("st-apply", "", "Check the car first."); }
+          ? function () { return t(/early beta on/.test(text) ? "conn.beta" : "conn.match") + "\n" + about(text) + "\n" + t("conn.folders", { n: names.length, ours: n.ours, retired: n.retired, other: n.other }); }
+          : say("conn.gate_bad"));
+        status("st-apply", "", say(gateOk ? "common.ready" : "common.check_first"));
+      } else { status("st-check", "bad", stopReason(text)); status("st-apply", "", say("common.check_first")); }
       if (ok && info.demo && location.hash === "#autoapply") {      /* demo self-test: resolve the clash, then apply */
         drop.ShiftDeck = true; setTimeout(function () { $("b-apply").click(); $("b-yes").click(); }, 50);
       }
@@ -459,23 +1514,24 @@ a { color: var(--info); }
   });
 
   $("b-apply").addEventListener("click", function () {
-    renderPlan(true);
+    asking = true; renderPlan();
     $("b-apply").hidden = true; $("b-yes").hidden = false; $("b-no").hidden = false;
-    status("st-apply", "", "Please read the list above. Nothing has been changed yet.");
+    status("st-apply", "", say("plan.ask"));
   });
-  $("b-no").addEventListener("click", function () { $("st-apply").textContent = ""; refresh(); });
+  $("b-no").addEventListener("click", function () { clearApply(); refresh(); });
   $("b-yes").addEventListener("click", function () {
-    var ins = installs(), rem = removals();
-    run({ action: "apply", apps: ins, remove: rem, slots: slotsFor(ins) }, "st-apply", "Apply changes", function (ok, text) {
+    var ins = installs(), rem = removals(), sent = lang;
+    run({ action: "apply", apps: ins, remove: rem, slots: slotsFor(ins) }, "st-apply", say("plan.log"), function (ok, text) {
       if (ok) {
         rem.forEach(function (n) { delete onCar[n]; delete drop[n]; });
-        ins.forEach(function (i) { onCar[i] = { version: byId[i].version, slot: eff(i) }; pick[i] = false; });
+        ins.forEach(function (i) { onCar[i] = { version: byId[i].version, slot: eff(i), lang: sent }; pick[i] = false; });
         if (pause) { pause.n = 0; }
-        status("st-apply", "ok", "Done." + (ins.length ? " Installed and verified: " + ins.map(title).join(", ") + "." : "") + (rem.length ? " Removed: " + rem.map(title).join(", ") + "." : "") +
-          (/saved a copy/.test(text) ? "\nCopies of removed or replaced apps are in " + info.backups : "") +
-          "\nNow restart iDrive: hold the volume knob until the screen goes dark. The apps are under My Vehicle.");
+        status("st-apply", "ok", function () { return t("plan.done") + (ins.length ? t("plan.done_installed", { apps: ins.map(title).join(", ") }) : "") + (rem.length ? t("plan.done_removed", { apps: rem.map(title).join(", ") }) : "") +
+          (/saved a copy/.test(text) ? "\n" + t("plan.done_copies", { folder: info.backups }) : "") + "\n" + t("plan.done_restart"); });
+        applied = true;
       } else {
-        status("st-apply", "bad", stopReason(text) + "\nRun Check the car again to see what is on the head unit now.");
+        var why = stopReason(text);
+        status("st-apply", "bad", function () { return why() + "\n" + t("plan.failed"); });
         gateOk = false;
       }
     });
@@ -483,52 +1539,60 @@ a { color: var(--info); }
 
   function tool(id, action, ttl, good) {
     $(id).addEventListener("click", function () {
-      run({ action: action }, "st-tools", ttl, function (ok, text) { status("st-tools", ok ? (/did not come up|no .*log yet|WARNING/.test(text) ? "" : "ok") : "bad", ok ? good(text) : stopReason(text)); });
+      run({ action: action }, "st-tools", say(ttl), function (ok, text) { status("st-tools", ok ? (/did not come up|no .*log yet|WARNING/.test(text) ? "" : "ok") : "bad", ok ? say(good(text)) : stopReason(text)); });
     });
   }
-  tool("b-probe", "probe", "Cable-free test", function (t) { return /tunnel: UP|LINK IS UP/.test(t) ? "The internal route is UP on this car. Each OK line in the log is a control unit that can be read with nothing in the OBD port." : "The internal route did not come up. Copy the log and send it."; });
-  tool("b-bridge-log", "bridge-log", "Cable-free log", function () { return "Shown in the log on the right."; });
-  tool("b-fs-log", "fs-log", "Full-screen log", function () { return "Shown in the log on the right."; });
+  tool("b-probe", "probe", "tools.probe", function (x) { return /tunnel: UP|LINK IS UP/.test(x) ? "tools.up" : "tools.down"; });
+  tool("b-bridge-log", "bridge-log", "tools.bridge", function () { return "common.in_log"; });
+  tool("b-fs-log", "fs-log", "tools.fs", function () { return "common.in_log"; });
+  function renderCompat() {      /* one line per app from the core's report; returns how many there are */
+    var n = 0, box = $("compat"); box.textContent = "";
+    compatText.split("\n").forEach(function (ln) {
+      var m = /^  \[(\w+)\s*\] (.{22}) (.*)$/.exec(ln); if (!m) return; n++;
+      var k = "compat.word." + m[1], r = el("div"), b = el("b", "", part(m[2].trim()) + ": " + (LANG.en[k] ? t(k) : m[1]));
+      b.style.color = m[1] === "YES" ? "var(--ok)" : m[1] === "NO" ? "var(--bad)" : "inherit";
+      r.appendChild(b); r.appendChild(el("span", "", "  " + part(m[3].replace(/^(works, |does not work: )/, "")))); r.lastChild.style.color = "var(--dim)"; box.appendChild(r);
+    });
+    return n;
+  }
   $("b-compat").addEventListener("click", function () {
-    $("compat").textContent = "";
-    run({ action: "compat" }, "st-compat", "Check my car", function (ok, text) {
-      var n = 0, word = { YES: "works", PARTLY: "works in part", NO: "does not work", UNCLEAR: "no clear answer", TEST: "needs a test" };
-      text.split("\n").forEach(function (ln) {
-        var m = /^  \[(\w+)\s*\] (.{22}) (.*)$/.exec(ln); if (!m) return; n++;
-        var r = el("div"), b = el("b", "", m[2].trim() + ": " + (word[m[1]] || m[1]));
-        b.style.color = m[1] === "YES" ? "var(--ok)" : m[1] === "NO" ? "var(--bad)" : "inherit";
-        r.appendChild(b); r.appendChild(el("span", "", "  " + m[3].replace(/^(works, |does not work: )/, ""))); r.lastChild.style.color = "var(--dim)"; $("compat").appendChild(r);
-      });
-      status("st-compat", ok && n ? "ok" : "bad", ok && n ? "Checked. The log on the right is the full report; it contains no vehicle number and can be shared." : stopReason(text));
+    compatText = ""; renderCompat();
+    run({ action: "compat" }, "st-compat", say("compat.check"), function (ok, text) {
+      compatText = text; var good = renderCompat() > 0 && ok;
+      status("st-compat", good ? "ok" : "bad", good ? say("compat.done") : stopReason(text));
     });
   });
   function xask(on) { $("b-xtest").hidden = on; $("b-xyes").hidden = !on; $("b-xno").hidden = !on; }
-  $("b-xtest").addEventListener("click", function () { xask(true); status("st-compat", "", "This sends the switch command to the stability control: the car goes to the other drive mode for a moment and back. Engine running or ignition on, standing still, selector in Park, foot on the brake. Go ahead?"); });
-  $("b-xno").addEventListener("click", function () { xask(false); status("st-compat", "", "Nothing was sent."); });
+  $("b-xtest").addEventListener("click", function () { xask(true); status("st-compat", "", say("compat.xask")); });
+  $("b-xno").addEventListener("click", function () { xask(false); status("st-compat", "", say("compat.xnothing")); });
   $("b-xyes").addEventListener("click", function () {
     xask(false);
-    run({ action: "xdrive-test" }, "st-compat", "xDrive switch test", function (ok, text) {
-      var i = text.lastIndexOf("==>"); status("st-compat", ok && /THE SWITCH WORKS/.test(text) ? "ok" : "bad", ok && i >= 0 ? text.slice(i + 3).replace(/\s+/g, " ").trim() : stopReason(text));
+    run({ action: "xdrive-test" }, "st-compat", say("compat.xtest"), function (ok, text) {
+      var i = text.lastIndexOf("==>"); status("st-compat", ok && /THE SWITCH WORKS/.test(text) ? "ok" : "bad", ok && i >= 0 ? function () { return core(text.slice(i + 3).replace(/\s+/g, " ").trim()); } : stopReason(text));
     });
   });
 
   $("b-copy").addEventListener("click", function () {
     var b = $("b-copy");
-    navigator.clipboard.writeText(logText).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy log"; }, 1500); })
+    navigator.clipboard.writeText(logText).then(function () { b.textContent = t("log.copied"); setTimeout(function () { b.textContent = t("log.copy"); }, 1500); })
       .catch(function () { var r = document.createRange(); r.selectNodeContents($("log")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); });
   });
 
+  function renderAdapters() {
+    $("adapters").textContent = info.demo ? "" : (info.adapters.length ? t("conn.adapters", { list: info.adapters.join(", ") }) : t("conn.no_adapter"));
+  }
+  setLang(firstLang());
   api("/api/info").then(function (i) {
     info = i; i.apps.forEach(function (a) { byId[a.id] = a; pick[a.id] = a.line === "pilot" && !a.tool; });
     $("demo").hidden = !i.demo;
     $("f-head").value = i.defaults.head; $("f-gateway").value = i.defaults.gateway; $("f-password").value = i.defaults.password;
-    var sel = $("f-bind"); sel.appendChild(new Option("Find it automatically", "auto"));
+    var sel = $("f-bind"), auto = new Option(t("conn.auto"), "auto"); auto.setAttribute("data-i18n", "conn.auto"); sel.appendChild(auto);
     i.adapters.forEach(function (ip) { sel.appendChild(new Option(ip, ip)); });
-    $("adapters").textContent = i.demo ? "" : (i.adapters.length ? "Car-side network address on this computer: " + i.adapters.join(", ") : "No car-side network address found on this computer yet. Is the ENET cable in?");
-    if (!i.apps.length) status("st-check", "bad", "No apps found in " + i.source);
+    renderAdapters();
+    if (!i.apps.length) status("st-check", "bad", say("common.no_apps", { folder: i.source }));
     refresh(); loadCopies();
     if (i.demo && (/^#auto(check|apply|slot)$/.test(location.hash))) $("b-check").click();
-  }).catch(function (e) { status("st-check", "bad", "The installer program is not answering (" + e.message + "). Start it again."); });
+  }).catch(function (e) { status("st-check", "bad", function () { return t("common.no_answer", { error: core(e.message) }); }); });
 })();
 </script>
 </body>

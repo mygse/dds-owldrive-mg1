@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 
 namespace {
 const unsigned kPoll = 0x58445256u;         /* "XDRV" private poll key */
@@ -94,7 +95,7 @@ class XDriveOwlApp : public bmw::PluginApp {
     char lmode_[8], lrpm_[16], lfront_[24], lpct_[40], lrear_[8], lrearnm_[16], lgear_[8], lspeed_[16];
     unsigned lshaft_, lrearimg_;
 
-    void status(const char* v) { updateModel(50u, bmw::BasicString<char>(v)); }
+    void status(const char* v) { updateModel(50u, bmw::BasicString<char>(OWL_MENU(v))); }
     void joinWorker() { if (active_) { pthread_join(tid_, 0); active_ = false; } }
     void stopWorker() {
         ++generation_;
@@ -173,7 +174,7 @@ class XDriveOwlApp : public bmw::PluginApp {
         if (live_on_) { pthread_join(live_tid_, 0); live_on_ = false; }
     }
     void pushText(unsigned model, const char* v, char* cache, unsigned cap) {
-        if (strncmp(v, cache, cap) != 0) { updateModel(model, bmw::BasicString<char>(v)); strncpy(cache, v, cap - 1); cache[cap - 1] = 0; }
+        if (strncmp(v, cache, cap) != 0) { updateModel(model, bmw::BasicString<char>(OWL_MENU(v))); strncpy(cache, v, cap - 1); cache[cap - 1] = 0; }
     }
     void renderLive() {
         xdrive_frame f = lsnap();

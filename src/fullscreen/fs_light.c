@@ -4,18 +4,20 @@
 #include "fs_state.h"
 #include <stdio.h>
 #include <string.h>
+#include "../owl_lang.h"   /* counts and special signs in texts; last */
 
 enum { BG = 0x06080a, PANEL = 0x0e1317, LINE = 0x232c34, INK = 0xe9edf0, DIM = 0x7d8a94, FAINT = 0x3a454e,
        AMBER = 0xffb224, BLUE = 0x63b3f4, RED = 0xff5a36, OKC = 0x58c283, TRACK = 0x161d23, METER = 0x26313a, BROWN = 0x4a3a1c };
 enum { L = FS_LEFT, C = FS_CENTER, R = FS_RIGHT };
 #define N(k) (st->n[k])
 static unsigned state_colour(int c) { return c == 1 ? AMBER : c == 2 ? BLUE : c == 3 ? RED : INK; }
+static const char NOT_REDUCED[] = "no", YES[] = "yes", NO[] = "no";    /* the first = the lamp does not reduce this output; the last = the answer no */
 static int iabs(int v) { return v < 0 ? -v : v; }
 
 static const char *deg(char *t, int v) {                       /* 0.01 degree -> "+0.23°" */
     if (v == FSL_NONE) return strcpy(t, "--");
     if (!v) return strcpy(t, "0.00\260");
-    sprintf(t, "%s%d.%02d\260", v < 0 ? "-" : "+", iabs(v) / 100, iabs(v) % 100); return t;
+    sprintf(t, "%s%d.%02d%s", v < 0 ? "-" : "+", iabs(v) / 100, iabs(v) % 100, OWL_DEG); return t;
 }
 static const char *num(char *t, int v, const char *unit) { if (v < 0) return strcpy(t, "--"); sprintf(t, "%d%s", v, unit); return t; }
 static const char *volts(char *t, int v) { if (v < 0) return strcpy(t, "--"); sprintf(t, "%d.%d V", v / 10, v % 10); return t; }
@@ -23,7 +25,7 @@ static const char *ago(char *t, int s) { if (s < 0) return strcpy(t, "not read y
 static const char *onoff(int v) { return v > 0 ? "ON" : v == 0 ? "OFF" : "--"; }
 static const char *reduced(char *t, int lev) {
     if (lev < 0 || lev > 5) return strcpy(t, "--");
-    if (lev <= 1) return strcpy(t, "no");
+    if (lev <= 1) return strcpy(t, NOT_REDUCED);
     if (lev == 5) return strcpy(t, "sensor"); 
     sprintf(t, "level %d", lev); return t;
 }
@@ -56,7 +58,7 @@ static void link(fs_buf *b, int x0, int x1, int y, int known, const char *off) {
 static void err_text(char *t, int state, int err) {
     static const char *const S[7] = {"OFF", "DISABLED", "INIT", "STANDBY", "ACTIVE", "DIAG", "ERROR"};
     if (state < 0 || state > 6) { strcpy(t, "--"); return; }
-    if (!err) sprintf(t, "%s \267 no error bits", S[state]); else sprintf(t, "%s \267 error bits %02X", S[state], err & 255);
+    if (!err) sprintf(t, "%s %s no error bits", S[state], OWL_DOT); else sprintf(t, "%s %s error bits %02X", S[state], OWL_DOT, err & 255);
 }
 static void draw_live(fs_buf *b, const fs_state *st) {
     char t[64], u[64]; int i, o;
@@ -69,7 +71,7 @@ static void draw_live(fs_buf *b, const fs_state *st) {
     fs_text(b, 720, 122, "BEAM ANGLE", 19, DIM, C);
     for (i = 0; i < 2; ++i) {
         const int p = N(FSL_POS0 + i), a = N(FSL_ASK0 + i), d = iabs(p - a), known = p != FSL_NONE && a != FSL_NONE;
-        if (known && d >= 10) sprintf(t, "%d.%02d\260 OFF", d / 100, d % 100); else t[0] = 0;
+        if (known && d >= 10) sprintf(t, "%d.%02d%s OFF", d / 100, d % 100, OWL_DEG); else t[0] = 0;
         link(b, i ? 990 : 210, i ? 1230 : 450, 116, known, t);
     }
     fs_fill(b, 28, 154, 1384, 1, LINE);
@@ -90,7 +92,7 @@ static void draw_live(fs_buf *b, const fs_state *st) {
             fs_text(b, x, y, o ? "Output 10" : "Output 6", 22, INK, L);
             fs_text(b, x + 170, y, num(t, N(FSL_PWM0 + k), " %"), 30, INK, R); fs_text(b, x + 252, y, num(t, N(FSL_MA0 + k), ""), 22, INK, R);
             fs_text(b, x + 312, y, num(t, N(FSL_CLS0 + k), ""), 22, INK, R);
-            if (tp == FSL_NONE) strcpy(t, "--"); else sprintf(t, "%d\260", tp);
+            if (tp == FSL_NONE) strcpy(t, "--"); else sprintf(t, "%d%s", tp, OWL_DEG);
             fs_text(b, x + 374, y, t, 22, INK, R);
             fs_text(b, x + 448, y, reduced(t, lev), 22, lev > 1 ? AMBER : INK, R);
         }
@@ -148,7 +150,7 @@ static void draw_safety(fs_buf *b, const fs_state *st) {
     if (N(FSL_GEAR)) sprintf(v[1], "%c", N(FSL_GEAR)); else strcpy(v[1], "--");
     strcpy(v[2], onoff(N(FSL_LOW0) < N(FSL_LOW1) ? N(FSL_LOW0) : N(FSL_LOW1)));
     { const int a = N(FSL_VOLT0), c = N(FSL_VOLT1); volts(v[3], a < c ? a : c); }
-    strcpy(v[4], N(FSL_C4) ? "yes" : "no");
+    strcpy(v[4], N(FSL_C4) ? YES : NO);
     for (i = 0; i < 5; ++i) {
         const int y = 168 + i * 50, ok = N(FSL_C0 + i);
         fs_disc(b, 938, y - 7, 7, ok ? OKC : AMBER, 255); fs_text(b, 960, y, K[i], 22, INK, L); fs_text(b, 1352, y, v[i], 22, ok ? INK : AMBER, R);
@@ -168,7 +170,7 @@ static void draw_aim(fs_buf *b, const fs_state *st) {
         const int selected = sel == 0 || sel == side + 1, pos = N(FSL_POS0 + side), ask = N(FSL_ASK0 + side), code = N(FSL_CODE0 + side), clamp = (N(FSL_CLAMP) >> side) & 1;
         const int al = side ? L : R;
         fs_text(b, x, 74, side ? "RIGHT LAMP" : "LEFT LAMP", 19, selected ? INK : DIM, L);
-        if (st->s[9 + side][0]) { const char *w = st->s[9 + side]; fs_text(b, x + 272, 74, w, 17, !strncmp(w, "refused", 7) ? RED : !strncmp(w, "referencing", 11) ? BLUE : !strcmp(w, "released") ? DIM : AMBER, R); }
+        if (st->s[9 + side][0]) { const int w = N(FSL_NOTE0 + side); fs_text(b, x + 272, 74, st->s[9 + side], 17, w == FSL_W_REFUSED ? RED : w == FSL_W_REFERENCING ? BLUE : w == FSL_W_RELEASED ? DIM : AMBER, R); }
         fs_text(b, x, 158, on ? deg(t, ang) : "--", 64, on ? INK : FAINT, L);
         fs_text(b, x, 184, !selected ? "not moved by you" : N(FSL_SENT) == 1 ? "your angle" : N(FSL_SENT) == 2 ? "last angle, released" : "start angle, not sent", 17, DIM, L);
         for (i = 0; i < 4; ++i) {
@@ -276,7 +278,7 @@ static void draw_bri(fs_buf *b, const fs_state *st) {
     const int sel = N(FSL_SEL), run = N(FSL_SENT) == 1; char t[48], u[48]; int i, j, p, s, w;
     head(b, st, "Brightness");
     fs_text(b, 1264, 68, "LEFT", 15, DIM, R); fs_text(b, 1412, 68, "RIGHT", 15, DIM, R);
-    { const int a = N(FSL_AGE_L) > N(FSL_AGE_R) ? N(FSL_AGE_L) : N(FSL_AGE_R); sprintf(t, "MEASURED \267 %s", ago(u, a)); fs_text(b, 1040, 68, t, 15, DIM, L); }
+    { const int a = N(FSL_AGE_L) > N(FSL_AGE_R) ? N(FSL_AGE_L) : N(FSL_AGE_R); sprintf(t, "MEASURED %s %s", OWL_DOT, ago(u, a)); fs_text(b, 1040, 68, t, 15, DIM, L); }
     for (i = 0; i < 2; ++i) {
         const int y = 78 + i * 172, on = sel == 0 || sel == i + 1, ty = y + 74, set = N(FSL_SET0 + i);
         const int ml = N(FSL_PWM0 + i), mr = N(FSL_PWM2 + i), meas = ml < 0 ? mr : mr < 0 ? ml : ml < mr ? ml : mr;
@@ -298,7 +300,7 @@ static void draw_bri(fs_buf *b, const fs_state *st) {
             for (s = 0; s < 2; ++s) {
                 const int k = 2 * s + i, lev = N(FSL_LEV0 + k), tp = N(FSL_TEMP0 + k);
                 if (j == 0) num(t, N(FSL_PWM0 + k), " %"); else if (j == 1) num(t, N(FSL_MA0 + k), " mA");
-                else if (j == 2) { if (tp == FSL_NONE) strcpy(t, lev >= 0 ? "no value" : "--"); else sprintf(t, "%d \260C", tp); } else reduced(t, lev);
+                else if (j == 2) { if (tp == FSL_NONE) strcpy(t, lev >= 0 ? "no value" : "--"); else sprintf(t, "%d %sC", tp, OWL_DEG); } else reduced(t, lev);
                 fs_text(b, s ? 1412 : 1264, yy, t, j ? 22 : 26, j == 3 && lev > 1 ? RED : INK, R);
             }
         }

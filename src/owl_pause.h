@@ -122,7 +122,7 @@ static inline int owp_write(int count, int note) {
 /* ---- the decision of this start, in RAM: "OWLP1 pppppppppp s c n\n" (s 1 = paused, c = counter at load, n 1 = note waiting) ---- */
 /* Opens the marker without ever going through a link (package 35). QNX 6.5 has no O_NOFOLLOW, so: look at the name itself
  * (lstat), open it, and require that the open file is the very object lstat saw. A new file is made with O_EXCL, which never
- * follows a link. A link, a folder or a file with a second name is refused: then nobody pauses (write) / nobody is paused (read). */
+ * follows a link. A link or a folder is refused: then nobody pauses (write) / nobody is paused (read). */
 static inline int owp_ram_open(int wr) {
     const char *p = owp_ram(); int tries;
     for (tries = 0; tries < 2; ++tries) {
@@ -134,10 +134,10 @@ static inline int owp_ram_open(int wr) {
             if (errno != EEXIST) return -1;
             continue;                                                /* another plugin made it just now: take that one */
         }
-        if (S_ISLNK(a.st_mode) || S_ISDIR(a.st_mode) || a.st_nlink > 1) return -1;
+        if (S_ISLNK(a.st_mode) || S_ISDIR(a.st_mode)) return -1;      /* no link-count test: QNX reports 2 links for an ordinary object in /tmp (= /dev/shmem), seen in the HMI emulator 2026-12-28; that test switched the pause off (package 35) */
         fd = open(p, wr ? O_WRONLY : O_RDONLY);
         if (fd < 0) return -1;
-        if (fstat(fd, &b) != 0 || b.st_dev != a.st_dev || b.st_ino != a.st_ino || S_ISDIR(b.st_mode) || b.st_nlink > 1) { close(fd); return -1; }
+        if (fstat(fd, &b) != 0 || b.st_dev != a.st_dev || b.st_ino != a.st_ino || S_ISDIR(b.st_mode)) { close(fd); return -1; }
         return fd;
     }
     return -1;

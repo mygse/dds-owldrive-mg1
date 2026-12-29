@@ -1,3 +1,7 @@
+<p align="center">
+  <b>English</b> · <a href="INSTALL.tr.md">Türkçe</a> · <a href="INSTALL.ru.md">Русский</a>
+</p>
+
 # Installing OwlDrive
 
 The installer runs on your computer and sends the apps to the head unit over the ENET cable. The cable is needed for
@@ -67,6 +71,7 @@ Remove for each one. Apps from other installers are never touched unless you cho
 **3. Choose the apps.** Tick what you want. Each app shows its menu slot, whether it is already on the car, and
 whether it can send commands. Two apps that use the same menu slot cannot both load: the page tells you which two
 clash and will not install until that is solved. To keep both, give the OwlDrive app another slot here.
+The apps are installed in the language this page is shown in: English, Turkish or Russian.
 
 <img src="docs/img/installer-confirm.png" alt="Installer page: confirm the changes" width="100%">
 

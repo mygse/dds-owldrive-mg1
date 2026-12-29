@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- HealthOwl - multi-module fault scanner; since package 34 (2026-12-27) it can also clear fault memories (pages 101 to 103).
+     Text only. 1280x480 logical canvas; usable ~1260x456 (measured in BMW's HMI, the project notes 9d). Page origin = panel (180, 66).
+     Main page: the .so paginates 6 report lines + a page header into model 50. Pages 101 choose, 102 this unit, 103 all units:
+     approved designs work/next_release_design/png 12 to 18. No button that acts lies where the page before had a button. -->
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="211" text="Health Owl">
+    <entryButton id="1" action="10">
+      <properties><property id="23" value="2" /></properties>
+    </entryButton>
+    <actions>
+      <hmiAction id="10" target="100" />
+      <raAction id="21" />   <!-- primary scan -->
+      <raAction id="22" />   <!-- prev page -->
+      <raAction id="23" />   <!-- next page -->
+      <raAction id="24" />   <!-- full scan -->
+      <hmiAction id="11" target="101" />   <!-- Clear faults -->
+      <hmiAction id="12" target="102" />   <!-- Clear this unit -->
+      <hmiAction id="13" target="103" />   <!-- Clear all units -->
+      <raAction id="25" />   <!-- prev unit -->
+      <raAction id="26" />   <!-- next unit -->
+      <raAction id="27" />   <!-- check again -->
+      <raAction id="28" />   <!-- clear now -->
+<!-- pause notice: build/pause_page_gen.py -->
+<raAction id="9972" />
+<!-- /pause notice -->
+    </actions>
+    <models>
+      <imageIdModel id="995" imageId="59990" />     <!-- DDS Performance wordmark (build/brand_pilot.py) -->
+      <raDataModel id="50" modelType="Richtext" />   <!-- status / paginated scan report -->
+      <raDataModel id="51" modelType="Richtext" />   <!-- choose -->
+      <raDataModel id="52" modelType="Richtext" />   <!-- confirm, run and result: this unit -->
+      <raDataModel id="53" modelType="Richtext" />   <!-- the same: all units -->
+<!-- pause notice: build/pause_page_gen.py -->
+<raDataModel id="970" modelType="Richtext" /><raDataModel id="971" modelType="Richtext" />
+<!-- /pause notice -->
+    </models>
+    <hmiStates>
+      <hmiState id="100" text="Health Owl">
+        <components>
+          <button id="201" text="Основные" action="21"><properties><property id="20" value="320" /><property id="21" value="4" /><property id="9" value="270" /><property id="10" value="56" /></properties></button>
+          <button id="212" text="Все блоки" action="24"><properties><property id="20" value="600" /><property id="21" value="4" /><property id="9" value="210" /><property id="10" value="56" /></properties></button>
+          <button id="210" text="Пред. стр." action="22"><properties><property id="20" value="820" /><property id="21" value="4" /><property id="9" value="205" /><property id="10" value="56" /></properties></button>
+          <button id="211" text="След. стр." action="23"><properties><property id="20" value="1035" /><property id="21" value="4" /><property id="9" value="205" /><property id="10" value="56" /></properties></button>
+          <label id="202" model="50"><properties><property id="20" value="40" /><property id="21" value="66" /><property id="9" value="1200" /><property id="10" value="386" /></properties></label>
+          <button id="213" text="Удал. ошибки" action="11"><properties><property id="20" value="40" /><property id="21" value="412" /><property id="9" value="300" /><property id="10" value="56" /></properties></button>
+          <image id="9950" model="995"><properties><property id="20" value="40" /><property id="21" value="22" /><property id="9" value="133" /><property id="10" value="36" /><property id="3" value="true" /></properties></image>
+<!-- pause notice: build/pause_page_gen.py -->
+<label id="9981" model="970"><properties><property id="20" value="40" /><property id="21" value="78" /><property id="9" value="1200" /><property id="10" value="220" /><property id="3" value="false" /></properties></label>
+<button id="9982" text="" model="971" action="9972"><properties><property id="20" value="40" /><property id="21" value="300" /><property id="9" value="300" /><property id="10" value="56" /><property id="3" value="false" /></properties></button>
+<!-- /pause notice -->
+        </components>
+      </hmiState>
+      <hmiState id="101" parentId="100" text="Удалить ошибки">
+        <components>
+          <button id="221" text="Пред. блок" action="25"><properties><property id="20" value="320" /><property id="21" value="4" /><property id="9" value="230" /><property id="10" value="56" /></properties></button>
+          <button id="222" text="След. блок" action="26"><properties><property id="20" value="570" /><property id="21" value="4" /><property id="9" value="230" /><property id="10" value="56" /></properties></button>
+          <label id="223" model="51"><properties><property id="20" value="40" /><property id="21" value="78" /><property id="9" value="1200" /><property id="10" value="126" /></properties></label>
+          <button id="224" text="Удалить в этом блоке" action="12"><properties><property id="20" value="40" /><property id="21" value="206" /><property id="9" value="460" /><property id="10" value="56" /></properties></button>
+          <button id="225" text="Удалить во всех" action="13"><properties><property id="20" value="40" /><property id="21" value="280" /><property id="9" value="460" /><property id="10" value="56" /></properties></button>
+          <image id="9951" model="995"><properties><property id="20" value="40" /><property id="21" value="22" /><property id="9" value="133" /><property id="10" value="36" /><property id="3" value="true" /></properties></image>
+        </components>
+      </hmiState>
+      <hmiState id="102" parentId="101" text="Удалить в этом блоке">
+        <components>
+          <button id="231" text="Проверить" action="27"><properties><property id="20" value="320" /><property id="21" value="4" /><property id="9" value="270" /><property id="10" value="56" /></properties></button>
+          <label id="232" model="52"><properties><property id="20" value="40" /><property id="21" value="78" /><property id="9" value="1200" /><property id="10" value="294" /></properties></label>
+          <button id="233" text="Удалить" action="28"><properties><property id="20" value="860" /><property id="21" value="404" /><property id="9" value="300" /><property id="10" value="56" /></properties></button>
+          <image id="9952" model="995"><properties><property id="20" value="40" /><property id="21" value="22" /><property id="9" value="133" /><property id="10" value="36" /><property id="3" value="true" /></properties></image>
+        </components>
+      </hmiState>
+      <hmiState id="103" parentId="101" text="Удалить во всех блоках">
+        <components>
+          <button id="241" text="Проверить" action="27"><properties><property id="20" value="320" /><property id="21" value="4" /><property id="9" value="270" /><property id="10" value="56" /></properties></button>
+          <label id="242" model="53"><properties><property id="20" value="40" /><property id="21" value="78" /><property id="9" value="1200" /><property id="10" value="294" /></properties></label>
+          <button id="243" text="Удалить" action="28"><properties><property id="20" value="860" /><property id="21" value="404" /><property id="9" value="300" /><property id="10" value="56" /></properties></button>
+          <image id="9953" model="995"><properties><property id="20" value="40" /><property id="21" value="22" /><property id="9" value="133" /><property id="10" value="36" /><property id="3" value="true" /></properties></image>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>

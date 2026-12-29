@@ -13,6 +13,7 @@
 #include <stdio.h>    /* fopen, fgets (fault descriptions) */
 #include <poll.h>
 #include <sys/socket.h>
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 
 enum { OBD = 0x12 };   /* engine ECU answers OBD mode 01/02/09 */
 
@@ -112,8 +113,8 @@ static void scan_readiness(int fd, char *out, unsigned cap, unsigned *pos) {
       unsigned nonc_sup = C, nonc_inc = D & C;                                   /* catalyst/evap/O2/... */
       int sup = popcount8(cont_sup) + popcount8(nonc_sup);
       int inc = popcount8(cont_inc) + popcount8(nonc_inc);
-      hsfz_emit(out, cap, pos, "Readiness: MIL %s, %u stored DTC%s, monitors ready %d/%d\n",
-           (A & 0x80u) ? "ON" : "off", A & 0x7Fu, (A & 0x7Fu) == 1u ? "" : "s", sup - inc, sup);
+      hsfz_emit(out, cap, pos, OWL_N((int)(A & 0x7Fu), "Readiness: MIL %s, %u stored DTC, monitors ready %d/%d\n", "Readiness: MIL %s, %u stored DTCs, monitors ready %d/%d\n",
+           "Readiness: MIL %s, %u stored DTCs, monitors ready %d/%d\n"), (A & 0x80u) ? "ON" : "off", A & 0x7Fu, sup - inc, sup);
     }
 }
 
@@ -213,7 +214,7 @@ static int scan_ecu(int fd, int e, unsigned ecu, const char *name, char *out, un
     { unsigned mask = rep[2] & 0xAF; int i, count = 0, shown = 0;
       for (i = 3; i + 4 <= n; i += 4) if (rep[i+3] & mask) ++count;
       if (!count) return 0;
-      hsfz_emit(out, cap, pos, "# %s: %d code%s\n", name, count, count == 1 ? "" : "s");
+      hsfz_emit(out, cap, pos, OWL_N(count, "# %s: %d code\n", "# %s: %d codes\n", "# %s: %d codes\n"), name, count);
       for (i = 3; i + 4 <= n && shown < 8; i += 4) {
           if (!(rep[i+3] & mask)) continue;
           hsfz_emit(out, cap, pos, "  %02X%02X%02X st%02X\n", rep[i], rep[i+1], rep[i+2], rep[i+3]);
@@ -226,15 +227,14 @@ static int scan_ecu(int fd, int e, unsigned ecu, const char *name, char *out, un
     return 1;
 }
 
-/* write a 2-character right-aligned number into a reserved slot of the summary line */
-static void put2(char *out, unsigned cap, unsigned at, unsigned v) {
-    if (!out || at + 1 >= cap) return;
-    unsigned tens = 0;
-    if (v > 99u) v = 99u;
-    tens = (v * 205u) >> 11; v -= tens * 10u;   /* v / 10 for v <= 99 without a division: the car libc has no __aeabi_uidiv
-                                                   (a subtract loop is turned back into a division by the compiler - seen 2026-12-07) */
-    out[at] = tens ? (char)('0' + tens) : ' ';
-    out[at + 1] = (char)('0' + v);
+/* put a line in front of what is already in the result; what no longer fits falls off the end */
+static void put_first(char *out, unsigned cap, unsigned *pos, const char *line) {
+    unsigned n = (unsigned)strlen(line), keep = *pos;
+    if (!out || !cap) return;
+    if (n > cap - 1) n = cap - 1;
+    if (keep > cap - 1 - n) keep = cap - 1 - n;
+    memmove(out + n, out, keep); memcpy(out, line, n);
+    *pos = n + keep; out[*pos] = 0;
 }
 
 static volatile int g_full = 1;
@@ -244,15 +244,12 @@ int health_scan_run(const char *host, unsigned port, char *out, unsigned cap, vo
     /* full-vehicle scan: every candidate unit this car is known to have, or all of them the first time */
     signed char present[HS_ECUS], answered[HS_ECUS];
     const unsigned scan_n = g_full ? (unsigned)HS_ECUS : (unsigned)HU_PRIMARY_N;      /* primary scan: the first HU_PRIMARY_N */
-    unsigned pos = 0, i, sum_at, nfault = 0, nclean = 0, nsilent = 0, nscanned = 0, first = 0;
-    int fd;
+    unsigned pos = 0, i, nfault = 0, nclean = 0, nsilent = 0, nscanned = 0, first = 0;
+    char sum[120]; int fd;
     hsfz_set_cancel(running);
     if (out && cap) out[0] = 0;
     fd = hsfz_connect(host, port);
     if (fd < 0) { hsfz_emit(out, cap, &pos, "Diagnostic gateway unavailable.\n"); return -1; }
-    /* summary line first; its four 2-digit slots are filled in after the scan (offsets are fixed) */
-    sum_at = pos;
-    hsfz_emit(out, cap, &pos, "Scanned 00 ECUs: 00 with faults, 00 clean, 00 no answer\n");
     hsfz_emit(out, cap, &pos, g_full ? "Full scan (every unit this car has)\n" : "Primary scan (the main control units)\n");
     health_units_load(present);
     if (s_cap) { s_cap->connected = 1; for (i = 0; i < (unsigned)HS_ECUS; ++i) s_cap->count[i] = present[i] == 0 ? -3 : -2; }
@@ -269,8 +266,9 @@ int health_scan_run(const char *host, unsigned port, char *out, unsigned cap, vo
     }
     if (hsfz_run_ok()) units_learn(present, answered);
     if (first) hsfz_emit(out, cap, &pos, "(first scan: checked which units this car has)\n");
-    put2(out, cap, sum_at + 8, nscanned);  put2(out, cap, sum_at + 17, nfault);
-    put2(out, cap, sum_at + 33, nclean);   put2(out, cap, sum_at + 43, nsilent);
+    /* the summary is the first line, but its numbers are known only now */
+    snprintf(sum, sizeof sum, "Scanned %2u ECUs: %2u with faults, %2u clean, %2u no answer\n", nscanned, nfault, nclean, nsilent);
+    put_first(out, cap, &pos, sum);
     if (!nfault) hsfz_emit(out, cap, &pos, "No fault codes stored.\n");
     if (hsfz_run_ok()) {
         hsfz_emit(out, cap, &pos, "\nECU identity (P/N . SW):\n");
@@ -347,7 +345,7 @@ void health_report(const health_result *r, int full, char *out, unsigned cap) {
     for (e = 0; e < (unsigned)HS_ECUS; ++e) {
         const int c = r->count[e];
         if (c <= 0) continue;
-        hsfz_emit(out, cap, &pos, "# %s: %d code%s\n", HU_REPORT[e], c, c == 1 ? "" : "s");
+        hsfz_emit(out, cap, &pos, OWL_N(c, "# %s: %d code\n", "# %s: %d codes\n", "# %s: %d codes\n"), HU_REPORT[e], c);
         for (k = 0; k < c && k < 8; ++k) {
             hsfz_emit(out, cap, &pos, "  %02X%02X%02X st%02X\n", r->code[e][k][0], r->code[e][k][1], r->code[e][k][2], r->status[e][k]);
             if (r->text[e][k][0]) hsfz_emit(out, cap, &pos, "    %s\n", r->text[e][k]);

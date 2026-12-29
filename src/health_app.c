@@ -4,6 +4,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 
 /* ------------------------------------------------ shared ------------------------------------------------ */
 int hx_faulty(const health_result *r, int *units) { int e, n = 0; for (e = 0; e < HS_ECUS; ++e) if (r->count[e] > 0) units[n++] = e; return n; }
@@ -234,8 +235,17 @@ static void fill_scan(const health_app *a, fs_state *st) {
 }
 static void question(const health_app *a, char *out, unsigned cap, int upper) {
     const int c = hx_codes(a->res, a->units, a->n);
-    if (a->all) snprintf(out, cap, upper ? "CLEAR %d CODE%s IN %d UNIT%s?" : "Clear %d code%s in %d unit%s?", c, c == 1 ? "" : upper ? "S" : "s", a->n, a->n == 1 ? "" : upper ? "S" : "s");
-    else snprintf(out, cap, upper ? "CLEAR %d CODE%s IN %s?" : "Clear %d code%s in %s?", c, c == 1 ? "" : upper ? "S" : "s", a->n ? (upper ? HU_SHORT : HU_REPORT)[a->units[0]] : "?");
+    const char *one = a->n ? (upper ? HU_SHORT : HU_REPORT)[a->units[0]] : "?";
+    if (a->all && upper) snprintf(out, cap, OWL_N(a->n,
+        OWL_N(c, "CLEAR %d CODE IN %d UNIT?", "CLEAR %d CODES IN %d UNIT?", "CLEAR %d CODES IN %d UNIT?"),
+        OWL_N(c, "CLEAR %d CODE IN %d UNITS?", "CLEAR %d CODES IN %d UNITS?", "CLEAR %d CODES IN %d UNITS?"),
+        OWL_N(c, "CLEAR %d CODE IN %d UNITS?", "CLEAR %d CODES IN %d UNITS?", "CLEAR %d CODES IN %d UNITS?")), c, a->n);
+    else if (a->all) snprintf(out, cap, OWL_N(a->n,
+        OWL_N(c, "Clear %d code in %d unit?", "Clear %d codes in %d unit?", "Clear %d codes in %d unit?"),
+        OWL_N(c, "Clear %d code in %d units?", "Clear %d codes in %d units?", "Clear %d codes in %d units?"),
+        OWL_N(c, "Clear %d code in %d units?", "Clear %d codes in %d units?", "Clear %d codes in %d units?")), c, a->n);
+    else if (upper) snprintf(out, cap, OWL_N(c, "CLEAR %d CODE IN %s?", "CLEAR %d CODES IN %s?", "CLEAR %d CODES IN %s?"), c, one);
+    else snprintf(out, cap, OWL_N(c, "Clear %d code in %s?", "Clear %d codes in %s?", "Clear %d codes in %s?"), c, one);
 }
 static int link_word(const health_app *a) { return !a->open ? 0 : a->ses->link == HL_ANSWERS ? (guard_shown(a) ? 1 : 2) : a->ses->link == HL_CONNECTING ? 0 : a->ses->link == HL_SILENT ? 2 : 3; }
 
@@ -263,7 +273,6 @@ static void fill_result(const health_app *a, fs_state *st) {
         ++v[FSH_LN];
     }
 }
-static const char *unit_s(int n) { return n == 1 ? "" : "s"; }
 static void stop_words(const health_app *a, const char **big, const char **l0, const char **l2) {
     switch (run_end(a)) {
         case HC_END_MOVING:      *big = "STOPPED"; *l0 = "The car moved."; *l2 = "Clearing works only standing still, in Park."; break;
@@ -283,7 +292,7 @@ static void fill_stopped(const health_app *a, fs_state *st) {
     st->n[FSH_BIG] = end == HC_END_BUSY || end == HC_END_OLDLINK;
     if (end == HC_END_BUSY) PUT(7, "#1");                /* longer than a frame string: the drawing program has the words */
     else if (end == HC_END_OLDLINK) PUT(7, "It cannot clear faults.");
-    else PUT(7, open == 1 ? "%d unit was not cleared." : "%d units were not cleared.", open);
+    else PUT(7, OWL_N(open, "%d unit was not cleared.", "%d units were not cleared.", "%d units were not cleared."), open);
     PUT(9, end == HC_END_BUSY ? "LAST ANSWERS" : "WHY AND WHAT NOW");
 #define ROW(k, v, u) do { row[0] = (k); row[1] = (v); row[2] = (u); row += 3; } while (0)
     if (end == HC_END_BUSY) {
@@ -346,15 +355,15 @@ void ha_lines(const health_app *a, const fs_state *st, char l0[96], char l1[96],
     }
     if (a->page == FSH_P_SCAN) {
         if (!a->started) { snprintf(l0, 96, "Keys: 1 primary scan, 2 full scan (read-only)."); return; }
-        snprintf(l0, 96, "%s %d units: %d with faults, %d clean, %d silent", a->scanning ? "Scanning..." : "Scanned", n[0], n[1], n[2], n[3]);
-        if (n[6] > 0) { snprintf(l1, 96, "# %s: %d code%s", st->s[4], n[6], n[6] == 1 ? "" : "s"); snprintf(l2, 96, "%s %s %s %s", st->s[0], st->s[1], st->s[2], st->s[3]); }
+        snprintf(l0, 96, a->scanning ? "Scanning... %d units: %d with faults, %d clean, %d silent" : "Scanned %d units: %d with faults, %d clean, %d silent", n[0], n[1], n[2], n[3]);
+        if (n[6] > 0) { snprintf(l1, 96, OWL_N(n[6], "# %s: %d code", "# %s: %d codes", "# %s: %d codes"), st->s[4], n[6]); snprintf(l2, 96, "%s %s %s %s", st->s[0], st->s[1], st->s[2], st->s[3]); }
         else if (!n[1] && !a->scanning) snprintf(l1, 96, "No fault codes stored.");
         return;
     }
     hc_count(&a->ses->run, &s);
-    if (a->page == FSH_P_CHOOSE) { snprintf(l0, 96, "This unit: %s, %d codes", a->sel >= 0 ? HU_REPORT[a->sel] : "-", n[FSH_CODES]); snprintf(l1, 96, "All: %d units, %d codes%s", n[FSH_UNITS], n[FSH_TOTAL], n[FSH_FULL] ? "" : " (full scan first)"); }
+    if (a->page == FSH_P_CHOOSE) { snprintf(l0, 96, "This unit: %s, %d codes", a->sel >= 0 ? HU_REPORT[a->sel] : "-", n[FSH_CODES]); snprintf(l1, 96, n[FSH_FULL] ? "All: %d units, %d codes" : "All: %d units, %d codes (full scan first)", n[FSH_UNITS], n[FSH_TOTAL]); }
     else if (a->page == FSH_P_CONFIRM) { snprintf(l0, 96, "%s", st->s[5]); snprintf(l1, 96, n[FSH_READY] ? "Stands in Park. Faults still present come back." : "Only standing still, in Park."); }
-    else if (a->page == FSH_P_RUN || a->page == FSH_P_RESCAN) { snprintf(l0, 96, "%s %d of %d", a->page == FSH_P_RUN ? "Clearing" : "Scanning again", n[FSH_AT], n[FSH_OF]); snprintf(l1, 96, "Accepted %d, refused %d, no answer %d", s.accepted, s.refused + s.busy, s.silent); }
+    else if (a->page == FSH_P_RUN || a->page == FSH_P_RESCAN) { snprintf(l0, 96, a->page == FSH_P_RUN ? "Clearing %d of %d" : "Scanning again %d of %d", n[FSH_AT], n[FSH_OF]); snprintf(l1, 96, "Accepted %d, refused %d, no answer %d", s.accepted, s.refused + s.busy, s.silent); }
     else if (a->page == FSH_P_RESULT) { snprintf(l0, 96, "%d cleared, %d back, %d refused, %d no answer", n[FSH_ACC], n[FSH_TOGO], n[FSH_REF], n[FSH_SIL]); snprintf(l1, 96, "%d codes before, %d now", n[FSH_BEFORE], n[FSH_NOW]); }
     else { snprintf(l0, 96, "%s: %s", st->s[5], st->s[6]); snprintf(l1, 96, "%s", st->s[7][0] == '#' ? "Engine off, ignition on may help." : st->s[7]); }
     for (i = 0; i < 5 && p < 90u; ++i) if (st->s[i][0]) p += (unsigned)snprintf(l2 + p, 96 - p, "%d %s  ", i + 1, st->s[i]);
@@ -368,7 +377,6 @@ static void add(sb *b, const char *f, ...) {
     va_start(ap, f); k = vsnprintf(b->o + b->p, HM_TEXT - b->p, f, ap); va_end(ap);
     if (k > 0) { b->p += (unsigned)k; if (b->p >= HM_TEXT) b->p = HM_TEXT - 1; }
 }
-static const char *code_s(int n) { return n == 1 ? "code" : "codes"; }
 
 void hm_choose(const health_app *a, char *out) {
     sb b; int u[HS_ECUS], i, at = 0; const int n = hx_faulty(a->res, u);
@@ -376,25 +384,31 @@ void hm_choose(const health_app *a, char *out) {
     if (a->scanning) { add(&b, "A scan is running. One moment."); return; }
     if (!n) { add(&b, a->started ? "No unit with faults: nothing to clear." : "Please scan first (BACK, then a scan key)."); return; }
     for (i = 0; i < n; ++i) if (u[i] == a->sel) at = i;
-    add(&b, "Unit %d of %d with faults: %s, %d %s\n", at + 1, n, HU_REPORT[u[at]], a->res->count[u[at]], code_s(a->res->count[u[at]]));
-    if (full_fresh(a)) { const int c = hx_codes(a->res, u, n); add(&b, "All %d unit%s together: %d %s", n, unit_s(n), c, code_s(c)); }
+    { const int c = a->res->count[u[at]];
+      add(&b, OWL_N(c, "Unit %d of %d with faults: %s, %d code\n", "Unit %d of %d with faults: %s, %d codes\n", "Unit %d of %d with faults: %s, %d codes\n"), at + 1, n, HU_REPORT[u[at]], c); }
+    if (full_fresh(a)) {
+        const int c = hx_codes(a->res, u, n);
+        add(&b, OWL_N(n, OWL_N(c, "All %d unit together: %d code", "All %d unit together: %d codes", "All %d unit together: %d codes"),
+                         OWL_N(c, "All %d units together: %d code", "All %d units together: %d codes", "All %d units together: %d codes"),
+                         OWL_N(c, "All %d units together: %d code", "All %d units together: %d codes", "All %d units together: %d codes")), n, c);
+    }
     else add(&b, "All units: run a Full scan on the main page first.");
 }
 
 static void hm_result(const health_app *a, sb *b) {
     const hc_run *r = &a->ses->run; hc_sum s; int idx[HU_N], i, cleared = 0; const int n = left_over(r, idx), show = n > 3 ? 2 : n;
     for (i = 0; i < r->n; ++i) if (hc_verdict(r, i) == HV_CLEARED) ++cleared;
-    add(b, "%s %d of %d unit%s cleared.\n", r->end == HC_END_STOP ? "Stopped." : "Done.", cleared, r->n, unit_s(r->n));
+    add(b, OWL_N(r->n, "%s %d of %d unit cleared.\n", "%s %d of %d units cleared.\n", "%s %d of %d units cleared.\n"), r->end == HC_END_STOP ? "Stopped." : "Done.", cleared, r->n);
     for (i = 0; i < show; ++i) {
         const int k = idx[i], c = r->after[k]; const char *u = HU_REPORT[r->unit[k]];
         switch (hc_verdict(r, k)) {
-            case HV_BACK:    add(b, "%s: %d %s %s back\n", u, c, code_s(c), c == 1 ? "is" : "are"); break;
-            case HV_REFUSED: if (c >= 0) add(b, "%s: refused (%02X), %d %s remain%s\n", u, r->nrc[k], c, code_s(c), c == 1 ? "s" : ""); else add(b, "%s: refused (%02X)\n", u, r->nrc[k]); break;
+            case HV_BACK:    add(b, OWL_N(c, "%s: %d code is back\n", "%s: %d codes are back\n", "%s: %d codes are back\n"), u, c); break;
+            case HV_REFUSED: if (c >= 0) add(b, OWL_N(c, "%s: refused (%02X), %d code remains\n", "%s: refused (%02X), %d codes remain\n", "%s: refused (%02X), %d codes remain\n"), u, r->nrc[k], c); else add(b, "%s: refused (%02X)\n", u, r->nrc[k]); break;
             case HV_SILENT:  add(b, "%s: no answer\n", u); break;
             default:         add(b, "%s: not sent, faults unchanged\n", u);
         }
     }
-    if (n > show) add(b, "and %d more units: see the main page.\n", n - show);
+    if (n > show) add(b, OWL_N(n - show, "and %d more units: see the main page.\n", "and %d more units: see the main page.\n", "and %d more units: see the main page.\n"), n - show);
     hc_count(r, &s);
     add(b, !(s.accepted + s.refused + s.silent) ? "Nothing was sent." : r->rescanned ? "BACK shows the new scan." : "The new scan is not complete: please scan again.");
 }

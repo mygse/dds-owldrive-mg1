@@ -1,0 +1,8396 @@
+{
+ "texts": [
+  {
+   "id": "T0001",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Our apps are paused.\\niDrive restarted several times, each time\\nwithin a minute. They start again after three\\nnormal starts of iDrive.",
+   "tr": "Uygulamalarımız duraklatıldı.\\niDrive her seferinde bir dakika dolmadan\\nbirkaç kez yeniden başladı. Uygulamalar üç normal\\niDrive açılışından sonra tekrar çalışır.",
+   "ru": "Наши приложения на паузе.\\niDrive несколько раз перезапускался, каждый раз\\nв течение минуты. Они снова заработают после\\nтрёх нормальных запусков iDrive."
+  },
+  {
+   "id": "T0002",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Our apps are paused.\\niDrive restarted several times, each time\\nwithin a minute. They start again after two\\nnormal starts of iDrive, or now:",
+   "tr": "Uygulamalarımız duraklatıldı.\\niDrive her seferinde bir dakika dolmadan\\nbirkaç kez yeniden başladı. Uygulamalar iki normal\\niDrive açılışından sonra tekrar çalışır; ya da hemen:",
+   "ru": "Наши приложения на паузе.\\niDrive несколько раз перезапускался, каждый раз\\nв течение минуты. Они снова заработают после\\nдвух нормальных запусков iDrive или сейчас:"
+  },
+  {
+   "id": "T0003",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Our apps are paused.\\niDrive restarted several times, each time\\nwithin a minute. They start again after one\\nnormal start of iDrive, or now:",
+   "tr": "Uygulamalarımız duraklatıldı.\\niDrive her seferinde bir dakika dolmadan\\nbirkaç kez yeniden başladı. Uygulamalar bir normal\\niDrive açılışından sonra tekrar çalışır; ya da hemen:",
+   "ru": "Наши приложения на паузе.\\niDrive несколько раз перезапускался, каждый раз\\nв течение минуты. Они снова заработают после\\nодного нормального запуска iDrive или сейчас:"
+  },
+  {
+   "id": "T0004",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Our apps are running again.\\nThey were paused after several quick iDrive restarts.\\nThe last start was normal.",
+   "tr": "Uygulamalarımız yeniden çalışıyor.\\nArka arkaya hızlı iDrive yeniden başlatmalarından sonra\\nduraklatılmıştı. Son açılış normaldi.",
+   "ru": "Наши приложения снова работают.\\nОни были на паузе после нескольких быстрых\\nперезапусков iDrive. Последний запуск был нормальным."
+  },
+  {
+   "id": "T0005",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Continue",
+   "tr": "Devam",
+   "ru": "Продолжить"
+  },
+  {
+   "id": "T0006",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Resume",
+   "tr": "Şimdi çalıştır",
+   "ru": "Запустить"
+  },
+  {
+   "id": "T0007",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "LIVE",
+   "tr": "CANLI",
+   "ru": "СВЯЗЬ"
+  },
+  {
+   "id": "T0008",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NO LINK",
+   "tr": "BAĞLANTI YOK",
+   "ru": "НЕТ СВЯЗИ"
+  },
+  {
+   "id": "T0009",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ENGINE UNIT NOT VERIFIED · VALUES MAY BE WRONG",
+   "tr": "MOTOR KONTROL ÜNİTESİ DOĞRULANMADI · DEĞERLER YANLIŞ OLABİLİR",
+   "ru": "БЛОК ДВИГАТЕЛЯ НЕ ПРОВЕРЕН · ЗНАЧЕНИЯ МОГУТ БЫТЬ НЕВЕРНЫ"
+  },
+  {
+   "id": "T0010",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ENGINE UNIT CHECKED IN FILES ONLY · NOT YET DRIVEN",
+   "tr": "MOTOR KONTROL ÜNİTESİ YALNIZCA DOSYADAN DOĞRULANDI · ARAÇTA DENENMEDİ",
+   "ru": "БЛОК ДВИГАТЕЛЯ ПРОВЕРЕН ТОЛЬКО ПО ФАЙЛАМ · НА МАШИНЕ ЕЩЁ НЕТ"
+  },
+  {
+   "id": "T0011",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "READY",
+   "tr": "HAZIR",
+   "ru": "ГОТОВО"
+  },
+  {
+   "id": "T0012",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Gateway: connecting...",
+   "tr": "Araca bağlanıyor...",
+   "ru": "Связь с авто..."
+  },
+  {
+   "id": "T0013",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Diagnostics busy. Try again.",
+   "tr": "Diyagnostik meşgul. Yeniden deneyin.",
+   "ru": "Диагностика занята. Повторите."
+  },
+  {
+   "id": "T0014",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Could not start request.",
+   "tr": "İstek başlatılamadı.",
+   "ru": "Не удалось запустить запрос."
+  },
+  {
+   "id": "T0015",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Could not start worker.",
+   "tr": "Yardımcı program başlatılamadı.",
+   "ru": "Не удалось запустить рабочий процесс."
+  },
+  {
+   "id": "T0016",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "No result from the diagnostic worker.",
+   "tr": "Diyagnostikten sonuç gelmedi.",
+   "ru": "Диагностика не дала результата."
+  },
+  {
+   "id": "T0017",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Diagnostic gateway unavailable.",
+   "tr": "Diyagnostik gateway'e ulaşılamıyor.",
+   "ru": "Диагностический шлюз недоступен."
+  },
+  {
+   "id": "T0018",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Prev page",
+   "tr": "Önceki sayfa",
+   "ru": "Пред. стр."
+  },
+  {
+   "id": "T0019",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Next page",
+   "tr": "Sonraki sayfa",
+   "ru": "След. стр."
+  },
+  {
+   "id": "T0020",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Reset peaks",
+   "tr": "Tepeleri sıfırla",
+   "ru": "Сброс пиков"
+  },
+  {
+   "id": "T0021",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "BACK",
+   "tr": "GERİ",
+   "ru": "НАЗАД"
+  },
+  {
+   "id": "T0022",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "STOP",
+   "tr": "DURDUR",
+   "ru": "СТОП"
+  },
+  {
+   "id": "T0023",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NEXT",
+   "tr": "SONRAKİ",
+   "ru": "ДАЛЕЕ"
+  },
+  {
+   "id": "T0024",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CANCEL",
+   "tr": "VAZGEÇ",
+   "ru": "ОТМЕНА"
+  },
+  {
+   "id": "T0025",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RESET PEAKS",
+   "tr": "TEPELERİ SIFIRLA",
+   "ru": "СБРОС ПИКОВ"
+  },
+  {
+   "id": "T0026",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CHANGE VALUE",
+   "tr": "DEĞERİ DEĞİŞTİR",
+   "ru": "СМЕНИТЬ"
+  },
+  {
+   "id": "T0027",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CHECKED BY THE APP",
+   "tr": "UYGULAMANIN KONTROL ETTİKLERİ",
+   "ru": "ПРОВЕРЯЕТ ПРИЛОЖЕНИЕ"
+  },
+  {
+   "id": "T0028",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Car stands",
+   "tr": "Araç duruyor",
+   "ru": "Автомобиль стоит"
+  },
+  {
+   "id": "T0029",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "must be 0",
+   "tr": "0 olmalı",
+   "ru": "должно быть 0"
+  },
+  {
+   "id": "T0030",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "must be P",
+   "tr": "P olmalı",
+   "ru": "должно быть P"
+  },
+  {
+   "id": "T0031",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Gear",
+   "tr": "Vites",
+   "ru": "Передача"
+  },
+  {
+   "id": "T0032",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Speed",
+   "tr": "Hız",
+   "ru": "Скорость"
+  },
+  {
+   "id": "T0033",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "WHY AND WHAT NOW",
+   "tr": "NEDENİ VE ŞİMDİ NE YAPMALI",
+   "ru": "ПОЧЕМУ И ЧТО ДЕЛАТЬ"
+  },
+  {
+   "id": "T0034",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "STOPPED",
+   "tr": "DURDU",
+   "ru": "ОСТАНОВЛЕНО"
+  },
+  {
+   "id": "T0035",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NO ANSWER",
+   "tr": "YANIT YOK",
+   "ru": "НЕТ ОТВЕТА"
+  },
+  {
+   "id": "T0036",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no answer",
+   "tr": "yanıt yok",
+   "ru": "нет ответа"
+  },
+  {
+   "id": "T0037",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Health Owl",
+   "tr": "Health Owl",
+   "ru": "Health Owl"
+  },
+  {
+   "id": "T0038",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Primary scan",
+   "tr": "Ana tarama",
+   "ru": "Основные блоки"
+  },
+  {
+   "id": "T0039",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Full scan",
+   "tr": "Tam tarama",
+   "ru": "Все блоки"
+  },
+  {
+   "id": "T0040",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Clear faults",
+   "tr": "Arızaları sil",
+   "ru": "Удалить ошибки"
+  },
+  {
+   "id": "T0041",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Prev unit",
+   "tr": "Önceki ünite",
+   "ru": "Пред. блок"
+  },
+  {
+   "id": "T0042",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Next unit",
+   "tr": "Sonraki ünite",
+   "ru": "След. блок"
+  },
+  {
+   "id": "T0043",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Clear this unit",
+   "tr": "Bu üniteyi sil",
+   "ru": "Удалить в этом блоке"
+  },
+  {
+   "id": "T0044",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Clear all units",
+   "tr": "Tüm ünitelerdekileri sil",
+   "ru": "Удалить во всех блоках"
+  },
+  {
+   "id": "T0045",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Check again",
+   "tr": "Yeniden kontrol",
+   "ru": "Проверить"
+  },
+  {
+   "id": "T0046",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Clear now",
+   "tr": "Şimdi sil",
+   "ru": "Удалить сейчас"
+  },
+  {
+   "id": "T0047",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Primary scan: the main units. Full scan: all.",
+   "tr": "Ana tarama: ana üniteler. Tam tarama: tümü.",
+   "ru": "Основные блоки или все блоки: выберите кнопку."
+  },
+  {
+   "id": "T0048",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "-- page %d of %d --\\n",
+   "tr": "-- sayfa %d / %d --\\n",
+   "ru": "-- стр. %d из %d --\\n"
+  },
+  {
+   "id": "T0049",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Clearing or scanning again: one moment.",
+   "tr": "Siliniyor veya yeniden taranıyor: bir saniye.",
+   "ru": "Идёт удаление или повторный опрос: подождите."
+  },
+  {
+   "id": "T0050",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Could not start the scan.",
+   "tr": "Tarama başlatılamadı.",
+   "ru": "Не удалось запустить опрос."
+  },
+  {
+   "id": "T0051",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Scanning...",
+   "tr": "Taranıyor...",
+   "ru": "Идёт опрос..."
+  },
+  {
+   "id": "T0052",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "No result from the scan.",
+   "tr": "Taramadan sonuç gelmedi.",
+   "ru": "Опрос не дал результата."
+  },
+  {
+   "id": "T0053",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Readiness: n/a\\n",
+   "tr": "Emisyon testleri: yok\\n",
+   "ru": "Готовность тестов: нет данных\\n"
+  },
+  {
+   "id": "T0054",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Readiness: MIL %s, %u stored DTC%s, monitors ready %d/%d\\n",
+   "tr": "Emisyon testleri: MIL %s, %u kayıt, hazır %d/%d\\n",
+   "ru": "Тесты: MIL %s, ошибок: %u, готово %d/%d\\n"
+  },
+  {
+   "id": "T0055",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "ON",
+   "tr": "açık",
+   "ru": "вкл."
+  },
+  {
+   "id": "T0056",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "off",
+   "tr": "kapalı",
+   "ru": "выкл."
+  },
+  {
+   "id": "T0057",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Freeze-frame: none\\n",
+   "tr": "Arıza anı verisi: yok\\n",
+   "ru": "Стоп-кадр: нет\\n"
+  },
+  {
+   "id": "T0058",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Freeze-frame @ %c%d%X%X%X:\\n",
+   "tr": "Arıza anı verisi @ %c%d%X%X%X:\\n",
+   "ru": "Стоп-кадр @ %c%d%X%X%X:\\n"
+  },
+  {
+   "id": "T0059",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "RPM %u\\n",
+   "tr": "RPM %u\\n",
+   "ru": "RPM %u\\n"
+  },
+  {
+   "id": "T0060",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Speed %u km/h\\n",
+   "tr": "Hız %u km/h\\n",
+   "ru": "Скорость %u km/h\\n"
+  },
+  {
+   "id": "T0061",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Coolant %d C\\n",
+   "tr": "Soğutma suyu %d C\\n",
+   "ru": "Антифриз %d C\\n"
+  },
+  {
+   "id": "T0062",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Load %u %%\\n",
+   "tr": "Motor yükü %u %%\\n",
+   "ru": "Нагрузка %u %%\\n"
+  },
+  {
+   "id": "T0063",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "VIN: n/a\\n",
+   "tr": "VIN: yok\\n",
+   "ru": "VIN: нет данных\\n"
+  },
+  {
+   "id": "T0064",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "VIN: %s\\n",
+   "tr": "VIN: %s\\n",
+   "ru": "VIN: %s\\n"
+  },
+  {
+   "id": "T0065",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "P/N",
+   "tr": "P/N",
+   "ru": "P/N"
+  },
+  {
+   "id": "T0066",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "SW",
+   "tr": "SW",
+   "ru": "SW"
+  },
+  {
+   "id": "T0067",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Brake pads: n/a\\n",
+   "tr": "Fren balataları: veri yok\\n",
+   "ru": "Тормозные колодки: нет данных\\n"
+  },
+  {
+   "id": "T0068",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "OK",
+   "tr": "OK",
+   "ru": "OK"
+  },
+  {
+   "id": "T0069",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "WORN",
+   "tr": "AŞINMIŞ",
+   "ru": "ИЗНОС"
+  },
+  {
+   "id": "T0070",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Brake pads: front %s, rear %s\\n",
+   "tr": "Fren balataları: ön %s, arka %s\\n",
+   "ru": "Колодки: перед %s, зад %s\\n"
+  },
+  {
+   "id": "T0071",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "# %s: %d code%s\\n",
+   "tr": "# %s: %d kayıt\\n",
+   "ru": "# %s: ошибок: %d\\n"
+  },
+  {
+   "id": "T0072",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "(+%d more)\\n",
+   "tr": "(+%d kayıt daha)\\n",
+   "ru": "(и ещё %d)\\n"
+  },
+  {
+   "id": "T0073",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Diagnostic gateway unavailable.\\n",
+   "tr": "Diyagnostik gateway'e ulaşılamıyor.\\n",
+   "ru": "Диагностический шлюз недоступен.\\n"
+  },
+  {
+   "id": "T0074",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Scanned 00 ECUs: 00 with faults, 00 clean, 00 no answer\\n",
+   "tr": "Taranan 00 ünite: 00 arızalı, 00 temiz, 00 yanıtsız\\n",
+   "ru": "Блоков 00: с ошибками 00, чисто 00, нет ответа 00\\n"
+  },
+  {
+   "id": "T0075",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Full scan (every unit this car has)\\n",
+   "tr": "Tam tarama (araçtaki tüm üniteler)\\n",
+   "ru": "Все блоки этого автомобиля\\n"
+  },
+  {
+   "id": "T0076",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Primary scan (the main control units)\\n",
+   "tr": "Ana tarama (ana kontrol üniteleri)\\n",
+   "ru": "Основные блоки управления\\n"
+  },
+  {
+   "id": "T0077",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "(first scan: checked which units this car has)\\n",
+   "tr": "(ilk tarama: araçtaki üniteler belirlendi)\\n",
+   "ru": "(первый опрос: найдены блоки автомобиля)\\n"
+  },
+  {
+   "id": "T0078",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "No fault codes stored.\\n",
+   "tr": "Kayıtlı arıza yok.\\n",
+   "ru": "Ошибок в памяти нет.\\n"
+  },
+  {
+   "id": "T0079",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "\\nECU identity (P/N . SW):\\n",
+   "tr": "\\nÜnite kimliği (P/N . SW):\\n",
+   "ru": "\\nДанные блоков (P/N . SW):\\n"
+  },
+  {
+   "id": "T0080",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "\\nEmissions / identity (DME):\\n",
+   "tr": "\\nEmisyon / kimlik (DME):\\n",
+   "ru": "\\nВыбросы / данные (DME):\\n"
+  },
+  {
+   "id": "T0081",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Scanned %u ECUs: %u with faults, %u clean, %u no answer\\n",
+   "tr": "Taranan %u ünite: %u arızalı, %u temiz, %u yanıtsız\\n",
+   "ru": "Блоков %u: с ошибками %u, чисто %u, нет ответа %u\\n"
+  },
+  {
+   "id": "T0082",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "New scan after clearing (every unit this car has)\\n",
+   "tr": "Silme sonrası yeni tarama (tüm üniteler)\\n",
+   "ru": "Новый опрос после удаления (все блоки)\\n"
+  },
+  {
+   "id": "T0083",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "New scan after clearing (the main control units)\\n",
+   "tr": "Silme sonrası yeni tarama (ana üniteler)\\n",
+   "ru": "Новый опрос после удаления (основные блоки)\\n"
+  },
+  {
+   "id": "T0084",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "A scan is running. One moment.",
+   "tr": "Tarama sürüyor. Bir saniye.",
+   "ru": "Идёт опрос. Подождите."
+  },
+  {
+   "id": "T0085",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "No unit with faults: nothing to clear.",
+   "tr": "Arızalı ünite yok: silinecek bir şey yok.",
+   "ru": "Ошибок нет: удалять нечего."
+  },
+  {
+   "id": "T0086",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Please scan first (BACK, then a scan key).",
+   "tr": "Önce tarama yapın (GERİ, sonra bir tarama düğmesi).",
+   "ru": "Сначала опрос (НАЗАД, затем кнопка опроса)."
+  },
+  {
+   "id": "T0087",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Unit %d of %d with faults: %s, %d %s\\n",
+   "tr": "Arızalı ünite %d / %d: %s, %d kayıt\\n",
+   "ru": "Блок с ошибками %d из %d: %s, ошибок: %d\\n"
+  },
+  {
+   "id": "T0088",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "code",
+   "tr": "kayıt",
+   "ru": "ошибка"
+  },
+  {
+   "id": "T0089",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "codes",
+   "tr": "kayıt",
+   "ru": "ошибок"
+  },
+  {
+   "id": "T0090",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "All %d unit%s together: %d %s",
+   "tr": "Tümü, %d ünite: toplam %d kayıt",
+   "ru": "Все блоки (%d): ошибок: %d"
+  },
+  {
+   "id": "T0091",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "All units: run a Full scan on the main page first.",
+   "tr": "Tüm üniteler: önce ana sayfada Tam tarama yapın.",
+   "ru": "Все блоки: сначала опрос «Все блоки» на главной."
+  },
+  {
+   "id": "T0092",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Clear %d code%s in %d unit%s?",
+   "tr": "%d kayıt silinsin mi? (%d ünite)",
+   "ru": "Удалить ошибки (%d) в блоках (%d)?"
+  },
+  {
+   "id": "T0093",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Clear %d code%s in %s?",
+   "tr": "%d kayıt silinsin mi? (%s)",
+   "ru": "Удалить ошибки (%d) в %s?"
+  },
+  {
+   "id": "T0094",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Checking speed, gear and link...",
+   "tr": "Hız, vites ve bağlantı kontrol ediliyor...",
+   "ru": "Проверка скорости, передачи и связи..."
+  },
+  {
+   "id": "T0095",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Clearing %d of %d: %s\\nAccepted %d, refused %d, no answer %d\\n\\nStay in Park. BACK stops after this unit.",
+   "tr": "Siliniyor %d / %d: %s\\nKabul %d, ret %d, yanıtsız %d\\n\\nP konumunda kalın. GERİ, bu üniteden sonra durdurur.",
+   "ru": "Удаление %d из %d: %s\\nПринято %d, отказ %d, нет ответа %d\\n\\nОставайтесь в P. НАЗАД остановит после этого блока."
+  },
+  {
+   "id": "T0096",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "%s\\nAccepted %d, refused %d, not sent %d\\n%s\\n%s",
+   "tr": "%s\\nKabul %d, ret %d, gönderilmedi %d\\n%s\\n%s",
+   "ru": "%s\\nПринято %d, отказ %d, не отправлено %d\\n%s\\n%s"
+  },
+  {
+   "id": "T0097",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "BACK shows the new scan.",
+   "tr": "GERİ yeni taramayı gösterir.",
+   "ru": "НАЗАД: новый опрос."
+  },
+  {
+   "id": "T0098",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Nothing was cleared.",
+   "tr": "Hiçbir şey silinmedi.",
+   "ru": "Ничего не удалено."
+  },
+  {
+   "id": "T0099",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Scanning again: %d of %d\\nAccepted %d, refused %d, no answer %d\\n\\nChecks what is really gone.",
+   "tr": "Yeniden taranıyor: %d / %d\\nKabul %d, ret %d, yanıtsız %d\\n\\nGerçekten silinenler kontrol ediliyor.",
+   "ru": "Повторный опрос: %d из %d\\nПринято %d, отказ %d, нет ответа %d\\n\\nПроверяем, что действительно удалено."
+  },
+  {
+   "id": "T0100",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "A scan is running. Please go back and wait.",
+   "tr": "Tarama sürüyor. Geri dönüp bekleyin.",
+   "ru": "Идёт опрос. Вернитесь и подождите."
+  },
+  {
+   "id": "T0101",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "All units needs a Full scan first.\\nPlease go back to the main page.",
+   "tr": "Tüm üniteler için önce Tam tarama gerekir.\\nAna sayfaya dönün.",
+   "ru": "Для всех блоков сначала нужен полный опрос.\\nВернитесь на главную страницу."
+  },
+  {
+   "id": "T0102",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Please scan first.",
+   "tr": "Önce tarama yapın.",
+   "ru": "Сначала выполните опрос."
+  },
+  {
+   "id": "T0103",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Not possible now.\\n%s\\n\\n",
+   "tr": "Şu anda mümkün değil.\\n%s\\n\\n",
+   "ru": "Сейчас невозможно.\\n%s\\n\\n"
+  },
+  {
+   "id": "T0104",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Speed or gear gives no answer.",
+   "tr": "Hız veya vites yanıt vermiyor.",
+   "ru": "Скорость или передача не отвечает."
+  },
+  {
+   "id": "T0105",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "The car must stand still, in Park.",
+   "tr": "Araç hareketsiz ve P konumunda olmalı.",
+   "ru": "Автомобиль должен стоять, в положении P."
+  },
+  {
+   "id": "T0106",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Speed %d km/h,",
+   "tr": "Hız %d km/h,",
+   "ru": "Скорость %d km/h,"
+  },
+  {
+   "id": "T0107",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Speed --,",
+   "tr": "Hız --,",
+   "ru": "Скорость --,"
+  },
+  {
+   "id": "T0108",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "gear %c",
+   "tr": "vites %c",
+   "ru": "передача %c"
+  },
+  {
+   "id": "T0109",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "gear --",
+   "tr": "vites --",
+   "ru": "передача --"
+  },
+  {
+   "id": "T0110",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Faults still present come back. Stored details are lost.\\n%s\\n",
+   "tr": "Süren arızalar geri gelir. Kayıtlı ayrıntılar silinir.\\n%s\\n",
+   "ru": "Неустранённые ошибки вернутся. Подробности пропадут.\\n%s\\n"
+  },
+  {
+   "id": "T0111",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Emission self-tests start over: not before a test.",
+   "tr": "Emisyon testleri baştan başlar: muayene öncesi yapmayın.",
+   "ru": "Тесты выбросов начнутся заново: не перед техосмотром."
+  },
+  {
+   "id": "T0112",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Can take up to two minutes. Stay in Park.\\n",
+   "tr": "İki dakika sürebilir. P konumunda kalın.\\n",
+   "ru": "До двух минут. Оставайтесь в P.\\n"
+  },
+  {
+   "id": "T0113",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Faults still present come back.\\nStored details are lost.\\n\\n",
+   "tr": "Süren arızalar geri gelir.\\nKayıtlı ayrıntılar silinir.\\n\\n",
+   "ru": "Неустранённые ошибки вернутся.\\nПодробности пропадут.\\n\\n"
+  },
+  {
+   "id": "T0114",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Car: stands still, in Park. Ready.",
+   "tr": "Araç: hareketsiz, P konumunda. Hazır.",
+   "ru": "Автомобиль стоит, в P. Готово."
+  },
+  {
+   "id": "T0115",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "No link to the car yet.",
+   "tr": "Araçla henüz bağlantı yok.",
+   "ru": "Связи с автомобилем пока нет."
+  },
+  {
+   "id": "T0116",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "The car does not answer.",
+   "tr": "Araç yanıt vermiyor.",
+   "ru": "Автомобиль не отвечает."
+  },
+  {
+   "id": "T0117",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Asking the car for speed and gear...",
+   "tr": "Araca hız ve vites soruluyor...",
+   "ru": "Запрашиваем скорость и передачу..."
+  },
+  {
+   "id": "T0118",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "%s %d of %d unit%s cleared.\\n",
+   "tr": "%s %d / %d ünite silindi.\\n",
+   "ru": "%s Очищено блоков: %d из %d.\\n"
+  },
+  {
+   "id": "T0119",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Stopped.",
+   "tr": "Durduruldu.",
+   "ru": "Остановлено."
+  },
+  {
+   "id": "T0120",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Done.",
+   "tr": "Bitti.",
+   "ru": "Готово."
+  },
+  {
+   "id": "T0121",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "%s: %d %s %s back\\n",
+   "tr": "%s: %d kayıt geri geldi\\n",
+   "ru": "%s: вернулось ошибок: %d\\n"
+  },
+  {
+   "id": "T0122",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "is",
+   "tr": "-",
+   "ru": "-"
+  },
+  {
+   "id": "T0123",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "are",
+   "tr": "-",
+   "ru": "-"
+  },
+  {
+   "id": "T0124",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "%s: refused (%02X), %d %s remain%s\\n",
+   "tr": "%s: reddetti (%02X), kalan %d kayıt\\n",
+   "ru": "%s: отказ (%02X), осталось ошибок: %d\\n"
+  },
+  {
+   "id": "T0125",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "%s: refused (%02X)\\n",
+   "tr": "%s: reddetti (%02X)\\n",
+   "ru": "%s: отказ (%02X)\\n"
+  },
+  {
+   "id": "T0126",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "%s: no answer\\n",
+   "tr": "%s: yanıt yok\\n",
+   "ru": "%s: нет ответа\\n"
+  },
+  {
+   "id": "T0127",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "%s: not sent, faults unchanged\\n",
+   "tr": "%s: gönderilmedi, arızalar aynı\\n",
+   "ru": "%s: не отправлено, без изменений\\n"
+  },
+  {
+   "id": "T0128",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "and %d more units: see the main page.\\n",
+   "tr": "ve %d ünite daha: ana sayfaya bakın.\\n",
+   "ru": "и ещё блоков: %d, см. главную страницу.\\n"
+  },
+  {
+   "id": "T0129",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Nothing was sent.",
+   "tr": "Hiçbir şey gönderilmedi.",
+   "ru": "Ничего не отправлено."
+  },
+  {
+   "id": "T0130",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "The new scan is not complete: please scan again.",
+   "tr": "Yeni tarama tamamlanmadı: yeniden tarayın.",
+   "ru": "Новый опрос не завершён: повторите."
+  },
+  {
+   "id": "T0131",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "LINK IS BUSY",
+   "tr": "BAĞLANTI MEŞGUL",
+   "ru": "СВЯЗЬ ЗАНЯТА"
+  },
+  {
+   "id": "T0132",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "NOT POSSIBLE",
+   "tr": "MÜMKÜN DEĞİL",
+   "ru": "НЕВОЗМОЖНО"
+  },
+  {
+   "id": "T0133",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "LINK LOST",
+   "tr": "BAĞLANTI KOPTU",
+   "ru": "СВЯЗЬ ПОТЕРЯНА"
+  },
+  {
+   "id": "T0134",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "The car moved.",
+   "tr": "Araç hareket etti.",
+   "ru": "Автомобиль двигался."
+  },
+  {
+   "id": "T0135",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "The car left Park.",
+   "tr": "Araç P konumundan çıktı.",
+   "ru": "Автомобиль вышел из P."
+  },
+  {
+   "id": "T0136",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Clearing works only standing still, in Park.",
+   "tr": "Silme yalnızca araç P'de dururken çalışır.",
+   "ru": "Удаление только на стоянке, в положении P."
+  },
+  {
+   "id": "T0137",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Speed or gear could not be read.",
+   "tr": "Hız veya vites okunamadı.",
+   "ru": "Скорость или передача не прочитана."
+  },
+  {
+   "id": "T0138",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Without that check nothing is sent.",
+   "tr": "Bu kontrol olmadan hiçbir şey gönderilmez.",
+   "ru": "Без этой проверки ничего не отправляется."
+  },
+  {
+   "id": "T0139",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "The car's diagnostic link refused the command.",
+   "tr": "Aracın diyagnostik hattı komutu reddetti.",
+   "ru": "Диагностика автомобиля отклонила команду."
+  },
+  {
+   "id": "T0140",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Then try again.",
+   "tr": "Sonra yeniden deneyin.",
+   "ru": "Затем повторите."
+  },
+  {
+   "id": "T0141",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "An older link program is running.",
+   "tr": "Eski bir bağlantı programı çalışıyor.",
+   "ru": "Работает старая программа связи."
+  },
+  {
+   "id": "T0142",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Install all apps, then restart iDrive.",
+   "tr": "Tüm uygulamaları yükleyin, iDrive'ı açıp kapatın.",
+   "ru": "Установите все приложения, перезапустите iDrive."
+  },
+  {
+   "id": "T0143",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Our link program did not pass the command.",
+   "tr": "Bağlantı programımız komutu iletmedi.",
+   "ru": "Наша программа связи не передала команду."
+  },
+  {
+   "id": "T0144",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Scan again, then try once more.",
+   "tr": "Yeniden tarayın, sonra tekrar deneyin.",
+   "ru": "Повторите опрос, затем попробуйте ещё раз."
+  },
+  {
+   "id": "T0145",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "The car stopped answering.",
+   "tr": "Araç yanıt vermeyi kesti.",
+   "ru": "Автомобиль перестал отвечать."
+  },
+  {
+   "id": "T0146",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Check the link, then scan again.",
+   "tr": "Bağlantıyı kontrol edin, yeniden tarayın.",
+   "ru": "Проверьте связь, затем повторите опрос."
+  },
+  {
+   "id": "T0147",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "On some cars this helps: engine off, ignition on.",
+   "tr": "Bazı araçlarda işe yarar: motor kapalı, kontak açık.",
+   "ru": "На некоторых авто помогает: двигатель выкл., зажигание вкл."
+  },
+  {
+   "id": "T0148",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Scanning again now, by itself.",
+   "tr": "Şimdi kendiliğinden yeniden taranıyor.",
+   "ru": "Сейчас идёт повторный опрос."
+  },
+  {
+   "id": "T0149",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "Health Owl FS",
+   "tr": "Health Owl FS",
+   "ru": "Health Owl FS"
+  },
+  {
+   "id": "T0150",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Scanning",
+   "tr": "TARANIYOR",
+   "ru": "ИДЁТ ОПРОС"
+  },
+  {
+   "id": "T0151",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Fault scan",
+   "tr": "ARIZA TARAMASI",
+   "ru": "ПОИСК ОШИБОК"
+  },
+  {
+   "id": "T0152",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CONTROL UNITS",
+   "tr": "KONTROL ÜNİTESİ",
+   "ru": "БЛОКОВ"
+  },
+  {
+   "id": "T0153",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "WITH FAULTS",
+   "tr": "ARIZALI",
+   "ru": "С ОШИБКАМИ"
+  },
+  {
+   "id": "T0154",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CLEAN",
+   "tr": "TEMİZ",
+   "ru": "БЕЗ ОШИБОК"
+  },
+  {
+   "id": "T0155",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "PRIMARY SCAN",
+   "tr": "ANA TARAMA",
+   "ru": "ОСНОВНЫЕ"
+  },
+  {
+   "id": "T0156",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "FULL SCAN",
+   "tr": "TAM TARAMA",
+   "ru": "ВСЕ БЛОКИ"
+  },
+  {
+   "id": "T0157",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "VEHICLE INFO",
+   "tr": "ARAÇ BİLGİSİ",
+   "ru": "ДАННЫЕ АВТО"
+  },
+  {
+   "id": "T0158",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CLEAR FAULTS",
+   "tr": "ARIZALARI SİL",
+   "ru": "УДАЛИТЬ ОШИБКИ"
+  },
+  {
+   "id": "T0159",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "PRIMARY SCAN: the main units. FULL SCAN: all.",
+   "tr": "ANA TARAMA: ana üniteler. TAM TARAMA: tümü.",
+   "ru": "ОСНОВНЫЕ: главные блоки. ВСЕ БЛОКИ: все."
+  },
+  {
+   "id": "T0160",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%s · %d CODE%s",
+   "tr": "%s · %d KAYIT",
+   "ru": "%s · ОШИБОК: %d"
+  },
+  {
+   "id": "T0161",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "PRESENT NOW",
+   "tr": "ŞU ANDA VAR",
+   "ru": "АКТИВНА"
+  },
+  {
+   "id": "T0162",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NOT PRESENT NOW",
+   "tr": "ŞU ANDA YOK",
+   "ru": "НЕ АКТИВНА"
+  },
+  {
+   "id": "T0163",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "· CONFIRMED",
+   "tr": "· ONAYLI",
+   "ru": "· ПОДТВЕРЖДЕНА"
+  },
+  {
+   "id": "T0164",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "· PENDING",
+   "tr": "· BEKLEMEDE",
+   "ru": "· ОЖИДАЕТ"
+  },
+  {
+   "id": "T0165",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "· LAMP",
+   "tr": "· LAMBA",
+   "ru": "· ЛАМПА"
+  },
+  {
+   "id": "T0166",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "· WARNING LAMP",
+   "tr": "· UYARI LAMBASI",
+   "ru": "· КОНТР. ЛАМПА"
+  },
+  {
+   "id": "T0167",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "STATUS %02X",
+   "tr": "DURUM %02X",
+   "ru": "СТАТУС %02X"
+  },
+  {
+   "id": "T0168",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d-%d OF %d   NEXT SHOWS %s",
+   "tr": "%d-%d / %d   SONRAKİ: %s",
+   "ru": "%d-%d ИЗ %d   ДАЛЕЕ: %s"
+  },
+  {
+   "id": "T0169",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "MORE",
+   "tr": "DEVAMI",
+   "ru": "ЕЩЁ"
+  },
+  {
+   "id": "T0170",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "THE NEXT UNIT",
+   "tr": "SONRAKİ ÜNİTE",
+   "ru": "СЛЕДУЮЩИЙ БЛОК"
+  },
+  {
+   "id": "T0171",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Press NEXT UNIT to pick a unit with faults.",
+   "tr": "Arızalı bir ünite için SONRAKİ'ye basın.",
+   "ru": "Нажмите ДАЛЕЕ: следующий блок с ошибками."
+  },
+  {
+   "id": "T0172",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "No fault codes stored.",
+   "tr": "Kayıtlı arıza yok.",
+   "ru": "Ошибок в памяти нет."
+  },
+  {
+   "id": "T0173",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "accepted",
+   "tr": "kabul etti",
+   "ru": "принято"
+  },
+  {
+   "id": "T0174",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "waiting",
+   "tr": "bekliyor",
+   "ru": "ожидает"
+  },
+  {
+   "id": "T0175",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "clearing",
+   "tr": "siliniyor",
+   "ru": "удаление"
+  },
+  {
+   "id": "T0176",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "refused",
+   "tr": "reddetti",
+   "ru": "отказ"
+  },
+  {
+   "id": "T0177",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "cleared",
+   "tr": "silindi",
+   "ru": "очищено"
+  },
+  {
+   "id": "T0178",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "scanning",
+   "tr": "taranıyor",
+   "ru": "опрос"
+  },
+  {
+   "id": "T0179",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "not sent",
+   "tr": "gönderilmedi",
+   "ru": "не отправлено"
+  },
+  {
+   "id": "T0180",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "clean",
+   "tr": "temiz",
+   "ru": "чисто"
+  },
+  {
+   "id": "T0181",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "not scanned",
+   "tr": "taranmadı",
+   "ru": "не опрошен"
+  },
+  {
+   "id": "T0182",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Vehicle info",
+   "tr": "ARAÇ BİLGİSİ",
+   "ru": "ДАННЫЕ АВТОМОБИЛЯ"
+  },
+  {
+   "id": "T0183",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "WORN - REPLACE",
+   "tr": "AŞINMIŞ - DEĞİŞTİRİN",
+   "ru": "ИЗНОС - ЗАМЕНИТЬ"
+  },
+  {
+   "id": "T0184",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "SENSOR VALUE INVALID",
+   "tr": "SENSÖR DEĞERİ GEÇERSİZ",
+   "ru": "НЕВЕРНЫЕ ДАННЫЕ ДАТЧИКА"
+  },
+  {
+   "id": "T0185",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Scanning... the vehicle info is read at the end of the scan.",
+   "tr": "Taranıyor... araç bilgisi taramanın sonunda okunur.",
+   "ru": "Идёт опрос... данные автомобиля читаются в конце."
+  },
+  {
+   "id": "T0186",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Press a scan key: the vehicle info is read together with the fault memories.",
+   "tr": "Bir tarama düğmesine basın: araç bilgisi arıza kayıtlarıyla birlikte okunur.",
+   "ru": "Нажмите кнопку опроса: данные читаются вместе с памятью ошибок."
+  },
+  {
+   "id": "T0187",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "VEHICLE NUMBER (VIN)",
+   "tr": "ŞASİ NUMARASI (VIN)",
+   "ru": "НОМЕР КУЗОВА (VIN)"
+  },
+  {
+   "id": "T0188",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ENGINE WARNING LAMP",
+   "tr": "MOTOR ARIZA LAMBASI",
+   "ru": "ЛАМПА CHECK ENGINE"
+  },
+  {
+   "id": "T0189",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "OFF",
+   "tr": "KAPALI",
+   "ru": "ВЫКЛ."
+  },
+  {
+   "id": "T0190",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "EMISSION FAULT CODES",
+   "tr": "EMİSYON ARIZA KODLARI",
+   "ru": "ОШИБКИ ПО ВЫБРОСАМ"
+  },
+  {
+   "id": "T0191",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d OF %d READY",
+   "tr": "%d / %d HAZIR",
+   "ru": "ГОТОВО %d ИЗ %d"
+  },
+  {
+   "id": "T0192",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "EMISSION SELF-TESTS",
+   "tr": "EMİSYON TESTLERİ",
+   "ru": "ТЕСТЫ ПО ВЫБРОСАМ"
+  },
+  {
+   "id": "T0193",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "BRAKE PADS FRONT",
+   "tr": "ÖN FREN BALATALARI",
+   "ru": "КОЛОДКИ ПЕРЕДНИЕ"
+  },
+  {
+   "id": "T0194",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "BRAKE PADS REAR",
+   "tr": "ARKA FREN BALATALARI",
+   "ru": "КОЛОДКИ ЗАДНИЕ"
+  },
+  {
+   "id": "T0195",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "WHICH FAULTS?",
+   "tr": "HANGİ ARIZALAR?",
+   "ru": "КАКИЕ ОШИБКИ?"
+  },
+  {
+   "id": "T0196",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "THIS UNIT",
+   "tr": "BU ÜNİTE",
+   "ru": "ЭТОТ БЛОК"
+  },
+  {
+   "id": "T0197",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ALL UNITS",
+   "tr": "TÜM ÜNİTELER",
+   "ru": "ВСЕ БЛОКИ"
+  },
+  {
+   "id": "T0198",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NEXT UNIT",
+   "tr": "SONRAKİ ÜNİTE",
+   "ru": "СЛЕД. БЛОК"
+  },
+  {
+   "id": "T0199",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d code%s",
+   "tr": "%d kayıt",
+   "ru": "ошибок: %d"
+  },
+  {
+   "id": "T0200",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d UNIT%s",
+   "tr": "%d ÜNİTE",
+   "ru": "БЛОКОВ: %d"
+  },
+  {
+   "id": "T0201",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ALL",
+   "tr": "TÜMÜ",
+   "ru": "ВСЕ"
+  },
+  {
+   "id": "T0202",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "FULL SCAN NEEDED",
+   "tr": "TAM TARAMA GEREKLİ",
+   "ru": "НУЖЕН ПОЛНЫЙ ОПРОС"
+  },
+  {
+   "id": "T0203",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Press FULL SCAN first",
+   "tr": "Önce TAM TARAMA'ya basın",
+   "ru": "Сначала полный опрос"
+  },
+  {
+   "id": "T0204",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Tap one. Nothing is cleared yet: the next page asks again.",
+   "tr": "Birine dokunun. Henüz hiçbir şey silinmez: sonraki sayfa yeniden sorar.",
+   "ru": "Выберите. Пока ничего не удаляется: следующая страница спросит ещё раз."
+  },
+  {
+   "id": "T0205",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NEXT UNIT changes the unit in the left box.",
+   "tr": "SONRAKİ ÜNİTE, sol kutudaki üniteyi değiştirir.",
+   "ru": "СЛЕД. БЛОК меняет блок в левом поле."
+  },
+  {
+   "id": "T0206",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "GOOD TO KNOW",
+   "tr": "BİLİNMESİ GEREKENLER",
+   "ru": "ПОЛЕЗНО ЗНАТЬ"
+  },
+  {
+   "id": "T0207",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Faults that are still present",
+   "tr": "Nedeni süren arızalar",
+   "ru": "Неустранённые ошибки"
+  },
+  {
+   "id": "T0208",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "come back.",
+   "tr": "geri gelir.",
+   "ru": "появятся снова."
+  },
+  {
+   "id": "T0209",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Stored details are lost. If a",
+   "tr": "Kayıtlı ayrıntılar silinir. Servise",
+   "ru": "Подробности пропадут. Если"
+  },
+  {
+   "id": "T0210",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "workshop needs them, take",
+   "tr": "gerekecekse önce kodların",
+   "ru": "они нужны сервису, сначала"
+  },
+  {
+   "id": "T0211",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "photos of the codes first.",
+   "tr": "fotoğrafını çekin.",
+   "ru": "сфотографируйте коды."
+  },
+  {
+   "id": "T0212",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Clear faults",
+   "tr": "ARIZALARI SİL",
+   "ru": "УДАЛЕНИЕ ОШИБОК"
+  },
+  {
+   "id": "T0213",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CLEAR %d CODE%s IN %d UNIT%s?",
+   "tr": "%d KAYIT SİLİNSİN Mİ? (%d ÜNİTE)",
+   "ru": "УДАЛИТЬ ОШИБКИ (%d) В БЛОКАХ (%d)?"
+  },
+  {
+   "id": "T0214",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CLEAR %d CODE%s IN %s?",
+   "tr": "%d KAYIT SİLİNSİN Mİ? (%s)",
+   "ru": "УДАЛИТЬ ОШИБКИ (%d) В %s?"
+  },
+  {
+   "id": "T0215",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Faults still present come back.",
+   "tr": "Süren arızalar geri gelir.",
+   "ru": "Неустранённые ошибки появятся снова."
+  },
+  {
+   "id": "T0216",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "The app scans again by itself afterwards.",
+   "tr": "Uygulama ardından kendiliğinden yeniden tarar.",
+   "ru": "Затем приложение само выполнит повторный опрос."
+  },
+  {
+   "id": "T0217",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Stored details are lost.",
+   "tr": "Kayıtlı ayrıntılar silinir.",
+   "ru": "Сохранённые подробности пропадут."
+  },
+  {
+   "id": "T0218",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "A workshop can no longer read when and how a fault happened.",
+   "tr": "Servis, arızanın ne zaman ve nasıl oluştuğunu artık okuyamaz.",
+   "ru": "Сервис больше не увидит, когда и как возникла ошибка."
+  },
+  {
+   "id": "T0219",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Emission self-tests start over.",
+   "tr": "Emisyon testleri baştan başlar.",
+   "ru": "Тесты выбросов начнутся заново."
+  },
+  {
+   "id": "T0220",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Do not clear shortly before an emissions test: the car must be driven first.",
+   "tr": "Emisyon ölçümünden hemen önce silmeyin: araç önce yol yapmalı.",
+   "ru": "Не удаляйте перед проверкой выбросов: сначала нужно проехать."
+  },
+  {
+   "id": "T0221",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Stay in Park.",
+   "tr": "P konumunda kalın.",
+   "ru": "Оставайтесь в положении P."
+  },
+  {
+   "id": "T0222",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "The app stops when the car moves or leaves Park.",
+   "tr": "Araç hareket ederse veya P'den çıkarsa uygulama durur.",
+   "ru": "Приложение остановится при движении или выходе из P."
+  },
+  {
+   "id": "T0223",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "The app scans again by itself afterwards. Stored details are lost.",
+   "tr": "Uygulama ardından yeniden tarar. Kayıtlı ayrıntılar silinir.",
+   "ru": "Затем повторный опрос. Сохранённые подробности пропадут."
+  },
+  {
+   "id": "T0224",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Link to the car",
+   "tr": "Araç bağlantısı",
+   "ru": "Связь с авто"
+  },
+  {
+   "id": "T0225",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "asking",
+   "tr": "soruluyor",
+   "ru": "запрос"
+  },
+  {
+   "id": "T0226",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "answers",
+   "tr": "yanıt veriyor",
+   "ru": "отвечает"
+  },
+  {
+   "id": "T0227",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no link",
+   "tr": "bağlantı yok",
+   "ru": "нет связи"
+  },
+  {
+   "id": "T0228",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "in use",
+   "tr": "kullanımda",
+   "ru": "занята"
+  },
+  {
+   "id": "T0229",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Can take up to two minutes.",
+   "tr": "İki dakika sürebilir.",
+   "ru": "Может занять до двух минут."
+  },
+  {
+   "id": "T0230",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Takes a few seconds.",
+   "tr": "Birkaç saniye sürer.",
+   "ru": "Займёт несколько секунд."
+  },
+  {
+   "id": "T0231",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Checked again before every unit.",
+   "tr": "Her üniteden önce yeniden kontrol edilir.",
+   "ru": "Проверяется перед каждым блоком."
+  },
+  {
+   "id": "T0232",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Asking the car for speed and gear.",
+   "tr": "Araca hız ve vites soruluyor.",
+   "ru": "Запрашиваем скорость и передачу."
+  },
+  {
+   "id": "T0233",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Without the car's answer nothing is sent.",
+   "tr": "Araç yanıt vermeden hiçbir şey gönderilmez.",
+   "ru": "Без ответа автомобиля ничего не отправляется."
+  },
+  {
+   "id": "T0234",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Put the car in Park.",
+   "tr": "Vitesi P konumuna alın.",
+   "ru": "Включите положение P."
+  },
+  {
+   "id": "T0235",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CLEAR NOW",
+   "tr": "ŞİMDİ SİL",
+   "ru": "УДАЛИТЬ СЕЙЧАС"
+  },
+  {
+   "id": "T0236",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Scanning again",
+   "tr": "YENİDEN TARANIYOR",
+   "ru": "ПОВТОРНЫЙ ОПРОС"
+  },
+  {
+   "id": "T0237",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Clearing",
+   "tr": "SİLİNİYOR",
+   "ru": "УДАЛЕНИЕ"
+  },
+  {
+   "id": "T0238",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ACCEPTED",
+   "tr": "KABUL",
+   "ru": "ПРИНЯТО"
+  },
+  {
+   "id": "T0239",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "REFUSED",
+   "tr": "RET",
+   "ru": "ОТКАЗ"
+  },
+  {
+   "id": "T0240",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "TO GO",
+   "tr": "KALAN",
+   "ru": "ОСТАЛОСЬ"
+  },
+  {
+   "id": "T0241",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NOT SENT",
+   "tr": "GÖNDERİLMEDİ",
+   "ru": "НЕ ОТПР."
+  },
+  {
+   "id": "T0242",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "SCANNING AGAIN",
+   "tr": "YENİDEN TARANIYOR",
+   "ru": "ПОВТОРНЫЙ ОПРОС"
+  },
+  {
+   "id": "T0243",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CLEARING",
+   "tr": "SİLİNİYOR",
+   "ru": "УДАЛЕНИЕ"
+  },
+  {
+   "id": "T0244",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "OF %d UNIT%s",
+   "tr": "/ %d ÜNİTE",
+   "ru": "ИЗ %d"
+  },
+  {
+   "id": "T0245",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Stopping.",
+   "tr": "Durduruluyor.",
+   "ru": "Остановка."
+  },
+  {
+   "id": "T0246",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Stops after this unit.",
+   "tr": "Bu üniteden sonra durur.",
+   "ru": "Остановится после этого блока."
+  },
+  {
+   "id": "T0247",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Checks what is really gone.",
+   "tr": "Gerçekten silinenler kontrol ediliyor.",
+   "ru": "Проверяем, что действительно удалено."
+  },
+  {
+   "id": "T0248",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Stay in Park until it is done.",
+   "tr": "Bitene kadar P konumunda kalın.",
+   "ru": "Оставайтесь в P до завершения."
+  },
+  {
+   "id": "T0249",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "A slow unit can take up to 5 seconds.",
+   "tr": "Yavaş bir ünite 5 saniye sürebilir.",
+   "ru": "Медленный блок отвечает до 5 секунд."
+  },
+  {
+   "id": "T0250",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Result",
+   "tr": "SONUÇ",
+   "ru": "РЕЗУЛЬТАТ"
+  },
+  {
+   "id": "T0251",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "UNIT CLEARED",
+   "tr": "ÜNİTE SİLİNDİ",
+   "ru": "ОЧИЩЕНО"
+  },
+  {
+   "id": "T0252",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "UNITS CLEARED",
+   "tr": "ÜNİTE SİLİNDİ",
+   "ru": "ОЧИЩЕНО"
+  },
+  {
+   "id": "T0253",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CAME BACK",
+   "tr": "GERİ GELDİ",
+   "ru": "ВЕРНУЛОСЬ"
+  },
+  {
+   "id": "T0254",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "WHAT IS LEFT",
+   "tr": "NE KALDI",
+   "ru": "ЧТО ОСТАЛОСЬ"
+  },
+  {
+   "id": "T0255",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d-%d OF %d   NEXT SHOWS MORE",
+   "tr": "%d-%d / %d   SONRAKİ: DEVAMI",
+   "ru": "%d-%d ИЗ %d   ДАЛЕЕ: ЕЩЁ"
+  },
+  {
+   "id": "T0256",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Nothing",
+   "tr": "Hiçbir şey",
+   "ru": "Ничего"
+  },
+  {
+   "id": "T0257",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "No fault is stored in these units now.",
+   "tr": "Bu ünitelerde artık kayıtlı arıza yok.",
+   "ru": "В этих блоках больше нет ошибок."
+  },
+  {
+   "id": "T0258",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "1 fault is back",
+   "tr": "1 arıza geri geldi",
+   "ru": "вернулась 1 ошибка"
+  },
+  {
+   "id": "T0259",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d faults are back",
+   "tr": "%d arıza geri geldi",
+   "ru": "вернулось ошибок: %d"
+  },
+  {
+   "id": "T0260",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "It is still present: the cause is not repaired.",
+   "tr": "Arıza sürüyor: nedeni giderilmemiş.",
+   "ru": "Ошибка активна: причина не устранена."
+  },
+  {
+   "id": "T0261",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "They are still present: the cause is not repaired.",
+   "tr": "Arızalar sürüyor: nedenleri giderilmemiş.",
+   "ru": "Ошибки активны: причина не устранена."
+  },
+  {
+   "id": "T0262",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "refused, 1 fault remains",
+   "tr": "reddetti, 1 arıza kaldı",
+   "ru": "отказ, осталась 1 ошибка"
+  },
+  {
+   "id": "T0263",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "refused, %d faults remain",
+   "tr": "reddetti, %d arıza kaldı",
+   "ru": "отказ, осталось ошибок: %d"
+  },
+  {
+   "id": "T0264",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%s (%02X).%s",
+   "tr": "%s (%02X).%s",
+   "ru": "%s (%02X).%s"
+  },
+  {
+   "id": "T0265",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Conditions not correct",
+   "tr": "Koşullar uygun değil",
+   "ru": "Условия не выполнены"
+  },
+  {
+   "id": "T0266",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Not allowed by the unit",
+   "tr": "Ünite izin vermiyor",
+   "ru": "Блок не разрешает"
+  },
+  {
+   "id": "T0267",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Not supported by the unit",
+   "tr": "Ünite desteklemiyor",
+   "ru": "Блок не поддерживает"
+  },
+  {
+   "id": "T0268",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Busy",
+   "tr": "Meşgul",
+   "ru": "Занят"
+  },
+  {
+   "id": "T0269",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Refused by the unit",
+   "tr": "Ünite reddetti",
+   "ru": "Блок отказал"
+  },
+  {
+   "id": "T0270",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Engine off may help.",
+   "tr": "Motoru kapatmak yardımcı olabilir.",
+   "ru": "Поможет выключить двигатель."
+  },
+  {
+   "id": "T0271",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Try again later.",
+   "tr": "Daha sonra deneyin.",
+   "ru": "Повторите позже."
+  },
+  {
+   "id": "T0272",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Not known if it cleared. Scan again later.",
+   "tr": "Silinip silinmediği bilinmiyor. Sonra tarayın.",
+   "ru": "Неизвестно, удалено ли. Повторите опрос позже."
+  },
+  {
+   "id": "T0273",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "not sent, 1 fault",
+   "tr": "gönderilmedi, 1 arıza",
+   "ru": "не отправлено, 1 ошибка"
+  },
+  {
+   "id": "T0274",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "not sent, %d faults",
+   "tr": "gönderilmedi, %d arıza",
+   "ru": "не отправлено, ошибок: %d"
+  },
+  {
+   "id": "T0275",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Nothing was changed in this unit.",
+   "tr": "Bu ünitede hiçbir şey değiştirilmedi.",
+   "ru": "В этом блоке ничего не изменено."
+  },
+  {
+   "id": "T0276",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Some faults come back only after a drive.",
+   "tr": "Bazı arızalar ancak sürüşten sonra geri gelir.",
+   "ru": "Некоторые ошибки вернутся только после поездки."
+  },
+  {
+   "id": "T0277",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d code%s before, %d now",
+   "tr": "önce %d kayıt, şimdi %d",
+   "ru": "было ошибок: %d, сейчас: %d"
+  },
+  {
+   "id": "T0278",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": ", %d unit%s unknown.",
+   "tr": ", %d ünite belirsiz.",
+   "ru": ", неизвестно: %d."
+  },
+  {
+   "id": "T0279",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Accepted",
+   "tr": "Kabul edildi",
+   "ru": "Принято"
+  },
+  {
+   "id": "T0280",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "before the car moved",
+   "tr": "araç hareket etmeden önce",
+   "ru": "до начала движения"
+  },
+  {
+   "id": "T0281",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "before the stop",
+   "tr": "durmadan önce",
+   "ru": "до остановки"
+  },
+  {
+   "id": "T0282",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d unit%s",
+   "tr": "%d ünite",
+   "ru": "блоков: %d"
+  },
+  {
+   "id": "T0283",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "5 tries, not cleared",
+   "tr": "5 deneme, silinmedi",
+   "ru": "5 попыток, не удалено"
+  },
+  {
+   "id": "T0284",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "busy (21)",
+   "tr": "meşgul (21)",
+   "ru": "занят (21)"
+  },
+  {
+   "id": "T0285",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Not sent",
+   "tr": "Gönderilmedi",
+   "ru": "Не отправлено"
+  },
+  {
+   "id": "T0286",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "their faults are unchanged",
+   "tr": "arıza kayıtları değişmedi",
+   "ru": "их ошибки не изменены"
+  },
+  {
+   "id": "T0287",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Nothing was cleared. Reading faults still works.",
+   "tr": "Hiçbir şey silinmedi. Arıza okuma çalışmaya devam ediyor.",
+   "ru": "Ничего не удалено. Чтение ошибок работает."
+  },
+  {
+   "id": "T0288",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "It cannot clear faults.",
+   "tr": "Bu program arıza silemez.",
+   "ru": "Она не умеет удалять ошибки."
+  },
+  {
+   "id": "T0289",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d unit was not cleared.",
+   "tr": "%d ünite silinmedi.",
+   "ru": "Не очищено блоков: %d."
+  },
+  {
+   "id": "T0290",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d units were not cleared.",
+   "tr": "%d ünite silinmedi.",
+   "ru": "Не очищено блоков: %d."
+  },
+  {
+   "id": "T0291",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "LAST ANSWERS",
+   "tr": "SON YANITLAR",
+   "ru": "ПОСЛЕДНИЕ ОТВЕТЫ"
+  },
+  {
+   "id": "T0292",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Scanned again: BACK shows the new scan.",
+   "tr": "Yeniden tarandı: GERİ yeni taramayı gösterir.",
+   "ru": "Опрос повторён: НАЗАД покажет результат."
+  },
+  {
+   "id": "T0293",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Please scan again.",
+   "tr": "Lütfen yeniden tarayın.",
+   "ru": "Повторите опрос."
+  },
+  {
+   "id": "T0294",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Health Owl FS: open, then press Scan.",
+   "tr": "Health Owl FS: açın, sonra taramaya basın.",
+   "ru": "Health Owl FS: откройте и нажмите опрос."
+  },
+  {
+   "id": "T0295",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Vehicle info: scanning...",
+   "tr": "Araç bilgisi: taranıyor...",
+   "ru": "Данные автомобиля: идёт опрос..."
+  },
+  {
+   "id": "T0296",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Vehicle info: press Scan first.",
+   "tr": "Araç bilgisi: önce tarama yapın.",
+   "ru": "Данные автомобиля: сначала опрос."
+  },
+  {
+   "id": "T0297",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "VIN %s",
+   "tr": "VIN %s",
+   "ru": "VIN %s"
+  },
+  {
+   "id": "T0298",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "n/a",
+   "tr": "yok",
+   "ru": "нет"
+  },
+  {
+   "id": "T0299",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "sensor invalid",
+   "tr": "sensör geçersiz",
+   "ru": "датчик неверен"
+  },
+  {
+   "id": "T0300",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Readiness: n/a",
+   "tr": "Emisyon testleri: yok",
+   "ru": "Готовность тестов: нет данных"
+  },
+  {
+   "id": "T0301",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Warning lamp %s, %d emission codes, tests %d of %d",
+   "tr": "Arıza lambası %s, %d emisyon kodu, testler %d / %d",
+   "ru": "Лампа %s, ошибок выбросов %d, тесты %d из %d"
+  },
+  {
+   "id": "T0302",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Brake pads: front %s, rear %s",
+   "tr": "Fren balataları: ön %s, arka %s",
+   "ru": "Колодки: перед %s, зад %s"
+  },
+  {
+   "id": "T0303",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Keys: 1 primary scan, 2 full scan (read-only).",
+   "tr": "Düğmeler: 1 ana tarama, 2 tam tarama (salt okuma).",
+   "ru": "Кнопки: 1 основные, 2 все блоки (только чтение)."
+  },
+  {
+   "id": "T0304",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%s %d units: %d with faults, %d clean, %d silent",
+   "tr": "%s %d ünite: %d arızalı, %d temiz, %d yanıtsız",
+   "ru": "%s блоков %d: ошибки %d, чисто %d, молчат %d"
+  },
+  {
+   "id": "T0305",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Scanned",
+   "tr": "Tarandı",
+   "ru": "Опрошено"
+  },
+  {
+   "id": "T0306",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "# %s: %d code%s",
+   "tr": "# %s: %d kayıt",
+   "ru": "# %s: ошибок: %d"
+  },
+  {
+   "id": "T0307",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "This unit: %s, %d codes",
+   "tr": "Bu ünite: %s, %d kayıt",
+   "ru": "Этот блок: %s, ошибок: %d"
+  },
+  {
+   "id": "T0308",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "All: %d units, %d codes%s",
+   "tr": "Tümü: %d ünite, %d kayıt%s",
+   "ru": "Все: блоков %d, ошибок %d%s"
+  },
+  {
+   "id": "T0309",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "(full scan first)",
+   "tr": "(önce tam tarama)",
+   "ru": "(сначала полный опрос)"
+  },
+  {
+   "id": "T0310",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Stands in Park. Faults still present come back.",
+   "tr": "P konumunda duruyor. Süren arızalar geri gelir.",
+   "ru": "Стоит в P. Неустранённые ошибки вернутся."
+  },
+  {
+   "id": "T0311",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Only standing still, in Park.",
+   "tr": "Yalnızca hareketsizken, P konumunda.",
+   "ru": "Только на стоянке, в положении P."
+  },
+  {
+   "id": "T0312",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%s %d of %d",
+   "tr": "%s %d / %d",
+   "ru": "%s %d из %d"
+  },
+  {
+   "id": "T0313",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Accepted %d, refused %d, no answer %d",
+   "tr": "Kabul %d, ret %d, yanıtsız %d",
+   "ru": "Принято %d, отказ %d, нет ответа %d"
+  },
+  {
+   "id": "T0314",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d cleared, %d back, %d refused, %d no answer",
+   "tr": "%d silindi, %d geri geldi, %d ret, %d yanıtsız",
+   "ru": "Очищено %d, вернулось %d, отказ %d, нет ответа %d"
+  },
+  {
+   "id": "T0315",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d codes before, %d now",
+   "tr": "önce %d kayıt, şimdi %d",
+   "ru": "было ошибок %d, сейчас %d"
+  },
+  {
+   "id": "T0316",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Engine off, ignition on may help.",
+   "tr": "Motor kapalı, kontak açık yardımcı olabilir.",
+   "ru": "Может помочь: двигатель выкл., зажигание вкл."
+  },
+  {
+   "id": "T0317",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Tuning Owl",
+   "tr": "Tuning Owl",
+   "ru": "Tuning Owl"
+  },
+  {
+   "id": "T0318",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Reset min/max",
+   "tr": "Min/maks sıfırla",
+   "ru": "Сброс мин/макс"
+  },
+  {
+   "id": "T0319",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Knock",
+   "tr": "Knock",
+   "ru": "Knock"
+  },
+  {
+   "id": "T0320",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "DID probe",
+   "tr": "DID probe",
+   "ru": "DID probe"
+  },
+  {
+   "id": "T0321",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Customise",
+   "tr": "Customise",
+   "ru": "Customise"
+  },
+  {
+   "id": "T0322",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Tuning Owl - Knock",
+   "tr": "Tuning Owl - Knock",
+   "ru": "Tuning Owl - Knock"
+  },
+  {
+   "id": "T0323",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Tuning Owl - DID probe",
+   "tr": "Tuning Owl - DID probe",
+   "ru": "Tuning Owl - DID probe"
+  },
+  {
+   "id": "T0324",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Tuning Owl - Customise",
+   "tr": "Tuning Owl - Customise",
+   "ru": "Tuning Owl - Customise"
+  },
+  {
+   "id": "T0325",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "DID probe (read-only)",
+   "tr": "DID probe (salt okuma)",
+   "ru": "DID probe (чтение)"
+  },
+  {
+   "id": "T0326",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Probe",
+   "tr": "Tara",
+   "ru": "Опрос"
+  },
+  {
+   "id": "T0327",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Next row",
+   "tr": "Sonraki satır",
+   "ru": "След. строка"
+  },
+  {
+   "id": "T0328",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Previous row",
+   "tr": "Önceki satır",
+   "ru": "Пред. строка"
+  },
+  {
+   "id": "T0329",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Change value",
+   "tr": "Değeri değiştir",
+   "ru": "Сменить значение"
+  },
+  {
+   "id": "T0330",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Move up",
+   "tr": "Yukarı taşı",
+   "ru": "Вверх"
+  },
+  {
+   "id": "T0331",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Move down",
+   "tr": "Aşağı taşı",
+   "ru": "Вниз"
+  },
+  {
+   "id": "T0332",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Defaults",
+   "tr": "Varsayılanlar",
+   "ru": "По умолчанию"
+  },
+  {
+   "id": "T0333",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Air / fuel / spark",
+   "tr": "HAVA / YAKIT / ATEŞLEME",
+   "ru": "ВОЗДУХ / ТОПЛИВО / ИСКРА"
+  },
+  {
+   "id": "T0334",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Power / vitals",
+   "tr": "GÜÇ / MOTOR DURUMU",
+   "ru": "МОЩНОСТЬ / СОСТОЯНИЕ"
+  },
+  {
+   "id": "T0335",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "target",
+   "tr": "hedef",
+   "ru": "цель"
+  },
+  {
+   "id": "T0336",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "actual",
+   "tr": "gerçek",
+   "ru": "факт"
+  },
+  {
+   "id": "T0337",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "min",
+   "tr": "min",
+   "ru": "мин"
+  },
+  {
+   "id": "T0338",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "max",
+   "tr": "maks",
+   "ru": "макс"
+  },
+  {
+   "id": "T0339",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Boost",
+   "tr": "Boost",
+   "ru": "Boost"
+  },
+  {
+   "id": "T0340",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "IAT C",
+   "tr": "IAT C",
+   "ru": "IAT C"
+  },
+  {
+   "id": "T0341",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "AFR",
+   "tr": "AFR",
+   "ru": "AFR"
+  },
+  {
+   "id": "T0342",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Rail",
+   "tr": "Rail",
+   "ru": "Rail"
+  },
+  {
+   "id": "T0343",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Timing",
+   "tr": "Timing",
+   "ru": "Timing"
+  },
+  {
+   "id": "T0344",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Retard",
+   "tr": "Retard",
+   "ru": "Retard"
+  },
+  {
+   "id": "T0345",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Torque",
+   "tr": "Tork",
+   "ru": "Момент"
+  },
+  {
+   "id": "T0346",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "RPM",
+   "tr": "RPM",
+   "ru": "RPM"
+  },
+  {
+   "id": "T0347",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "HP est",
+   "tr": "HP est",
+   "ru": "HP est"
+  },
+  {
+   "id": "T0348",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Coolant",
+   "tr": "Su sıc.",
+   "ru": "ОЖ"
+  },
+  {
+   "id": "T0349",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Oil bar",
+   "tr": "Yağ bar",
+   "ru": "Масло bar"
+  },
+  {
+   "id": "T0350",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Oil C",
+   "tr": "Yağ C",
+   "ru": "Масло C"
+  },
+  {
+   "id": "T0351",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Batt V",
+   "tr": "Akü V",
+   "ru": "АКБ V"
+  },
+  {
+   "id": "T0352",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Trans C",
+   "tr": "Şanz. C",
+   "ru": "АКПП C"
+  },
+  {
+   "id": "T0353",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Air kg/h",
+   "tr": "Hava kg/h",
+   "ru": "Возд. kg/h"
+  },
+  {
+   "id": "T0354",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Throttle",
+   "tr": "Kelebek",
+   "ru": "Дроссель"
+  },
+  {
+   "id": "T0355",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Load %",
+   "tr": "Yük %",
+   "ru": "Нагр. %"
+  },
+  {
+   "id": "T0356",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Baro hPa",
+   "tr": "Baro hPa",
+   "ru": "Baro hPa"
+  },
+  {
+   "id": "T0357",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Lambda",
+   "tr": "Lambda",
+   "ru": "Lambda"
+  },
+  {
+   "id": "T0358",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Trim ST",
+   "tr": "Trim ST",
+   "ru": "Trim ST"
+  },
+  {
+   "id": "T0359",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Trim LT",
+   "tr": "Trim LT",
+   "ru": "Trim LT"
+  },
+  {
+   "id": "T0360",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "G fwd",
+   "tr": "G ileri",
+   "ru": "G прод."
+  },
+  {
+   "id": "T0361",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "G side",
+   "tr": "G yan",
+   "ru": "G бок."
+  },
+  {
+   "id": "T0362",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Cam in",
+   "tr": "Cam in",
+   "ru": "Cam in"
+  },
+  {
+   "id": "T0363",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Cam ex",
+   "tr": "Cam ex",
+   "ru": "Cam ex"
+  },
+  {
+   "id": "T0364",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Peak bst",
+   "tr": "Peak bst",
+   "ru": "Peak bst"
+  },
+  {
+   "id": "T0365",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Pedal %",
+   "tr": "Pedal %",
+   "ru": "Педаль %"
+  },
+  {
+   "id": "T0366",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Boost psi",
+   "tr": "Boost psi",
+   "ru": "Boost psi"
+  },
+  {
+   "id": "T0367",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Intake temp C",
+   "tr": "Emme havası C",
+   "ru": "Воздух впуска C"
+  },
+  {
+   "id": "T0368",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Rail bar",
+   "tr": "Rail bar",
+   "ru": "Rail bar"
+  },
+  {
+   "id": "T0369",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Timing deg",
+   "tr": "Timing deg",
+   "ru": "Timing deg"
+  },
+  {
+   "id": "T0370",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Knock retard",
+   "tr": "Knock retard",
+   "ru": "Knock retard"
+  },
+  {
+   "id": "T0371",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Torque Nm",
+   "tr": "Tork Nm",
+   "ru": "Момент Nm"
+  },
+  {
+   "id": "T0372",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Coolant C",
+   "tr": "Soğutma suyu C",
+   "ru": "Антифриз C"
+  },
+  {
+   "id": "T0373",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Oil press bar",
+   "tr": "Yağ basıncı bar",
+   "ru": "Давл. масла bar"
+  },
+  {
+   "id": "T0374",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Oil temp C",
+   "tr": "Yağ sıcaklığı C",
+   "ru": "Темп. масла C"
+  },
+  {
+   "id": "T0375",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Battery V",
+   "tr": "Akü V",
+   "ru": "АКБ V"
+  },
+  {
+   "id": "T0376",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Knock max",
+   "tr": "Knock max",
+   "ru": "Knock max"
+  },
+  {
+   "id": "T0377",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "(empty)",
+   "tr": "(boş)",
+   "ru": "(пусто)"
+  },
+  {
+   "id": "T0378",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Trans temp C",
+   "tr": "Şanzıman sıc. C",
+   "ru": "Темп. АКПП C"
+  },
+  {
+   "id": "T0379",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Road speed km/h",
+   "tr": "Araç hızı km/h",
+   "ru": "Скорость km/h"
+  },
+  {
+   "id": "T0380",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Air mass kg/h",
+   "tr": "Hava kütlesi kg/h",
+   "ru": "Расход возд. kg/h"
+  },
+  {
+   "id": "T0381",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Throttle %",
+   "tr": "Gaz kelebeği %",
+   "ru": "Дроссель %"
+  },
+  {
+   "id": "T0382",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Engine load %",
+   "tr": "Motor yükü %",
+   "ru": "Нагрузка %"
+  },
+  {
+   "id": "T0383",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Ambient hPa",
+   "tr": "Dış basınç hPa",
+   "ru": "Атм. давл. hPa"
+  },
+  {
+   "id": "T0384",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Fuel trim short %",
+   "tr": "Fuel trim short %",
+   "ru": "Fuel trim short %"
+  },
+  {
+   "id": "T0385",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Fuel trim long %",
+   "tr": "Fuel trim long %",
+   "ru": "Fuel trim long %"
+  },
+  {
+   "id": "T0386",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Accel forward g",
+   "tr": "İvme ileri g",
+   "ru": "Ускор. прод. g"
+  },
+  {
+   "id": "T0387",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Accel sideways g",
+   "tr": "İvme yanal g",
+   "ru": "Ускор. бок. g"
+  },
+  {
+   "id": "T0388",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Intake cam deg",
+   "tr": "Emme kamı deg",
+   "ru": "Впуск. вал deg"
+  },
+  {
+   "id": "T0389",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Exhaust cam deg",
+   "tr": "Egzoz kamı deg",
+   "ru": "Выпуск. вал deg"
+  },
+  {
+   "id": "T0390",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Peak boost psi",
+   "tr": "Peak boost psi",
+   "ru": "Peak boost psi"
+  },
+  {
+   "id": "T0391",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Pick a row, then change its value or move it.",
+   "tr": "Bir satır seçin, değerini değiştirin veya taşıyın.",
+   "ru": "Выберите строку, смените значение или место."
+  },
+  {
+   "id": "T0392",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Row selected.",
+   "tr": "Satır seçildi.",
+   "ru": "Строка выбрана."
+  },
+  {
+   "id": "T0393",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Value changed and saved.",
+   "tr": "Değer değiştirildi ve kaydedildi.",
+   "ru": "Значение изменено и сохранено."
+  },
+  {
+   "id": "T0394",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Row moved up and saved.",
+   "tr": "Satır yukarı taşındı ve kaydedildi.",
+   "ru": "Строка поднята, сохранено."
+  },
+  {
+   "id": "T0395",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Row moved down and saved.",
+   "tr": "Satır aşağı taşındı ve kaydedildi.",
+   "ru": "Строка опущена, сохранено."
+  },
+  {
+   "id": "T0396",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Default rows restored and saved.",
+   "tr": "Varsayılan satırlar geri yüklendi ve kaydedildi.",
+   "ru": "Строки по умолчанию восстановлены и сохранены."
+  },
+  {
+   "id": "T0397",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Knock cyl%u / %u  %s / %s V*ms",
+   "tr": "Knock sil.%u / %u  %s / %s V*ms",
+   "ru": "Knock цил.%u / %u  %s / %s V*ms"
+  },
+  {
+   "id": "T0398",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Misfire cyl%u / %u  %s / %s",
+   "tr": "Tekl. sil.%u / %u  %s / %s",
+   "ru": "Проп. цил.%u / %u  %s / %s"
+  },
+  {
+   "id": "T0399",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Knock cyl%u  %d.%03d V*ms%s",
+   "tr": "Knock sil.%u  %d.%03d V*ms%s",
+   "ru": "Knock цил.%u  %d.%03d V*ms%s"
+  },
+  {
+   "id": "T0400",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Knock cyl%u  --",
+   "tr": "Knock sil.%u  --",
+   "ru": "Knock цил.%u  --"
+  },
+  {
+   "id": "T0401",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Misfire cyl%u  %d",
+   "tr": "Tekleme sil.%u  %d",
+   "ru": "Пропуск цил.%u  %d"
+  },
+  {
+   "id": "T0402",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Misfire cyl%u  --",
+   "tr": "Tekleme sil.%u  --",
+   "ru": "Пропуск цил.%u  --"
+  },
+  {
+   "id": "T0403",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": ">> watch: %s%s%s <<",
+   "tr": ">> dikkat: %s%s%s <<",
+   "ru": ">> внимание: %s%s%s <<"
+  },
+  {
+   "id": "T0404",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "KNOCK",
+   "tr": "KNOCK",
+   "ru": "KNOCK"
+  },
+  {
+   "id": "T0405",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "MISFIRE",
+   "tr": "TEKLEME",
+   "ru": "ПРОПУСКИ"
+  },
+  {
+   "id": "T0406",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Knock/misfire: nominal",
+   "tr": "Knock/tekleme: normal",
+   "ru": "Knock/пропуски: норма"
+  },
+  {
+   "id": "T0407",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Press Probe to read every channel once (read-only).",
+   "tr": "Her kanalı bir kez okumak için Tara'ya basın (salt okuma).",
+   "ru": "Нажмите Опрос: каждый канал читается один раз (чтение)."
+  },
+  {
+   "id": "T0408",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Probing all DIDs... (read-only)",
+   "tr": "Tüm DID'ler okunuyor... (salt okuma)",
+   "ru": "Читаем все DID... (только чтение)"
+  },
+  {
+   "id": "T0409",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Could not start the probe.",
+   "tr": "DID probe başlatılamadı.",
+   "ru": "Не удалось запустить опрос."
+  },
+  {
+   "id": "T0410",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "No result from the probe.",
+   "tr": "DID probe sonuç vermedi.",
+   "ru": "Опрос не дал результата."
+  },
+  {
+   "id": "T0411",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Gateway unavailable.\\n",
+   "tr": "Gateway'e ulaşılamıyor.\\n",
+   "ru": "Шлюз недоступен.\\n"
+  },
+  {
+   "id": "T0412",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "DID probe (read-only) - reply / NRC per channel:\\n",
+   "tr": "DID probe (salt okuma) - kanal başına yanıt / NRC:\\n",
+   "ru": "DID probe (чтение) - ответ / NRC по каналам:\\n"
+  },
+  {
+   "id": "T0413",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "engine unit id %06X %s\\n",
+   "tr": "motor kontrol ünitesi kimliği %06X %s\\n",
+   "ru": "ID блока двигателя %06X %s\\n"
+  },
+  {
+   "id": "T0414",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "(verified)",
+   "tr": "(doğrulandı)",
+   "ru": "(проверен)"
+  },
+  {
+   "id": "T0415",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "(file-checked)",
+   "tr": "(yalnız dosyadan)",
+   "ru": "(по файлам)"
+  },
+  {
+   "id": "T0416",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "(NOT verified)",
+   "tr": "(DOĞRULANMADI)",
+   "ru": "(НЕ проверен)"
+  },
+  {
+   "id": "T0417",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "(no answer)",
+   "tr": "(yanıt yok)",
+   "ru": "(нет ответа)"
+  },
+  {
+   "id": "T0418",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "NRC %02X %ums\\n",
+   "tr": "NRC %02X %ums\\n",
+   "ru": "NRC %02X %ums\\n"
+  },
+  {
+   "id": "T0419",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "NRC %02X %s\\n",
+   "tr": "NRC %02X %s\\n",
+   "ru": "NRC %02X %s\\n"
+  },
+  {
+   "id": "T0420",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "no reply %ums\\n",
+   "tr": "yanıt yok %ums\\n",
+   "ru": "нет ответа %ums\\n"
+  },
+  {
+   "id": "T0421",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "no reply\\n",
+   "tr": "yanıt yok\\n",
+   "ru": "нет ответа\\n"
+  },
+  {
+   "id": "T0422",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "short(%d)\\n",
+   "tr": "kısa(%d)\\n",
+   "ru": "коротко(%d)\\n"
+  },
+  {
+   "id": "T0423",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "OK %d bytes",
+   "tr": "OK %d bayt",
+   "ru": "OK %d байт"
+  },
+  {
+   "id": "T0424",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "OK=positive reply+bytes. NRC=refused. Read-only probe.\\n",
+   "tr": "OK=olumlu yanıt+baytlar. NRC=ret. Salt okuma.\\n",
+   "ru": "OK=ответ и байты. NRC=отказ. Только чтение.\\n"
+  },
+  {
+   "id": "T0425",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "generalReject",
+   "tr": "generalReject",
+   "ru": "generalReject"
+  },
+  {
+   "id": "T0426",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "svcNotSupported",
+   "tr": "svcNotSupported",
+   "ru": "svcNotSupported"
+  },
+  {
+   "id": "T0427",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "subFnNotSupp",
+   "tr": "subFnNotSupp",
+   "ru": "subFnNotSupp"
+  },
+  {
+   "id": "T0428",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "wrongLength",
+   "tr": "wrongLength",
+   "ru": "wrongLength"
+  },
+  {
+   "id": "T0429",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "condsNotCorrect",
+   "tr": "condsNotCorrect",
+   "ru": "condsNotCorrect"
+  },
+  {
+   "id": "T0430",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "requestOutOfRange",
+   "tr": "requestOutOfRange",
+   "ru": "requestOutOfRange"
+  },
+  {
+   "id": "T0431",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "securityDenied",
+   "tr": "securityDenied",
+   "ru": "securityDenied"
+  },
+  {
+   "id": "T0432",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "invalidKey",
+   "tr": "invalidKey",
+   "ru": "invalidKey"
+  },
+  {
+   "id": "T0433",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "subFnNotSupp(sess)",
+   "tr": "subFnNotSupp(sess)",
+   "ru": "subFnNotSupp(sess)"
+  },
+  {
+   "id": "T0434",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "svcNotSupp(sess)",
+   "tr": "svcNotSupp(sess)",
+   "ru": "svcNotSupp(sess)"
+  },
+  {
+   "id": "T0435",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "nrc",
+   "tr": "nrc",
+   "ru": "nrc"
+  },
+  {
+   "id": "T0436",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Track Owl",
+   "tr": "Track Owl",
+   "ru": "Track Owl"
+  },
+  {
+   "id": "T0437",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Configure gauges",
+   "tr": "Göstergeleri ayarla",
+   "ru": "Настроить приборы"
+  },
+  {
+   "id": "T0438",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Gauge color",
+   "tr": "Gösterge rengi",
+   "ru": "Цвет приборов"
+  },
+  {
+   "id": "T0439",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Amber",
+   "tr": "Kehribar",
+   "ru": "Янтарный"
+  },
+  {
+   "id": "T0440",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Green",
+   "tr": "Yeşil",
+   "ru": "Зелёный"
+  },
+  {
+   "id": "T0441",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Cyan",
+   "tr": "Camgöbeği",
+   "ru": "Голубой"
+  },
+  {
+   "id": "T0442",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Magenta",
+   "tr": "Macenta",
+   "ru": "Пурпурный"
+  },
+  {
+   "id": "T0443",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Purple",
+   "tr": "Mor",
+   "ru": "Фиолетовый"
+  },
+  {
+   "id": "T0444",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "White",
+   "tr": "Beyaz",
+   "ru": "Белый"
+  },
+  {
+   "id": "T0445",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Change",
+   "tr": "Değiştir",
+   "ru": "Сменить"
+  },
+  {
+   "id": "T0446",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Reset to defaults",
+   "tr": "Varsayılana dön",
+   "ru": "По умолчанию"
+  },
+  {
+   "id": "T0447",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Gauge color: %s",
+   "tr": "Gösterge rengi: %s",
+   "ru": "Цвет приборов: %s"
+  },
+  {
+   "id": "T0448",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Row %u: %s",
+   "tr": "Satır %u: %s",
+   "ru": "Строка %u: %s"
+  },
+  {
+   "id": "T0449",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "SPEED",
+   "tr": "HIZ",
+   "ru": "СКОРОСТЬ"
+  },
+  {
+   "id": "T0450",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "GEAR",
+   "tr": "VİTES",
+   "ru": "ПЕРЕДАЧА"
+  },
+  {
+   "id": "T0451",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "BOOST",
+   "tr": "BOOST",
+   "ru": "BOOST"
+  },
+  {
+   "id": "T0452",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "PEAK BST",
+   "tr": "PEAK BST",
+   "ru": "PEAK BST"
+  },
+  {
+   "id": "T0453",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "INTAKE",
+   "tr": "EMME HV.",
+   "ru": "ВПУСК"
+  },
+  {
+   "id": "T0454",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "AIR MASS",
+   "tr": "HAVA KTL.",
+   "ru": "РАСХ. ВОЗД."
+  },
+  {
+   "id": "T0455",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "THROTTLE",
+   "tr": "KELEBEK",
+   "ru": "ДРОССЕЛЬ"
+  },
+  {
+   "id": "T0456",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "LOAD",
+   "tr": "YÜK",
+   "ru": "НАГРУЗКА"
+  },
+  {
+   "id": "T0457",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "AMBIENT",
+   "tr": "DIŞ BAS.",
+   "ru": "АТМ. ДАВЛ."
+  },
+  {
+   "id": "T0458",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "LAMBDA",
+   "tr": "LAMBDA",
+   "ru": "LAMBDA"
+  },
+  {
+   "id": "T0459",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "RAIL",
+   "tr": "RAIL",
+   "ru": "RAIL"
+  },
+  {
+   "id": "T0460",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "FUEL ST",
+   "tr": "FUEL ST",
+   "ru": "FUEL ST"
+  },
+  {
+   "id": "T0461",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "FUEL LT",
+   "tr": "FUEL LT",
+   "ru": "FUEL LT"
+  },
+  {
+   "id": "T0462",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "TIMING",
+   "tr": "TIMING",
+   "ru": "TIMING"
+  },
+  {
+   "id": "T0463",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "KNOCK RET",
+   "tr": "KNOCK RET",
+   "ru": "KNOCK RET"
+  },
+  {
+   "id": "T0464",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "TORQUE",
+   "tr": "TORK",
+   "ru": "МОМЕНТ"
+  },
+  {
+   "id": "T0465",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "POWER",
+   "tr": "GÜÇ",
+   "ru": "МОЩНОСТЬ"
+  },
+  {
+   "id": "T0466",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "COOLANT",
+   "tr": "SU SIC.",
+   "ru": "АНТИФРИЗ"
+  },
+  {
+   "id": "T0467",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "OIL TEMP",
+   "tr": "YAĞ SIC.",
+   "ru": "ТЕМП. МАСЛА"
+  },
+  {
+   "id": "T0468",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "OIL PRESS",
+   "tr": "YAĞ BAS.",
+   "ru": "ДАВЛ. МАСЛА"
+  },
+  {
+   "id": "T0469",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "TRANS",
+   "tr": "ŞANZ.",
+   "ru": "АКПП"
+  },
+  {
+   "id": "T0470",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "BATTERY",
+   "tr": "AKÜ",
+   "ru": "АКБ"
+  },
+  {
+   "id": "T0471",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "LONG G",
+   "tr": "G İLERİ",
+   "ru": "G ПРОД."
+  },
+  {
+   "id": "T0472",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "LAT G",
+   "tr": "G YANAL",
+   "ru": "G БОК."
+  },
+  {
+   "id": "T0473",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "CAM IN",
+   "tr": "CAM IN",
+   "ru": "CAM IN"
+  },
+  {
+   "id": "T0474",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "CAM EX",
+   "tr": "CAM EX",
+   "ru": "CAM EX"
+  },
+  {
+   "id": "T0475",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "PEDAL",
+   "tr": "PEDAL",
+   "ru": "ПЕДАЛЬ"
+  },
+  {
+   "id": "T0476",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Engine speed",
+   "tr": "Motor devri",
+   "ru": "Обороты двигателя"
+  },
+  {
+   "id": "T0477",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Road speed",
+   "tr": "Araç hızı",
+   "ru": "Скорость"
+  },
+  {
+   "id": "T0478",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Peak boost",
+   "tr": "Peak boost",
+   "ru": "Peak boost"
+  },
+  {
+   "id": "T0479",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Intake temp",
+   "tr": "Emme havası",
+   "ru": "Воздух впуска"
+  },
+  {
+   "id": "T0480",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Air mass",
+   "tr": "Hava kütlesi",
+   "ru": "Расход воздуха"
+  },
+  {
+   "id": "T0481",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Throttle",
+   "tr": "Gaz kelebeği",
+   "ru": "Дроссель"
+  },
+  {
+   "id": "T0482",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Engine load",
+   "tr": "Motor yükü",
+   "ru": "Нагрузка"
+  },
+  {
+   "id": "T0483",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Ambient press",
+   "tr": "Dış basınç",
+   "ru": "Атм. давление"
+  },
+  {
+   "id": "T0484",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Rail pressure",
+   "tr": "Rail basıncı",
+   "ru": "Давление в рампе"
+  },
+  {
+   "id": "T0485",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Fuel trim short",
+   "tr": "Fuel trim short",
+   "ru": "Fuel trim short"
+  },
+  {
+   "id": "T0486",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Fuel trim long",
+   "tr": "Fuel trim long",
+   "ru": "Fuel trim long"
+  },
+  {
+   "id": "T0487",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Power",
+   "tr": "Güç",
+   "ru": "Мощность"
+  },
+  {
+   "id": "T0488",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Coolant",
+   "tr": "Soğutma suyu",
+   "ru": "Антифриз"
+  },
+  {
+   "id": "T0489",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Oil temp",
+   "tr": "Yağ sıcaklığı",
+   "ru": "Темп. масла"
+  },
+  {
+   "id": "T0490",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Oil pressure",
+   "tr": "Yağ basıncı",
+   "ru": "Давление масла"
+  },
+  {
+   "id": "T0491",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Gearbox temp",
+   "tr": "Şanzıman sıcaklığı",
+   "ru": "Темп. коробки"
+  },
+  {
+   "id": "T0492",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Battery",
+   "tr": "Akü",
+   "ru": "Аккумулятор"
+  },
+  {
+   "id": "T0493",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Acceleration",
+   "tr": "İvme",
+   "ru": "Ускорение"
+  },
+  {
+   "id": "T0494",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Lateral accel",
+   "tr": "Yanal ivme",
+   "ru": "Боковое ускорение"
+  },
+  {
+   "id": "T0495",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Intake cam",
+   "tr": "Emme kamı",
+   "ru": "Впускной вал"
+  },
+  {
+   "id": "T0496",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Exhaust cam",
+   "tr": "Egzoz kamı",
+   "ru": "Выпускной вал"
+  },
+  {
+   "id": "T0497",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Accelerator pedal",
+   "tr": "Gaz pedalı",
+   "ru": "Педаль газа"
+  },
+  {
+   "id": "T0498",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "rpm",
+   "tr": "rpm",
+   "ru": "rpm"
+  },
+  {
+   "id": "T0499",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "km/h",
+   "tr": "km/h",
+   "ru": "km/h"
+  },
+  {
+   "id": "T0500",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "psi",
+   "tr": "psi",
+   "ru": "psi"
+  },
+  {
+   "id": "T0501",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "C",
+   "tr": "C",
+   "ru": "C"
+  },
+  {
+   "id": "T0502",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "kg/h",
+   "tr": "kg/h",
+   "ru": "kg/h"
+  },
+  {
+   "id": "T0503",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "hPa",
+   "tr": "hPa",
+   "ru": "hPa"
+  },
+  {
+   "id": "T0504",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "bar",
+   "tr": "bar",
+   "ru": "bar"
+  },
+  {
+   "id": "T0505",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "deg",
+   "tr": "deg",
+   "ru": "deg"
+  },
+  {
+   "id": "T0506",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Nm",
+   "tr": "Nm",
+   "ru": "Nm"
+  },
+  {
+   "id": "T0507",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "hp",
+   "tr": "hp",
+   "ru": "hp"
+  },
+  {
+   "id": "T0508",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "V",
+   "tr": "V",
+   "ru": "V"
+  },
+  {
+   "id": "T0509",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "g",
+   "tr": "g",
+   "ru": "g"
+  },
+  {
+   "id": "T0510",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "mA",
+   "tr": "mA",
+   "ru": "mA"
+  },
+  {
+   "id": "T0511",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "V·ms",
+   "tr": "V·ms",
+   "ru": "V·ms"
+  },
+  {
+   "id": "T0512",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "°C",
+   "tr": "°C",
+   "ru": "°C"
+  },
+  {
+   "id": "T0513",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "Sport Owl",
+   "tr": "Sport Owl",
+   "ru": "Sport Owl"
+  },
+  {
+   "id": "T0514",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Boost %s%d.%d psi",
+   "tr": "Boost %s%d.%d psi",
+   "ru": "Boost %s%d.%d psi"
+  },
+  {
+   "id": "T0515",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Boost --",
+   "tr": "Boost --",
+   "ru": "Boost --"
+  },
+  {
+   "id": "T0516",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Oil %d C",
+   "tr": "Yağ %d C",
+   "ru": "Масло %d C"
+  },
+  {
+   "id": "T0517",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Oil --",
+   "tr": "Yağ --",
+   "ru": "Масло --"
+  },
+  {
+   "id": "T0518",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Torque %d Nm",
+   "tr": "Tork %d Nm",
+   "ru": "Момент %d Nm"
+  },
+  {
+   "id": "T0519",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Torque --",
+   "tr": "Tork --",
+   "ru": "Момент --"
+  },
+  {
+   "id": "T0520",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Power %d hp",
+   "tr": "Güç %d hp",
+   "ru": "Мощн. %d hp"
+  },
+  {
+   "id": "T0521",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Power --",
+   "tr": "Güç --",
+   "ru": "Мощн. --"
+  },
+  {
+   "id": "T0522",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "%s%d.%02d g  pk %d.%02d",
+   "tr": "%s%d.%02d g  maks %d.%02d",
+   "ru": "%s%d.%02d g  пик %d.%02d"
+  },
+  {
+   "id": "T0523",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "-- g",
+   "tr": "-- g",
+   "ru": "-- g"
+  },
+  {
+   "id": "T0524",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "0.9 g",
+   "tr": "0.9 g",
+   "ru": "0.9 g"
+  },
+  {
+   "id": "T0525",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "0.6 g",
+   "tr": "0.6 g",
+   "ru": "0.6 g"
+  },
+  {
+   "id": "T0526",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "xDrive Owl",
+   "tr": "xDrive Owl",
+   "ru": "xDrive Owl"
+  },
+  {
+   "id": "T0527",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Read transfer-case mode",
+   "tr": "Transfer kutusu modunu oku",
+   "ru": "Прочитать режим раздатки"
+  },
+  {
+   "id": "T0528",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Request rear-wheel drive",
+   "tr": "Arkadan itişe geç",
+   "ru": "Включить задний привод"
+  },
+  {
+   "id": "T0529",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Restore all-wheel drive",
+   "tr": "Dört tekerlekten çekişe dön",
+   "ru": "Вернуть полный привод"
+  },
+  {
+   "id": "T0530",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Live inspection",
+   "tr": "Canlı izleme",
+   "ru": "Наблюдение"
+  },
+  {
+   "id": "T0531",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Confirm rear-wheel drive",
+   "tr": "Arkadan itişi onayla",
+   "ru": "Подтвердить задний привод"
+  },
+  {
+   "id": "T0532",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Car stationary and in Park. On most cars: engine off, and all-wheel drive returns when the engine is started or the ignition is cycled.",
+   "tr": "Araç hareketsiz ve P konumunda olmalı. Çoğu araçta: motor kapalı; motor çalıştırılınca veya kontak kapatılıp açılınca dört tekerlekten çekiş geri gelir.",
+   "ru": "Автомобиль стоит, в положении P. На большинстве машин: двигатель выключен; полный привод вернётся при запуске двигателя или повторном включении зажигания."
+  },
+  {
+   "id": "T0533",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Car stationary and in Park.",
+   "tr": "Araç hareketsiz ve P konumunda olmalı.",
+   "ru": "Автомобиль стоит, в положении P."
+  },
+  {
+   "id": "T0534",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "xDrive Live Inspection",
+   "tr": "xDrive canlı izleme",
+   "ru": "Наблюдение xDrive"
+  },
+  {
+   "id": "T0535",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Front",
+   "tr": "Ön",
+   "ru": "Перед"
+  },
+  {
+   "id": "T0536",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Rear",
+   "tr": "Arka",
+   "ru": "Зад"
+  },
+  {
+   "id": "T0537",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Gear",
+   "tr": "Vites",
+   "ru": "Пер."
+  },
+  {
+   "id": "T0538",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Reading transfer-case mode...",
+   "tr": "Transfer kutusu modu okunuyor...",
+   "ru": "Читаем режим раздатки..."
+  },
+  {
+   "id": "T0539",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "AWD",
+   "tr": "AWD",
+   "ru": "AWD"
+  },
+  {
+   "id": "T0540",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "RWD",
+   "tr": "RWD",
+   "ru": "RWD"
+  },
+  {
+   "id": "T0541",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "%u rpm",
+   "tr": "%u rpm",
+   "ru": "%u rpm"
+  },
+  {
+   "id": "T0542",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "-- rpm",
+   "tr": "-- rpm",
+   "ru": "-- rpm"
+  },
+  {
+   "id": "T0543",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "%d Nm",
+   "tr": "%d Nm",
+   "ru": "%d Nm"
+  },
+  {
+   "id": "T0544",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "-- Nm",
+   "tr": "-- Nm",
+   "ru": "-- Nm"
+  },
+  {
+   "id": "T0545",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "%d km/h",
+   "tr": "%d km/h",
+   "ru": "%d km/h"
+  },
+  {
+   "id": "T0546",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "-- km/h",
+   "tr": "-- km/h",
+   "ru": "-- km/h"
+  },
+  {
+   "id": "T0547",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "N",
+   "tr": "N",
+   "ru": "N"
+  },
+  {
+   "id": "T0548",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "xDrive read refused by the DSC (NRC %02X).",
+   "tr": "DSC, xDrive okumasını reddetti (NRC %02X).",
+   "ru": "DSC отклонил чтение xDrive (NRC %02X)."
+  },
+  {
+   "id": "T0549",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "No xDrive transfer-case function (DBE1) on this DSC.",
+   "tr": "Bu DSC'de xDrive transfer kutusu işlevi (DBE1) yok.",
+   "ru": "В этом DSC нет функции раздатки xDrive (DBE1)."
+  },
+  {
+   "id": "T0550",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Transfer case: %s.",
+   "tr": "Transfer kutusu: %s.",
+   "ru": "Раздатка: %s."
+  },
+  {
+   "id": "T0551",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "all-wheel drive",
+   "tr": "dört tekerlekten çekiş",
+   "ru": "полный привод"
+  },
+  {
+   "id": "T0552",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "rear-wheel drive",
+   "tr": "arkadan itiş",
+   "ru": "задний привод"
+  },
+  {
+   "id": "T0553",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Front-axle torque: %ld Nm.",
+   "tr": "Ön aks torku: %ld Nm.",
+   "ru": "Момент спереди: %ld Nm."
+  },
+  {
+   "id": "T0554",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "DSC %06X.",
+   "tr": "DSC %06X.",
+   "ru": "DSC %06X."
+  },
+  {
+   "id": "T0555",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Already all-wheel drive.",
+   "tr": "Zaten dört tekerlekten çekişte.",
+   "ru": "Уже полный привод."
+  },
+  {
+   "id": "T0556",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Already rear-wheel drive.",
+   "tr": "Zaten arkadan itişte.",
+   "ru": "Уже задний привод."
+  },
+  {
+   "id": "T0557",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Needs the car stationary and in Park, ignition fully on.",
+   "tr": "Araç hareketsiz ve P'de, kontak tam açık olmalı.",
+   "ru": "Нужно: автомобиль стоит, P, зажигание включено."
+  },
+  {
+   "id": "T0558",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Refused (NRC 21). On most cars: engine off, ignition on, then try again.",
+   "tr": "Reddedildi (NRC 21). Çoğu araçta: motor kapalı, kontak açık, sonra yeniden deneyin.",
+   "ru": "Отказ (NRC 21). Обычно: двигатель выкл., зажигание вкл., затем повторите."
+  },
+  {
+   "id": "T0559",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "DSC refused (NRC 21, %d tries). On most cars: engine off, ignition on, then try again.",
+   "tr": "DSC reddetti (NRC 21, %d deneme). Çoğu araçta: motor kapalı, kontak açık, yeniden deneyin.",
+   "ru": "DSC отказал (NRC 21, попыток: %d). Обычно: двигатель выкл., зажигание вкл., повторите."
+  },
+  {
+   "id": "T0560",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "DSC refused the request (NRC %02X).",
+   "tr": "DSC isteği reddetti (NRC %02X).",
+   "ru": "DSC отклонил запрос (NRC %02X)."
+  },
+  {
+   "id": "T0561",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Confirmed: all-wheel drive restored.",
+   "tr": "Onaylandı: dört tekerlekten çekişe dönüldü.",
+   "ru": "Подтверждено: полный привод восстановлен."
+  },
+  {
+   "id": "T0562",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Confirmed: rear-wheel drive until the next ignition cycle.",
+   "tr": "Onaylandı: kontak kapatılıp açılana kadar arkadan itiş.",
+   "ru": "Подтверждено: задний привод до выключения зажигания."
+  },
+  {
+   "id": "T0563",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "DSC accepted; transfer-case state unconfirmed.",
+   "tr": "DSC kabul etti; transfer kutusu durumu doğrulanamadı.",
+   "ru": "DSC принял; состояние раздатки не подтверждено."
+  },
+  {
+   "id": "T0564",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Request could not be confirmed.",
+   "tr": "İstek doğrulanamadı.",
+   "ru": "Запрос не удалось подтвердить."
+  },
+  {
+   "id": "T0565",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Restoring all-wheel drive...",
+   "tr": "Dört tekerlekten çekişe dönülüyor...",
+   "ru": "Возвращаем полный привод..."
+  },
+  {
+   "id": "T0566",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "Switching to rear-wheel drive...",
+   "tr": "Arkadan itişe geçiliyor...",
+   "ru": "Включаем задний привод..."
+  },
+  {
+   "id": "T0567",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Launch Owl",
+   "tr": "Launch Owl",
+   "ru": "Launch Owl"
+  },
+  {
+   "id": "T0568",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "0-100 km/h",
+   "tr": "0-100 km/h",
+   "ru": "0-100 km/h"
+  },
+  {
+   "id": "T0569",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "100-200 km/h",
+   "tr": "100-200 km/h",
+   "ru": "100-200 km/h"
+  },
+  {
+   "id": "T0570",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "0-60 mph",
+   "tr": "0-60 mph",
+   "ru": "0-60 mph"
+  },
+  {
+   "id": "T0571",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "60-130 mph",
+   "tr": "60-130 mph",
+   "ru": "60-130 mph"
+  },
+  {
+   "id": "T0572",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Clear records",
+   "tr": "Kayıtları sil",
+   "ru": "Удалить рекорды"
+  },
+  {
+   "id": "T0573",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Acceleration timer",
+   "tr": "HIZLANMA ZAMANLAYICISI",
+   "ru": "ТАЙМЕР РАЗГОНА"
+  },
+  {
+   "id": "T0574",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "START",
+   "tr": "START",
+   "ru": "START"
+  },
+  {
+   "id": "T0575",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "FINISH",
+   "tr": "FINISH",
+   "ru": "FINISH"
+  },
+  {
+   "id": "T0576",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "0 - 100 KM/H",
+   "tr": "0 - 100 KM/H",
+   "ru": "0 - 100 KM/H"
+  },
+  {
+   "id": "T0577",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "100 - 200 KM/H",
+   "tr": "100 - 200 KM/H",
+   "ru": "100 - 200 KM/H"
+  },
+  {
+   "id": "T0578",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "0 - 60 MPH",
+   "tr": "0 - 60 MPH",
+   "ru": "0 - 60 MPH"
+  },
+  {
+   "id": "T0579",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "60 - 130 MPH",
+   "tr": "60 - 130 MPH",
+   "ru": "60 - 130 MPH"
+  },
+  {
+   "id": "T0580",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Gateway: connecting...  (plug ENET into OBD for live speed)",
+   "tr": "Araca bağlanıyor...  (canlı hız için ENET'i OBD'ye takın)",
+   "ru": "Связь с авто...  (для скорости вставьте ENET в OBD)"
+  },
+  {
+   "id": "T0581",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "READY  -  launch from a standstill",
+   "tr": "HAZIR  -  duruştan kalkın",
+   "ru": "ГОТОВО  -  старт с места"
+  },
+  {
+   "id": "T0582",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "READY  -  accelerate up through the start speed",
+   "tr": "HAZIR  -  başlangıç hızını geçerek hızlanın",
+   "ru": "ГОТОВО  -  разгоняйтесь через начальную скорость"
+  },
+  {
+   "id": "T0583",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "RUNNING   %d%%",
+   "tr": "ÖLÇÜLÜYOR   %d%%",
+   "ru": "ИДЁТ ЗАМЕР   %d%%"
+  },
+  {
+   "id": "T0584",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "%s   %s s",
+   "tr": "%s   %s sn",
+   "ru": "%s   %s с"
+  },
+  {
+   "id": "T0585",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "NEW BEST!",
+   "tr": "YENİ REKOR!",
+   "ru": "НОВЫЙ РЕКОРД!"
+  },
+  {
+   "id": "T0586",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "FINISHED",
+   "tr": "TAMAMLANDI",
+   "ru": "ФИНИШ"
+  },
+  {
+   "id": "T0587",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "ABORTED  -  lift-off, stop, or 60 s timeout",
+   "tr": "İPTAL  -  gaz kesildi, durdu veya 60 sn doldu",
+   "ru": "ПРЕРВАНО  -  сброс газа, остановка или 60 с"
+  },
+  {
+   "id": "T0588",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Come to a standstill to arm",
+   "tr": "Kayda hazır olmak için tamamen durun",
+   "ru": "Остановитесь для подготовки"
+  },
+  {
+   "id": "T0589",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Slow below the start speed to arm",
+   "tr": "Kayda hazır olmak için başlangıç hızının altına inin",
+   "ru": "Снизьте скорость ниже начальной"
+  },
+  {
+   "id": "T0590",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "%d %s",
+   "tr": "%d %s",
+   "ru": "%d %s"
+  },
+  {
+   "id": "T0591",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "mph",
+   "tr": "mph",
+   "ru": "mph"
+  },
+  {
+   "id": "T0592",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "BEST  %s      LAST  %s      PREV  %s",
+   "tr": "EN İYİ  %s      SON  %s      ÖNCEKİ  %s",
+   "ru": "РЕКОРД  %s    ПОСЛ.  %s    ПРЕД.  %s"
+  },
+  {
+   "id": "T0593",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "%s split:  %s s",
+   "tr": "%s ara süre:  %s sn",
+   "ru": "%s отсечка:  %s с"
+  },
+  {
+   "id": "T0594",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "48 km/h",
+   "tr": "48 km/h",
+   "ru": "48 km/h"
+  },
+  {
+   "id": "T0595",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "30 mph",
+   "tr": "30 mph",
+   "ru": "30 mph"
+  },
+  {
+   "id": "T0596",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "48 km/h split:  --",
+   "tr": "48 km/h ara süre:  --",
+   "ru": "48 km/h отсечка:  --"
+  },
+  {
+   "id": "T0597",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "30 mph split:  --",
+   "tr": "30 mph ara süre:  --",
+   "ru": "30 mph отсечка:  --"
+  },
+  {
+   "id": "T0598",
+   "kind": "menu page",
+   "keep_english": true,
+   "en": "Exhaust Owl",
+   "tr": "Exhaust Owl",
+   "ru": "Exhaust Owl"
+  },
+  {
+   "id": "T0599",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "OEM valve control",
+   "tr": "ORİJİNAL KLAPE KONTROLÜ",
+   "ru": "ШТАТНАЯ ЗАСЛОНКА"
+  },
+  {
+   "id": "T0600",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Open",
+   "tr": "AÇIK",
+   "ru": "ОТКРЫТА"
+  },
+  {
+   "id": "T0601",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Auto",
+   "tr": "OTOMATİK",
+   "ru": "АВТО"
+  },
+  {
+   "id": "T0602",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Closed",
+   "tr": "KAPALI",
+   "ru": "ЗАКРЫТА"
+  },
+  {
+   "id": "T0603",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Opening exhaust flap...",
+   "tr": "Egzoz klapesi açılıyor...",
+   "ru": "Открываем заслонку..."
+  },
+  {
+   "id": "T0604",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Closing exhaust flap...",
+   "tr": "Egzoz klapesi kapatılıyor...",
+   "ru": "Закрываем заслонку..."
+  },
+  {
+   "id": "T0605",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Returning flap to auto...",
+   "tr": "Klape otomatiğe alınıyor...",
+   "ru": "Возвращаем заслонку в авто..."
+  },
+  {
+   "id": "T0606",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Exhaust flap: auto (ECU control).",
+   "tr": "Egzoz klapesi: otomatik (DME kontrolünde).",
+   "ru": "Заслонка: авто (управляет DME)."
+  },
+  {
+   "id": "T0607",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "DME refused the flap request (NRC %02X).",
+   "tr": "DME klape isteğini reddetti (NRC %02X).",
+   "ru": "DME отклонил запрос заслонки (NRC %02X)."
+  },
+  {
+   "id": "T0608",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "No response from the DME (flap).",
+   "tr": "DME'den yanıt yok (klape).",
+   "ru": "Нет ответа от DME (заслонка)."
+  },
+  {
+   "id": "T0609",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Confirmed: exhaust %s.",
+   "tr": "Onaylandı: egzoz %s.",
+   "ru": "Подтверждено: заслонка %s."
+  },
+  {
+   "id": "T0610",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "open",
+   "tr": "açık",
+   "ru": "открыта"
+  },
+  {
+   "id": "T0611",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "closed",
+   "tr": "kapalı",
+   "ru": "закрыта"
+  },
+  {
+   "id": "T0612",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "auto",
+   "tr": "otomatik",
+   "ru": "авто"
+  },
+  {
+   "id": "T0613",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "Tuning Owl FS",
+   "tr": "Tuning Owl FS",
+   "ru": "Tuning Owl FS"
+  },
+  {
+   "id": "T0614",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Live",
+   "tr": "CANLI",
+   "ru": "НА СВЯЗИ"
+  },
+  {
+   "id": "T0615",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Live · %d.%d/s",
+   "tr": "CANLI · %d.%d/sn",
+   "ru": "НА СВЯЗИ · %d.%d/с"
+  },
+  {
+   "id": "T0616",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "AIR · FUEL · SPARK",
+   "tr": "HAVA · YAKIT · ATEŞLEME",
+   "ru": "ВОЗДУХ · ТОПЛИВО · ИСКРА"
+  },
+  {
+   "id": "T0617",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "POWER · VITALS",
+   "tr": "GÜÇ · MOTOR DURUMU",
+   "ru": "МОЩНОСТЬ · СОСТОЯНИЕ"
+  },
+  {
+   "id": "T0618",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "TARGET",
+   "tr": "HEDEF",
+   "ru": "ЦЕЛЬ"
+  },
+  {
+   "id": "T0619",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ACTUAL",
+   "tr": "GERÇEK",
+   "ru": "ФАКТ"
+  },
+  {
+   "id": "T0620",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "SESSION RANGE",
+   "tr": "OTURUM ARALIĞI",
+   "ru": "ДИАПАЗОН СЕССИИ"
+  },
+  {
+   "id": "T0621",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RESET MIN/MAX",
+   "tr": "MİN/MAKS SIFIRLA",
+   "ru": "СБРОС МИН/МАКС"
+  },
+  {
+   "id": "T0622",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "CUSTOMISE",
+   "tr": "CUSTOMISE",
+   "ru": "CUSTOMISE"
+  },
+  {
+   "id": "T0623",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "DID PROBE",
+   "tr": "DID PROBE",
+   "ru": "DID PROBE"
+  },
+  {
+   "id": "T0624",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Oil press",
+   "tr": "Yağ basıncı",
+   "ru": "Давл. масла"
+  },
+  {
+   "id": "T0625",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Trans temp",
+   "tr": "Şanzıman sıc.",
+   "ru": "Темп. АКПП"
+  },
+  {
+   "id": "T0626",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Ambient",
+   "tr": "Dış basınç",
+   "ru": "Атм. давление"
+  },
+  {
+   "id": "T0627",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Accel forward",
+   "tr": "İvme ileri",
+   "ru": "Ускор. продольн."
+  },
+  {
+   "id": "T0628",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Accel sideways",
+   "tr": "İvme yanal",
+   "ru": "Ускор. боковое"
+  },
+  {
+   "id": "T0629",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Pedal",
+   "tr": "Pedal",
+   "ru": "Педаль"
+  },
+  {
+   "id": "T0630",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "BANK %d · CYLINDERS %d - %d",
+   "tr": "SIRA %d · SİLİNDİR %d - %d",
+   "ru": "РЯД %d · ЦИЛИНДРЫ %d - %d"
+  },
+  {
+   "id": "T0631",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CYLINDERS %d - %d",
+   "tr": "SİLİNDİR %d - %d",
+   "ru": "ЦИЛИНДРЫ %d - %d"
+  },
+  {
+   "id": "T0632",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CYLINDER %d",
+   "tr": "SİLİNDİR %d",
+   "ru": "ЦИЛИНДР %d"
+  },
+  {
+   "id": "T0633",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "KNOCK V·ms",
+   "tr": "KNOCK V·ms",
+   "ru": "KNOCK V·ms"
+  },
+  {
+   "id": "T0634",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "MISFIRES",
+   "tr": "TEKLEME",
+   "ru": "ПРОПУСКИ"
+  },
+  {
+   "id": "T0635",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Cylinder %d",
+   "tr": "Silindir %d",
+   "ru": "Цилиндр %d"
+  },
+  {
+   "id": "T0636",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "LEFT GROUP",
+   "tr": "SOL GRUP",
+   "ru": "ЛЕВАЯ ГРУППА"
+  },
+  {
+   "id": "T0637",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RIGHT GROUP",
+   "tr": "SAĞ GRUP",
+   "ru": "ПРАВАЯ ГРУППА"
+  },
+  {
+   "id": "T0638",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NEXT ROW",
+   "tr": "SONRAKİ SATIR",
+   "ru": "СЛЕД. СТРОКА"
+  },
+  {
+   "id": "T0639",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "MOVE UP",
+   "tr": "YUKARI TAŞI",
+   "ru": "ВВЕРХ"
+  },
+  {
+   "id": "T0640",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "MOVE DOWN",
+   "tr": "AŞAĞI TAŞI",
+   "ru": "ВНИЗ"
+  },
+  {
+   "id": "T0641",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "READING EVERY CHANNEL ONCE (READ-ONLY)...",
+   "tr": "HER KANAL BİR KEZ OKUNUYOR (SALT OKUMA)...",
+   "ru": "КАЖДЫЙ КАНАЛ ЧИТАЕТСЯ ОДИН РАЗ (ТОЛЬКО ЧТЕНИЕ)..."
+  },
+  {
+   "id": "T0642",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RESULT  PAGE %d OF %d",
+   "tr": "SONUÇ  SAYFA %d / %d",
+   "ru": "РЕЗУЛЬТАТ  СТР. %d ИЗ %d"
+  },
+  {
+   "id": "T0643",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "PRESS PROBE: EACH VALUE IS READ ONCE AND ITS RAW REPLY OR REFUSAL CODE IS LISTED",
+   "tr": "TARA'YA BASIN: HER DEĞER BİR KEZ OKUNUR, HAM YANITI VEYA RET KODU LİSTELENİR",
+   "ru": "НАЖМИТЕ ОПРОС: КАЖДОЕ ЗНАЧЕНИЕ ЧИТАЕТСЯ ОДИН РАЗ, ВЫВОДИТСЯ ОТВЕТ ИЛИ КОД ОТКАЗА"
+  },
+  {
+   "id": "T0644",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "PROBE",
+   "tr": "TARA",
+   "ru": "ОПРОС"
+  },
+  {
+   "id": "T0645",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NEXT PAGE",
+   "tr": "SONRAKİ SAYFA",
+   "ru": "СЛЕД. СТР."
+  },
+  {
+   "id": "T0646",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Tuning Owl FS: open to start.",
+   "tr": "Tuning Owl FS: başlatmak için açın.",
+   "ru": "Tuning Owl FS: откройте для запуска."
+  },
+  {
+   "id": "T0647",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Reset",
+   "tr": "Sıfırla",
+   "ru": "Сброс"
+  },
+  {
+   "id": "T0648",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Custom",
+   "tr": "Özel",
+   "ru": "Настр."
+  },
+  {
+   "id": "T0649",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Back",
+   "tr": "Geri",
+   "ru": "Назад"
+  },
+  {
+   "id": "T0650",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "Track Owl FS",
+   "tr": "Track Owl FS",
+   "ru": "Track Owl FS"
+  },
+  {
+   "id": "T0651",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Configure",
+   "tr": "AYARLA",
+   "ru": "НАСТРОЙКА"
+  },
+  {
+   "id": "T0652",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CONFIGURE",
+   "tr": "AYARLA",
+   "ru": "НАСТРОЙКА"
+  },
+  {
+   "id": "T0653",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "COLOUR",
+   "tr": "RENK",
+   "ru": "ЦВЕТ"
+  },
+  {
+   "id": "T0654",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NEXT GAUGE",
+   "tr": "SONRAKİ GÖSTERGE",
+   "ru": "СЛЕД. ПРИБОР"
+  },
+  {
+   "id": "T0655",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "G FORCE",
+   "tr": "G KUVVETİ",
+   "ru": "ПЕРЕГРУЗКА G"
+  },
+  {
+   "id": "T0656",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "PEAK BOOST",
+   "tr": "PEAK BOOST",
+   "ru": "PEAK BOOST"
+  },
+  {
+   "id": "T0657",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%ld kph",
+   "tr": "%ld kph",
+   "ru": "%ld kph"
+  },
+  {
+   "id": "T0658",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%s%ld.%01ld psi",
+   "tr": "%s%ld.%01ld psi",
+   "ru": "%s%ld.%01ld psi"
+  },
+  {
+   "id": "T0659",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%s%ld.%01ld bar",
+   "tr": "%s%ld.%01ld bar",
+   "ru": "%s%ld.%01ld bar"
+  },
+  {
+   "id": "T0660",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%ld C",
+   "tr": "%ld C",
+   "ru": "%ld C"
+  },
+  {
+   "id": "T0661",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%ld bar",
+   "tr": "%ld bar",
+   "ru": "%ld bar"
+  },
+  {
+   "id": "T0662",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%s%ld.%01ld deg",
+   "tr": "%s%ld.%01ld deg",
+   "ru": "%s%ld.%01ld deg"
+  },
+  {
+   "id": "T0663",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%s%ld.%02ld g",
+   "tr": "%s%ld.%02ld g",
+   "ru": "%s%ld.%02ld g"
+  },
+  {
+   "id": "T0664",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Track Owl FS: open to start.",
+   "tr": "Track Owl FS: başlatmak için açın.",
+   "ru": "Track Owl FS: откройте для запуска."
+  },
+  {
+   "id": "T0665",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Colour",
+   "tr": "Renk",
+   "ru": "Цвет"
+  },
+  {
+   "id": "T0666",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "Sport Owl FS",
+   "tr": "Sport Owl FS",
+   "ru": "Sport Owl FS"
+  },
+  {
+   "id": "T0667",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "OIL TEMPERATURE",
+   "tr": "YAĞ SICAKLIĞI",
+   "ru": "ТЕМПЕРАТУРА МАСЛА"
+  },
+  {
+   "id": "T0668",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "PEAK %s",
+   "tr": "MAKS. %s",
+   "ru": "ПИК %s"
+  },
+  {
+   "id": "T0669",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Sport Owl FS: open to start.",
+   "tr": "Sport Owl FS: başlatmak için açın.",
+   "ru": "Sport Owl FS: откройте для запуска."
+  },
+  {
+   "id": "T0670",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Boost %s%d.%d psi    Oil %d C",
+   "tr": "Boost %s%d.%d psi    Yağ %d C",
+   "ru": "Boost %s%d.%d psi    Масло %d C"
+  },
+  {
+   "id": "T0671",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Torque %d Nm    Power %d hp",
+   "tr": "Tork %d Nm    Güç %d hp",
+   "ru": "Момент %d Nm    Мощность %d hp"
+  },
+  {
+   "id": "T0672",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "G %s%d.%02d    peak %d.%02d",
+   "tr": "G %s%d.%02d    maks. %d.%02d",
+   "ru": "G %s%d.%02d    пик %d.%02d"
+  },
+  {
+   "id": "T0673",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "xDrive Owl FS",
+   "tr": "xDrive Owl FS",
+   "ru": "xDrive Owl FS"
+  },
+  {
+   "id": "T0674",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "REAR-WHEEL DRIVE",
+   "tr": "ARKADAN İTİŞ",
+   "ru": "ЗАДНИЙ ПРИВОД"
+  },
+  {
+   "id": "T0675",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ALL-WHEEL DRIVE",
+   "tr": "DÖRT TEKERLEKTEN ÇEKİŞ",
+   "ru": "ПОЛНЫЙ ПРИВОД"
+  },
+  {
+   "id": "T0676",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "FRONT",
+   "tr": "ÖN",
+   "ru": "ПЕРЕД"
+  },
+  {
+   "id": "T0677",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "REAR",
+   "tr": "ARKA",
+   "ru": "ЗАД"
+  },
+  {
+   "id": "T0678",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "ENGINE",
+   "tr": "MOTOR",
+   "ru": "ДВИГАТЕЛЬ"
+  },
+  {
+   "id": "T0679",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "DRIVE",
+   "tr": "ÇEKİŞ",
+   "ru": "ПРИВОД"
+  },
+  {
+   "id": "T0680",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RATIO",
+   "tr": "ORAN",
+   "ru": "ПЕРЕД. ЧИСЛО"
+  },
+  {
+   "id": "T0681",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "MEASURED",
+   "tr": "ÖLÇÜLEN",
+   "ru": "ИЗМЕРЕНО"
+  },
+  {
+   "id": "T0682",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "FROM GEAR",
+   "tr": "VİTESTEN",
+   "ru": "ПО ПЕРЕДАЧЕ"
+  },
+  {
+   "id": "T0683",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "TOTAL",
+   "tr": "TOPLAM",
+   "ru": "ВСЕГО"
+  },
+  {
+   "id": "T0684",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "FRONT %d %%",
+   "tr": "ÖN %d %%",
+   "ru": "ПЕРЕД %d %%"
+  },
+  {
+   "id": "T0685",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "REAR %d %%",
+   "tr": "ARKA %d %%",
+   "ru": "ЗАД %d %%"
+  },
+  {
+   "id": "T0686",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "FRONT -- %",
+   "tr": "ÖN -- %",
+   "ru": "ПЕРЕД -- %"
+  },
+  {
+   "id": "T0687",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "REAR -- %",
+   "tr": "ARKA -- %",
+   "ru": "ЗАД -- %"
+  },
+  {
+   "id": "T0688",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "CONFIRM",
+   "tr": "ONAYLA",
+   "ru": "ПОДТВЕРДИТЬ"
+  },
+  {
+   "id": "T0689",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RESTORE ALL-WHEEL DRIVE?",
+   "tr": "DÖRT TEKERLEKTEN ÇEKİŞE DÖN?",
+   "ru": "ВЕРНУТЬ ПОЛНЫЙ ПРИВОД?"
+  },
+  {
+   "id": "T0690",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "SWITCH TO REAR-WHEEL DRIVE?",
+   "tr": "ARKADAN İTİŞE GEÇİLSİN Mİ?",
+   "ru": "ВКЛЮЧИТЬ ЗАДНИЙ ПРИВОД?"
+  },
+  {
+   "id": "T0691",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "The transfer case is engaged again.",
+   "tr": "Transfer kutusu yeniden devreye girer.",
+   "ru": "Раздатка снова включится."
+  },
+  {
+   "id": "T0692",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Stays until the next ignition cycle.",
+   "tr": "Kontak kapatılıp açılana kadar kalır.",
+   "ru": "До следующего выключения зажигания."
+  },
+  {
+   "id": "T0693",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Only when the car is stationary",
+   "tr": "Yalnızca araç hareketsizken",
+   "ru": "Только когда автомобиль стоит"
+  },
+  {
+   "id": "T0694",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "and in Park.",
+   "tr": "ve P konumundayken.",
+   "ru": "и в положении P."
+  },
+  {
+   "id": "T0695",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "No xDrive transfer case answers on this car.",
+   "tr": "Bu araçta xDrive transfer kutusu yanıt vermiyor.",
+   "ru": "На этом автомобиле раздатка xDrive не отвечает."
+  },
+  {
+   "id": "T0696",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Could not start the request.",
+   "tr": "İstek başlatılamadı.",
+   "ru": "Не удалось запустить запрос."
+  },
+  {
+   "id": "T0697",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Only when the car is stationary and in Park.",
+   "tr": "Yalnızca araç hareketsiz ve P konumundayken.",
+   "ru": "Только когда автомобиль стоит в положении P."
+  },
+  {
+   "id": "T0698",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "xDrive Owl FS: open to start.",
+   "tr": "xDrive Owl FS: başlatmak için açın.",
+   "ru": "xDrive Owl FS: откройте для запуска."
+  },
+  {
+   "id": "T0699",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Restore all-wheel drive?",
+   "tr": "Dört tekerlekten çekişe dönülsün mü?",
+   "ru": "Вернуть полный привод?"
+  },
+  {
+   "id": "T0700",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Switch to rear-wheel drive until the next ignition cycle?",
+   "tr": "Kontak kapatılıp açılana kadar arkadan itişe geçilsin mi?",
+   "ru": "Включить задний привод до выключения зажигания?"
+  },
+  {
+   "id": "T0701",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "First key = Cancel, second key = Confirm.",
+   "tr": "Birinci düğme = Vazgeç, ikinci düğme = Onayla.",
+   "ru": "Первая кнопка = отмена, вторая = подтвердить."
+  },
+  {
+   "id": "T0702",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RWD / Cancel",
+   "tr": "RWD / Vazgeç",
+   "ru": "RWD / Отмена"
+  },
+  {
+   "id": "T0703",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "AWD / Confirm",
+   "tr": "AWD / Onayla",
+   "ru": "AWD / Подтвердить"
+  },
+  {
+   "id": "T0704",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%s    %d km/h    %u rpm",
+   "tr": "%s    %d km/h    %u rpm",
+   "ru": "%s    %d km/h    %u rpm"
+  },
+  {
+   "id": "T0705",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Front %d Nm    Rear %d Nm",
+   "tr": "Ön %d Nm    Arka %d Nm",
+   "ru": "Перед %d Nm    Зад %d Nm"
+  },
+  {
+   "id": "T0706",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Front %d Nm    Rear -- Nm",
+   "tr": "Ön %d Nm    Arka -- Nm",
+   "ru": "Перед %d Nm    Зад -- Nm"
+  },
+  {
+   "id": "T0707",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Front -- Nm    Rear -- Nm",
+   "tr": "Ön -- Nm    Arka -- Nm",
+   "ru": "Перед -- Nm    Зад -- Nm"
+  },
+  {
+   "id": "T0708",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Split %d %% front / %d %% rear",
+   "tr": "Dağılım %d %% ön / %d %% arka",
+   "ru": "Распределение %d %% перед / %d %% зад"
+  },
+  {
+   "id": "T0709",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Split --",
+   "tr": "Dağılım --",
+   "ru": "Распределение --"
+  },
+  {
+   "id": "T0710",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "Dyno Owl",
+   "tr": "Dyno Owl",
+   "ru": "Dyno Owl"
+  },
+  {
+   "id": "T0711",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "DYNO OWL",
+   "tr": "DYNO OWL",
+   "ru": "DYNO OWL"
+  },
+  {
+   "id": "T0712",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "START",
+   "tr": "BAŞLAT",
+   "ru": "СТАРТ"
+  },
+  {
+   "id": "T0713",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ARM",
+   "tr": "KAYDA HAZIRLA",
+   "ru": "К ЗАПИСИ"
+  },
+  {
+   "id": "T0714",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RUNS",
+   "tr": "TURLAR",
+   "ru": "ЗАЕЗДЫ"
+  },
+  {
+   "id": "T0715",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RECORD",
+   "tr": "KAYIT",
+   "ru": "ЗАПИСЬ"
+  },
+  {
+   "id": "T0716",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "BOOST + TIMING",
+   "tr": "BOOST + TIMING",
+   "ru": "BOOST + TIMING"
+  },
+  {
+   "id": "T0717",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "COMPARE",
+   "tr": "KARŞILAŞTIR",
+   "ru": "СРАВНИТЬ"
+  },
+  {
+   "id": "T0718",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "KEEP",
+   "tr": "KORU",
+   "ru": "ЗАЩИТИТЬ"
+  },
+  {
+   "id": "T0719",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RESULT",
+   "tr": "SONUÇ",
+   "ru": "РЕЗУЛЬТАТ"
+  },
+  {
+   "id": "T0720",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "OTHER RUN",
+   "tr": "BAŞKA TUR",
+   "ru": "ДРУГОЙ"
+  },
+  {
+   "id": "T0721",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "UNKEEP",
+   "tr": "KORUMAYI AL",
+   "ru": "СНЯТЬ ЗАЩИТУ"
+  },
+  {
+   "id": "T0722",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "OPEN",
+   "tr": "AÇ",
+   "ru": "ОТКРЫТЬ"
+  },
+  {
+   "id": "T0723",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Ready",
+   "tr": "KAYIT",
+   "ru": "ЗАПИСЬ"
+  },
+  {
+   "id": "T0724",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RECORDING",
+   "tr": "KAYDEDİLİYOR",
+   "ru": "ИДЁТ ЗАПИСЬ"
+  },
+  {
+   "id": "T0725",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%d.%d s · %d points",
+   "tr": "%d.%d sn · %d nokta",
+   "ru": "%d.%d с · точек: %d"
+  },
+  {
+   "id": "T0726",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ARMED",
+   "tr": "KAYDA HAZIR",
+   "ru": "ГОТОВ К ЗАПИСИ"
+  },
+  {
+   "id": "T0727",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "No link to the engine unit yet.",
+   "tr": "Motor kontrol ünitesiyle henüz bağlantı yok.",
+   "ru": "Нет связи с блоком двигателя."
+  },
+  {
+   "id": "T0728",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Press STOP at the end of the pull.",
+   "tr": "Tam gazın sonunda DURDUR'a basın.",
+   "ru": "В конце разгона нажмите СТОП."
+  },
+  {
+   "id": "T0729",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "No pedal value on this car: use START and STOP.",
+   "tr": "Bu araçta pedal değeri yok: BAŞLAT ve DURDUR'u kullanın.",
+   "ru": "На этом авто нет данных педали: СТАРТ и СТОП."
+  },
+  {
+   "id": "T0730",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Stops when you lift, change gear or stop gaining speed.",
+   "tr": "Gazı kesince, vites değişince veya hızlanma bitince durur.",
+   "ru": "Остановится при сбросе газа, смене передачи или конце разгона."
+  },
+  {
+   "id": "T0731",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Recording starts at full throttle and stops when you lift.",
+   "tr": "Kayıt tam gazda başlar, gazı kesince durur.",
+   "ru": "Запись начнётся на полном газу и закончится при сбросе."
+  },
+  {
+   "id": "T0732",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Press ARM, then one full-throttle pull in one gear.",
+   "tr": "KAYDA HAZIRLA'ya basın, sonra tek viteste bir tam gaz yapın.",
+   "ru": "Нажмите К ЗАПИСИ, затем один разгон на полном газу на одной передаче."
+  },
+  {
+   "id": "T0733",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "A gear change ends the recording.",
+   "tr": "Vites değişimi kaydı bitirir.",
+   "ru": "Смена передачи завершает запись."
+  },
+  {
+   "id": "T0734",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ENGINE SPEED",
+   "tr": "MOTOR DEVRİ",
+   "ru": "ОБОРОТЫ"
+  },
+  {
+   "id": "T0735",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "start",
+   "tr": "başlar",
+   "ru": "старт"
+  },
+  {
+   "id": "T0736",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no pedal value: recording runs from START to STOP",
+   "tr": "pedal değeri yok: kayıt BAŞLAT'tan DURDUR'a kadar sürer",
+   "ru": "нет данных педали: запись от СТАРТ до СТОП"
+  },
+  {
+   "id": "T0737",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "FOR A COMPARABLE RUN",
+   "tr": "KARŞILAŞTIRILABİLİR BİR TUR İÇİN",
+   "ru": "ДЛЯ СРАВНИМОГО ЗАЕЗДА"
+  },
+  {
+   "id": "T0738",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Oil temperature",
+   "tr": "Yağ sıcaklığı",
+   "ru": "Температура масла"
+  },
+  {
+   "id": "T0739",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Intake temperature",
+   "tr": "Emme havası sıcaklığı",
+   "ru": "Температура на впуске"
+  },
+  {
+   "id": "T0740",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no value yet",
+   "tr": "henüz değer yok",
+   "ru": "данных пока нет"
+  },
+  {
+   "id": "T0741",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "warm",
+   "tr": "ısındı",
+   "ru": "прогрето"
+  },
+  {
+   "id": "T0742",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "not warm yet: under 80 °C",
+   "tr": "henüz ısınmadı: 80 °C altında",
+   "ru": "не прогрето: ниже 80 °C"
+  },
+  {
+   "id": "T0743",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "run %d was in gear %d",
+   "tr": "tur %d, %d. vitesteydi",
+   "ru": "заезд %d был на %d-й передаче"
+  },
+  {
+   "id": "T0744",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "hold it for the whole pull",
+   "tr": "tam gaz boyunca bu viteste kalın",
+   "ru": "держите её весь разгон"
+  },
+  {
+   "id": "T0745",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "close to run %d (%d °C)",
+   "tr": "tur %d değerine yakın (%d °C)",
+   "ru": "близко к заезду %d (%d °C)"
+  },
+  {
+   "id": "T0746",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%s than run %d (%d °C)",
+   "tr": "tur %d değerinden %s (%d °C)",
+   "ru": "%s, чем в заезде %d (%d °C)"
+  },
+  {
+   "id": "T0747",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "higher",
+   "tr": "yüksek",
+   "ru": "выше"
+  },
+  {
+   "id": "T0748",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "lower",
+   "tr": "düşük",
+   "ru": "ниже"
+  },
+  {
+   "id": "T0749",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no earlier run to compare",
+   "tr": "karşılaştırılacak önceki tur yok",
+   "ru": "нет прошлого заезда для сравнения"
+  },
+  {
+   "id": "T0750",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "The run could not be saved.",
+   "tr": "Tur kaydedilemedi.",
+   "ru": "Не удалось сохранить заезд."
+  },
+  {
+   "id": "T0751",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Run %lu could not be read.",
+   "tr": "Tur %lu okunamadı.",
+   "ru": "Заезд %lu не прочитан."
+  },
+  {
+   "id": "T0752",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Run %lu: the KEEP mark was not saved.",
+   "tr": "Tur %lu: KORU işareti kaydedilemedi.",
+   "ru": "Заезд %lu: защита не сохранена."
+  },
+  {
+   "id": "T0753",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Last pull too short or no usable data.",
+   "tr": "Son tam gaz çok kısa veya veri yetersiz.",
+   "ru": "Разгон слишком короткий или нет данных."
+  },
+  {
+   "id": "T0754",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Last pull: %s.",
+   "tr": "Son tam gaz: %s.",
+   "ru": "Последний разгон: %s."
+  },
+  {
+   "id": "T0755",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "lift",
+   "tr": "gaz kesildi",
+   "ru": "сброс газа"
+  },
+  {
+   "id": "T0756",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "gear change",
+   "tr": "vites değişti",
+   "ru": "смена передачи"
+  },
+  {
+   "id": "T0757",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no longer accelerating",
+   "tr": "hızlanma bitti",
+   "ru": "разгон закончился"
+  },
+  {
+   "id": "T0758",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "time limit",
+   "tr": "süre doldu",
+   "ru": "предел времени"
+  },
+  {
+   "id": "T0759",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "data lost",
+   "tr": "veri kesildi",
+   "ru": "потеря данных"
+  },
+  {
+   "id": "T0760",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "stopped",
+   "tr": "durduruldu",
+   "ru": "остановлен"
+  },
+  {
+   "id": "T0761",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "run too short",
+   "tr": "tur çok kısa",
+   "ru": "слишком короткий"
+  },
+  {
+   "id": "T0762",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "cancelled",
+   "tr": "vazgeçildi",
+   "ru": "отменён"
+  },
+  {
+   "id": "T0763",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "NOT SAVED",
+   "tr": "KAYDEDİLMEDİ",
+   "ru": "НЕ СОХРАНЕНО"
+  },
+  {
+   "id": "T0764",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "LIFTED",
+   "tr": "GAZ KESİLDİ",
+   "ru": "СБРОС ГАЗА"
+  },
+  {
+   "id": "T0765",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "KEPT",
+   "tr": "KORUMALI",
+   "ru": "ЗАЩИЩЁН"
+  },
+  {
+   "id": "T0766",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "MANUAL",
+   "tr": "ELLE",
+   "ru": "ВРУЧНУЮ"
+  },
+  {
+   "id": "T0767",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Run %d · %s",
+   "tr": "TUR %d · %s",
+   "ru": "ЗАЕЗД %d · %s"
+  },
+  {
+   "id": "T0768",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "No run to show.",
+   "tr": "Gösterilecek tur yok.",
+   "ru": "Нет заезда для показа."
+  },
+  {
+   "id": "T0769",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "TORQUE Nm",
+   "tr": "TORK Nm",
+   "ru": "МОМЕНТ Nm"
+  },
+  {
+   "id": "T0770",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "POWER hp",
+   "tr": "GÜÇ hp",
+   "ru": "МОЩНОСТЬ hp"
+  },
+  {
+   "id": "T0771",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "engine speed, rpm",
+   "tr": "motor devri, rpm",
+   "ru": "обороты двигателя, rpm"
+  },
+  {
+   "id": "T0772",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%d hp",
+   "tr": "%d hp",
+   "ru": "%d hp"
+  },
+  {
+   "id": "T0773",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "hp at %d rpm",
+   "tr": "hp, %d rpm'de",
+   "ru": "hp при %d rpm"
+  },
+  {
+   "id": "T0774",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "PEAK POWER",
+   "tr": "EN YÜKSEK GÜÇ",
+   "ru": "МАКС. МОЩНОСТЬ"
+  },
+  {
+   "id": "T0775",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Nm at %d rpm",
+   "tr": "Nm, %d rpm'de",
+   "ru": "Nm при %d rpm"
+  },
+  {
+   "id": "T0776",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "PEAK TORQUE",
+   "tr": "EN YÜKSEK TORK",
+   "ru": "МАКС. МОМЕНТ"
+  },
+  {
+   "id": "T0777",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "psi, target %s",
+   "tr": "psi, hedef %s",
+   "ru": "psi, цель %s"
+  },
+  {
+   "id": "T0778",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "psi, no target value",
+   "tr": "psi, hedef değeri yok",
+   "ru": "psi, цели нет"
+  },
+  {
+   "id": "T0779",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no boost value",
+   "tr": "boost değeri yok",
+   "ru": "нет данных boost"
+  },
+  {
+   "id": "T0780",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "at %d to %d rpm",
+   "tr": "%d - %d rpm arası",
+   "ru": "при %d - %d rpm"
+  },
+  {
+   "id": "T0781",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "none recorded",
+   "tr": "kaydedilmedi",
+   "ru": "не зафиксирован"
+  },
+  {
+   "id": "T0782",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "KNOCK RETARD",
+   "tr": "KNOCK RETARD",
+   "ru": "KNOCK RETARD"
+  },
+  {
+   "id": "T0783",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Gear %s · %s s · %d points",
+   "tr": "Vites %s · %s sn · %d nokta",
+   "ru": "Передача %s · %s с · точек: %d"
+  },
+  {
+   "id": "T0784",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "oil %s · intake %s",
+   "tr": "yağ %s · emme %s",
+   "ru": "масло %s · впуск %s"
+  },
+  {
+   "id": "T0785",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "estimated from the engine unit",
+   "tr": "motor kontrol ünitesi verilerinden hesaplanır",
+   "ru": "расчёт по данным блока двигателя"
+  },
+  {
+   "id": "T0786",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "Boost + timing",
+   "tr": "Boost + timing",
+   "ru": "Boost + timing"
+  },
+  {
+   "id": "T0787",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "BOOST psi",
+   "tr": "BOOST psi",
+   "ru": "BOOST psi"
+  },
+  {
+   "id": "T0788",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no boost value recorded",
+   "tr": "boost değeri kaydedilmemiş",
+   "ru": "данных boost нет"
+  },
+  {
+   "id": "T0789",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "IGNITION TIMING °",
+   "tr": "ATEŞLEME AVANSI °",
+   "ru": "УГОЛ ОПЕРЕЖЕНИЯ ЗАЖИГАНИЯ °"
+  },
+  {
+   "id": "T0790",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "knock retard, drawn three times larger",
+   "tr": "vuruntu avans düşüşü, üç kat büyük çizilmiştir",
+   "ru": "откат по детонации, втрое крупнее"
+  },
+  {
+   "id": "T0791",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no timing value recorded",
+   "tr": "ateşleme avansı kaydedilmemiş",
+   "ru": "данных УОЗ нет"
+  },
+  {
+   "id": "T0792",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "not reached",
+   "tr": "ulaşılmadı",
+   "ru": "не достигнут"
+  },
+  {
+   "id": "T0793",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "BOOST REACHED TARGET",
+   "tr": "BOOST HEDEFE ULAŞTI",
+   "ru": "BOOST ДОСТИГ ЦЕЛИ"
+  },
+  {
+   "id": "T0794",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "psi above %d rpm",
+   "tr": "psi, %d rpm üstünde",
+   "ru": "psi выше %d rpm"
+  },
+  {
+   "id": "T0795",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "psi at %d rpm",
+   "tr": "psi, %d rpm'de",
+   "ru": "psi при %d rpm"
+  },
+  {
+   "id": "T0796",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "psi, never under target",
+   "tr": "psi, hedefin altına inmedi",
+   "ru": "psi, не ниже цели"
+  },
+  {
+   "id": "T0797",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no target value",
+   "tr": "hedef değeri yok",
+   "ru": "цели нет"
+  },
+  {
+   "id": "T0798",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "LARGEST SHORTFALL",
+   "tr": "HEDEFİN EN ÇOK ALTINDA",
+   "ru": "МАКС. НЕДОБОР"
+  },
+  {
+   "id": "T0799",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "at %d rpm",
+   "tr": "%d rpm'de",
+   "ru": "при %d rpm"
+  },
+  {
+   "id": "T0800",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no timing value",
+   "tr": "avans değeri yok",
+   "ru": "нет данных УОЗ"
+  },
+  {
+   "id": "T0801",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "TIMING AT THE TOP",
+   "tr": "EN ÜST DEVİRDE AVANS",
+   "ru": "УОЗ НА МАКС. ОБОРОТАХ"
+  },
+  {
+   "id": "T0802",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%s to %s",
+   "tr": "%s - %s",
+   "ru": "%s - %s"
+  },
+  {
+   "id": "T0803",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Compare",
+   "tr": "KARŞILAŞTIRMA",
+   "ru": "СРАВНЕНИЕ"
+  },
+  {
+   "id": "T0804",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "gear %d",
+   "tr": "%d. vites",
+   "ru": "%d-я пер."
+  },
+  {
+   "id": "T0805",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%s · %s",
+   "tr": "%s · %s",
+   "ru": "%s · %s"
+  },
+  {
+   "id": "T0806",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "TORQUE Nm AND POWER hp",
+   "tr": "TORK Nm VE GÜÇ hp",
+   "ru": "МОМЕНТ Nm И МОЩНОСТЬ hp"
+  },
+  {
+   "id": "T0807",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "torque",
+   "tr": "tork",
+   "ru": "момент"
+  },
+  {
+   "id": "T0808",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "power",
+   "tr": "güç",
+   "ru": "мощность"
+  },
+  {
+   "id": "T0809",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RUN %d AGAINST RUN %d",
+   "tr": "TUR %d - TUR %d KARŞILAŞTIRMASI",
+   "ru": "ЗАЕЗД %d ПРОТИВ ЗАЕЗДА %d"
+  },
+  {
+   "id": "T0810",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Peak power",
+   "tr": "En yüksek güç",
+   "ru": "Макс. мощность"
+  },
+  {
+   "id": "T0811",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Peak torque",
+   "tr": "En yüksek tork",
+   "ru": "Макс. момент"
+  },
+  {
+   "id": "T0812",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%s%d hp",
+   "tr": "%s%d hp",
+   "ru": "%s%d hp"
+  },
+  {
+   "id": "T0813",
+   "kind": "full screen",
+   "keep_english": true,
+   "en": "%s%d Nm",
+   "tr": "%s%d Nm",
+   "ru": "%s%d Nm"
+  },
+  {
+   "id": "T0814",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Nothing to compare with:",
+   "tr": "Karşılaştırılacak bir şey yok:",
+   "ru": "Не с чем сравнить:"
+  },
+  {
+   "id": "T0815",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "the other runs could not be read.",
+   "tr": "diğer turlar okunamadı.",
+   "ru": "другие заезды не прочитаны."
+  },
+  {
+   "id": "T0816",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "no other run is stored.",
+   "tr": "başka kayıtlı tur yok.",
+   "ru": "других записей нет."
+  },
+  {
+   "id": "T0817",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Record another pull first.",
+   "tr": "Önce bir tam gaz daha kaydedin.",
+   "ru": "Сначала запишите ещё один заезд."
+  },
+  {
+   "id": "T0818",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RUN %d",
+   "tr": "TUR %d",
+   "ru": "ЗАЕЗД %d"
+  },
+  {
+   "id": "T0819",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Runs",
+   "tr": "TURLAR",
+   "ru": "ЗАЕЗДЫ"
+  },
+  {
+   "id": "T0820",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "No runs are stored yet.",
+   "tr": "Henüz kayıtlı tur yok.",
+   "ru": "Записей пока нет."
+  },
+  {
+   "id": "T0821",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Press ARM on the Ready page and do one full-throttle pull in one gear.",
+   "tr": "Kayıt sayfasında KAYDA HAZIRLA'ya basın ve tek viteste bir tam gaz yapın.",
+   "ru": "На странице записи нажмите К ЗАПИСИ и сделайте разгон на полном газу на одной передаче."
+  },
+  {
+   "id": "T0822",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "The last ten runs are kept; a run marked KEPT is never pushed out.",
+   "tr": "Son on tur saklanır; KORUMALI işaretli tur hiç silinmez.",
+   "ru": "Хранятся последние десять заездов; ЗАЩИЩЁН никогда не вытесняется."
+  },
+  {
+   "id": "T0823",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RUN",
+   "tr": "TUR",
+   "ru": "ЗАЕЗД"
+  },
+  {
+   "id": "T0824",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Dyno Owl: open to start.",
+   "tr": "Dyno Owl: başlatmak için açın.",
+   "ru": "Dyno Owl: откройте для запуска."
+  },
+  {
+   "id": "T0825",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Dyno Owl: no link to the engine unit%s",
+   "tr": "Dyno Owl: motor kontrol ünitesiyle bağlantı yok%s",
+   "ru": "Dyno Owl: нет связи с блоком двигателя%s"
+  },
+  {
+   "id": "T0826",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "(armed)",
+   "tr": "(kayda hazır)",
+   "ru": "(готов к записи)"
+  },
+  {
+   "id": "T0827",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "RECORDING %d.%d s, %d points",
+   "tr": "KAYDEDİLİYOR %d.%d sn, %d nokta",
+   "ru": "ЗАПИСЬ %d.%d с, точек: %d"
+  },
+  {
+   "id": "T0828",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ARMED: press START, STOP at the end",
+   "tr": "KAYDA HAZIR: BAŞLAT'a, sonunda DURDUR'a basın",
+   "ru": "ГОТОВ: нажмите СТАРТ, в конце СТОП"
+  },
+  {
+   "id": "T0829",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "ARMED: full throttle starts the recording",
+   "tr": "KAYDA HAZIR: tam gaz kaydı başlatır",
+   "ru": "ГОТОВ: запись начнётся на полном газу"
+  },
+  {
+   "id": "T0830",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "READY%s",
+   "tr": "BEKLEMEDE%s",
+   "ru": "НЕ НА ЗАПИСИ%s"
+  },
+  {
+   "id": "T0831",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "(no pedal value: START / STOP)",
+   "tr": "(pedal değeri yok: BAŞLAT / DURDUR)",
+   "ru": "(нет данных педали: СТАРТ / СТОП)"
+  },
+  {
+   "id": "T0832",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": ": press ARM",
+   "tr": ": KAYDA HAZIRLA'ya basın",
+   "ru": ": нажмите К ЗАПИСИ"
+  },
+  {
+   "id": "T0833",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Run %lu: %d hp at %d rpm, %d Nm at %d rpm",
+   "tr": "Tur %lu: %d hp / %d rpm, %d Nm / %d rpm",
+   "ru": "Заезд %lu: %d hp / %d rpm, %d Nm / %d rpm"
+  },
+  {
+   "id": "T0834",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "%u runs stored",
+   "tr": "%u kayıtlı tur",
+   "ru": "Записей: %u"
+  },
+  {
+   "id": "T0835",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Arm",
+   "tr": "Hazırla",
+   "ru": "Запись"
+  },
+  {
+   "id": "T0836",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Page",
+   "tr": "Sayfa",
+   "ru": "Стр."
+  },
+  {
+   "id": "T0837",
+   "kind": "full screen",
+   "keep_english": false,
+   "en": "Keep",
+   "tr": "Koru",
+   "ru": "Защита"
+  },
+  {
+   "id": "T1121",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "DME",
+   "tr": "DME",
+   "ru": "DME"
+  },
+  {
+   "id": "T1122",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "EGS",
+   "tr": "EGS",
+   "ru": "EGS"
+  },
+  {
+   "id": "T1123",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "DSC",
+   "tr": "DSC",
+   "ru": "DSC"
+  },
+  {
+   "id": "T1124",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "BDC",
+   "tr": "BDC",
+   "ru": "BDC"
+  },
+  {
+   "id": "T1125",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ACSM",
+   "tr": "ACSM",
+   "ru": "ACSM"
+  },
+  {
+   "id": "T1126",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "EPS",
+   "tr": "EPS",
+   "ru": "EPS"
+  },
+  {
+   "id": "T1127",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "LMV",
+   "tr": "LMV",
+   "ru": "LMV"
+  },
+  {
+   "id": "T1128",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "KOMBI",
+   "tr": "KOMBI",
+   "ru": "KOMBI"
+  },
+  {
+   "id": "T1129",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ZGW",
+   "tr": "ZGW",
+   "ru": "ZGW"
+  },
+  {
+   "id": "T1130",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "GWS",
+   "tr": "GWS",
+   "ru": "GWS"
+  },
+  {
+   "id": "T1131",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SME",
+   "tr": "SME",
+   "ru": "SME"
+  },
+  {
+   "id": "T1132",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "DME 2",
+   "tr": "DME 2",
+   "ru": "DME 2"
+  },
+  {
+   "id": "T1133",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "FLM L",
+   "tr": "FLM L",
+   "ru": "FLM L"
+  },
+  {
+   "id": "T1134",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "FLM R",
+   "tr": "FLM R",
+   "ru": "FLM R"
+  },
+  {
+   "id": "T1135",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "HKFM",
+   "tr": "HKFM",
+   "ru": "HKFM"
+  },
+  {
+   "id": "T1136",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "IHKA",
+   "tr": "IHKA",
+   "ru": "IHKA"
+  },
+  {
+   "id": "T1137",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SEAT D",
+   "tr": "SEAT D",
+   "ru": "SEAT D"
+  },
+  {
+   "id": "T1138",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "HU",
+   "tr": "HU",
+   "ru": "HU"
+  },
+  {
+   "id": "T1139",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ZBE",
+   "tr": "ZBE",
+   "ru": "ZBE"
+  },
+  {
+   "id": "T1140",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ATM",
+   "tr": "ATM",
+   "ru": "ATM"
+  },
+  {
+   "id": "T1141",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "FZD",
+   "tr": "FZD",
+   "ru": "FZD"
+  },
+  {
+   "id": "T1142",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "VDP",
+   "tr": "VDP",
+   "ru": "VDP"
+  },
+  {
+   "id": "T1143",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SAS",
+   "tr": "SAS",
+   "ru": "SAS"
+  },
+  {
+   "id": "T1144",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ICAM",
+   "tr": "ICAM",
+   "ru": "ICAM"
+  },
+  {
+   "id": "T1145",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "PDC",
+   "tr": "PDC",
+   "ru": "PDC"
+  },
+  {
+   "id": "T1146",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SEAT P",
+   "tr": "SEAT P",
+   "ru": "SEAT P"
+  },
+  {
+   "id": "T1147",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SEAT RL",
+   "tr": "SEAT RL",
+   "ru": "SEAT RL"
+  },
+  {
+   "id": "T1148",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SEAT RR",
+   "tr": "SEAT RR",
+   "ru": "SEAT RR"
+  },
+  {
+   "id": "T1149",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "HKA",
+   "tr": "HKA",
+   "ru": "HKA"
+  },
+  {
+   "id": "T1150",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "KAFAS",
+   "tr": "KAFAS",
+   "ru": "KAFAS"
+  },
+  {
+   "id": "T1151",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "RADAR",
+   "tr": "RADAR",
+   "ru": "RADAR"
+  },
+  {
+   "id": "T1152",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "LCW",
+   "tr": "LCW",
+   "ru": "LCW"
+  },
+  {
+   "id": "T1153",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SAS 2",
+   "tr": "SAS 2",
+   "ru": "SAS 2"
+  },
+  {
+   "id": "T1154",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "HSR",
+   "tr": "HSR",
+   "ru": "HSR"
+  },
+  {
+   "id": "T1155",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "VIP",
+   "tr": "VIP",
+   "ru": "VIP"
+  },
+  {
+   "id": "T1156",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "LEM",
+   "tr": "LEM",
+   "ru": "LEM"
+  },
+  {
+   "id": "T1157",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ELV",
+   "tr": "ELV",
+   "ru": "ELV"
+  },
+  {
+   "id": "T1158",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "CPM",
+   "tr": "CPM",
+   "ru": "CPM"
+  },
+  {
+   "id": "T1159",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "PCU",
+   "tr": "PCU",
+   "ru": "PCU"
+  },
+  {
+   "id": "T1160",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "LIM",
+   "tr": "LIM",
+   "ru": "LIM"
+  },
+  {
+   "id": "T1161",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "EME",
+   "tr": "EME",
+   "ru": "EME"
+  },
+  {
+   "id": "T1162",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "AMP",
+   "tr": "AMP",
+   "ru": "AMP"
+  },
+  {
+   "id": "T1163",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "AAG",
+   "tr": "AAG",
+   "ru": "AAG"
+  },
+  {
+   "id": "T1164",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "NIVI",
+   "tr": "NIVI",
+   "ru": "NIVI"
+  },
+  {
+   "id": "T1165",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "TV",
+   "tr": "TV",
+   "ru": "TV"
+  },
+  {
+   "id": "T1166",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "RSE",
+   "tr": "RSE",
+   "ru": "RSE"
+  },
+  {
+   "id": "T1167",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ZBE R",
+   "tr": "ZBE R",
+   "ru": "ZBE R"
+  },
+  {
+   "id": "T1168",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SRR FR",
+   "tr": "SRR FR",
+   "ru": "SRR FR"
+  },
+  {
+   "id": "T1169",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SRR FL",
+   "tr": "SRR FL",
+   "ru": "SRR FL"
+  },
+  {
+   "id": "T1170",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SRR RL",
+   "tr": "SRR RL",
+   "ru": "SRR RL"
+  },
+  {
+   "id": "T1171",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ARS F",
+   "tr": "ARS F",
+   "ru": "ARS F"
+  },
+  {
+   "id": "T1172",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ARS R",
+   "tr": "ARS R",
+   "ru": "ARS R"
+  },
+  {
+   "id": "T1173",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "BAT 48",
+   "tr": "BAT 48",
+   "ru": "BAT 48"
+  },
+  {
+   "id": "T1174",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "PCU 48",
+   "tr": "PCU 48",
+   "ru": "PCU 48"
+  },
+  {
+   "id": "T1175",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SGE 48",
+   "tr": "SGE 48",
+   "ru": "SGE 48"
+  },
+  {
+   "id": "T1176",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SCR",
+   "tr": "SCR",
+   "ru": "SCR"
+  },
+  {
+   "id": "T1177",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "GSD",
+   "tr": "GSD",
+   "ru": "GSD"
+  },
+  {
+   "id": "T1178",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "FLA",
+   "tr": "FLA",
+   "ru": "FLA"
+  },
+  {
+   "id": "T1179",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ASD",
+   "tr": "ASD",
+   "ru": "ASD"
+  },
+  {
+   "id": "T1180",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "VSG",
+   "tr": "VSG",
+   "ru": "VSG"
+  },
+  {
+   "id": "T1181",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SPN FL",
+   "tr": "SPN FL",
+   "ru": "SPN FL"
+  },
+  {
+   "id": "T1182",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SPN FR",
+   "tr": "SPN FR",
+   "ru": "SPN FR"
+  },
+  {
+   "id": "T1183",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SPN RL",
+   "tr": "SPN RL",
+   "ru": "SPN RL"
+  },
+  {
+   "id": "T1184",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SPN RR",
+   "tr": "SPN RR",
+   "ru": "SPN RR"
+  },
+  {
+   "id": "T1185",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "RLM 1L",
+   "tr": "RLM 1L",
+   "ru": "RLM 1L"
+  },
+  {
+   "id": "T1186",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "RLM 1R",
+   "tr": "RLM 1R",
+   "ru": "RLM 1R"
+  },
+  {
+   "id": "T1187",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "RLM 2L",
+   "tr": "RLM 2L",
+   "ru": "RLM 2L"
+  },
+  {
+   "id": "T1188",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "RLM 2R",
+   "tr": "RLM 2R",
+   "ru": "RLM 2R"
+  },
+  {
+   "id": "T1189",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "CDM",
+   "tr": "CDM",
+   "ru": "CDM"
+  },
+  {
+   "id": "T1190",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "CDM L",
+   "tr": "CDM L",
+   "ru": "CDM L"
+  },
+  {
+   "id": "T1191",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "CDM R",
+   "tr": "CDM R",
+   "ru": "CDM R"
+  },
+  {
+   "id": "T1192",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "ENS",
+   "tr": "ENS",
+   "ru": "ENS"
+  },
+  {
+   "id": "T1193",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "TFM",
+   "tr": "TFM",
+   "ru": "TFM"
+  },
+  {
+   "id": "T1194",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "CSM",
+   "tr": "CSM",
+   "ru": "CSM"
+  },
+  {
+   "id": "T1195",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "DCS",
+   "tr": "DCS",
+   "ru": "DCS"
+  },
+  {
+   "id": "T1196",
+   "kind": "menu page + full screen",
+   "keep_english": true,
+   "en": "SEC1",
+   "tr": "SEC1",
+   "ru": "SEC1"
+  },
+  {
+   "id": "T1197",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "TRANSMISSION",
+   "tr": "ŞANZIMAN",
+   "ru": "КОРОБКА ПЕРЕДАЧ"
+  },
+  {
+   "id": "T1198",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "STABILITY CONTROL",
+   "tr": "DENGE KONTROLÜ",
+   "ru": "СИСТЕМА СТАБИЛИЗАЦИИ"
+  },
+  {
+   "id": "T1199",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "BODY",
+   "tr": "KAROSER",
+   "ru": "КУЗОВ"
+  },
+  {
+   "id": "T1200",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "AIRBAG",
+   "tr": "HAVA YASTIĞI",
+   "ru": "ПОДУШКИ БЕЗОПАСНОСТИ"
+  },
+  {
+   "id": "T1201",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "STEERING",
+   "tr": "DİREKSİYON",
+   "ru": "РУЛЕВОЕ УПРАВЛЕНИЕ"
+  },
+  {
+   "id": "T1202",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "TRANSFER CASE",
+   "tr": "TRANSFER KUTUSU",
+   "ru": "РАЗДАТОЧНАЯ КОРОБКА"
+  },
+  {
+   "id": "T1203",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "INSTRUMENT CLUSTER",
+   "tr": "GÖSTERGE PANELİ",
+   "ru": "ПАНЕЛЬ ПРИБОРОВ"
+  },
+  {
+   "id": "T1204",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "GATEWAY",
+   "tr": "GATEWAY",
+   "ru": "ШЛЮЗ (GATEWAY)"
+  },
+  {
+   "id": "T1205",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "GEAR SELECTOR",
+   "tr": "VİTES SEÇİCİ",
+   "ru": "СЕЛЕКТОР ПЕРЕДАЧ"
+  },
+  {
+   "id": "T1206",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "HIGH-VOLTAGE BATTERY",
+   "tr": "YÜKSEK VOLTAJ BATARYASI",
+   "ru": "ВЫСОКОВОЛЬТНАЯ БАТАРЕЯ"
+  },
+  {
+   "id": "T1207",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "ENGINE 2",
+   "tr": "MOTOR 2",
+   "ru": "ДВИГАТЕЛЬ 2"
+  },
+  {
+   "id": "T1208",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "HEADLIGHT LEFT",
+   "tr": "SOL FAR",
+   "ru": "ЛЕВАЯ ФАРА"
+  },
+  {
+   "id": "T1209",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "HEADLIGHT RIGHT",
+   "tr": "SAĞ FAR",
+   "ru": "ПРАВАЯ ФАРА"
+  },
+  {
+   "id": "T1210",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "TAILGATE",
+   "tr": "BAGAJ KAPAĞI",
+   "ru": "ДВЕРЬ БАГАЖНИКА"
+  },
+  {
+   "id": "T1211",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "CLIMATE",
+   "tr": "KLİMA",
+   "ru": "КЛИМАТ"
+  },
+  {
+   "id": "T1212",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "SEAT DRIVER",
+   "tr": "SÜRÜCÜ KOLTUĞU",
+   "ru": "СИДЕНЬЕ ВОДИТЕЛЯ"
+  },
+  {
+   "id": "T1213",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "HEAD UNIT",
+   "tr": "NBT",
+   "ru": "ГОЛОВНОЕ УСТРОЙСТВО"
+  },
+  {
+   "id": "T1214",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "IDRIVE CONTROLLER",
+   "tr": "IDRIVE KUMANDASI",
+   "ru": "КОНТРОЛЛЕР IDRIVE"
+  },
+  {
+   "id": "T1215",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "TELEMATICS (ATM)",
+   "tr": "TELEMATİK (ATM)",
+   "ru": "ТЕЛЕМАТИКА (ATM)"
+  },
+  {
+   "id": "T1216",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "ROOF PANEL",
+   "tr": "TAVAN PANELİ",
+   "ru": "ПОТОЛОЧНЫЙ БЛОК"
+  },
+  {
+   "id": "T1217",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "VERTICAL DYNAMICS",
+   "tr": "DİKEY DİNAMİK",
+   "ru": "ВЕРТИКАЛЬНАЯ ДИНАМИКА"
+  },
+  {
+   "id": "T1218",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "DRIVER ASSISTANCE",
+   "tr": "SÜRÜŞ DESTEĞİ",
+   "ru": "ПОМОЩЬ ВОДИТЕЛЮ"
+  },
+  {
+   "id": "T1219",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "CAMERA",
+   "tr": "KAMERA",
+   "ru": "КАМЕРА"
+  },
+  {
+   "id": "T1220",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "PARKING SENSORS (USS / PMA)",
+   "tr": "PARK SENSÖRLERİ (USS / PMA)",
+   "ru": "ПАРКТРОНИК (USS / PMA)"
+  },
+  {
+   "id": "T1221",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "SEAT PASSENGER",
+   "tr": "YOLCU KOLTUĞU",
+   "ru": "СИДЕНЬЕ ПАССАЖИРА"
+  },
+  {
+   "id": "T1222",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "SEAT REAR LEFT",
+   "tr": "SOL ARKA KOLTUK",
+   "ru": "СИДЕНЬЕ ЗАДНЕЕ ЛЕВОЕ"
+  },
+  {
+   "id": "T1223",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "SEAT REAR RIGHT",
+   "tr": "SAĞ ARKA KOLTUK",
+   "ru": "СИДЕНЬЕ ЗАДНЕЕ ПРАВОЕ"
+  },
+  {
+   "id": "T1224",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "REAR CLIMATE",
+   "tr": "ARKA KLİMA",
+   "ru": "ЗАДНИЙ КЛИМАТ"
+  },
+  {
+   "id": "T1225",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "FRONT CAMERA",
+   "tr": "ÖN KAMERA",
+   "ru": "ПЕРЕДНЯЯ КАМЕРА"
+  },
+  {
+   "id": "T1226",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "FRONT RADAR",
+   "tr": "ÖN RADAR",
+   "ru": "ПЕРЕДНИЙ РАДАР"
+  },
+  {
+   "id": "T1227",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "LANE CHANGE WARNING",
+   "tr": "ŞERİT DEĞİŞTİRME UYARISI",
+   "ru": "КОНТРОЛЬ СМЕНЫ ПОЛОСЫ"
+  },
+  {
+   "id": "T1228",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "DRIVER ASSISTANCE 2",
+   "tr": "SÜRÜŞ DESTEĞİ 2",
+   "ru": "ПОМОЩЬ ВОДИТЕЛЮ 2"
+  },
+  {
+   "id": "T1229",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "REAR STEERING",
+   "tr": "ARKA AKS DİREKSİYONU",
+   "ru": "ЗАДНЕЕ ПОДРУЛИВАНИЕ"
+  },
+  {
+   "id": "T1230",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "VIRTUAL INTEGRATION",
+   "tr": "SANAL ENTEGRASYON",
+   "ru": "ВИРТУАЛЬНАЯ ИНТЕГРАЦИЯ"
+  },
+  {
+   "id": "T1231",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "LIGHT EFFECTS",
+   "tr": "IŞIK EFEKTLERİ",
+   "ru": "СВЕТОВЫЕ ЭФФЕКТЫ"
+  },
+  {
+   "id": "T1232",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "STEERING COLUMN",
+   "tr": "DİREKSİYON KOLONU",
+   "ru": "РУЛЕВАЯ КОЛОНКА"
+  },
+  {
+   "id": "T1233",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "POWER CONTROL",
+   "tr": "GÜÇ KONTROLÜ",
+   "ru": "УПРАВЛЕНИЕ ПИТАНИЕМ"
+  },
+  {
+   "id": "T1234",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "CHARGING",
+   "tr": "ŞARJ",
+   "ru": "ЗАРЯДКА"
+  },
+  {
+   "id": "T1235",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "ELECTRIC MACHINE",
+   "tr": "ELEKTRİK MOTORU",
+   "ru": "ЭЛЕКТРОМАШИНА"
+  },
+  {
+   "id": "T1236",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "AMPLIFIER",
+   "tr": "AMFİ",
+   "ru": "УСИЛИТЕЛЬ"
+  },
+  {
+   "id": "T1237",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "TRAILER MODULE",
+   "tr": "RÖMORK MODÜLÜ",
+   "ru": "МОДУЛЬ ПРИЦЕПА"
+  },
+  {
+   "id": "T1238",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "NIGHT VISION",
+   "tr": "GECE GÖRÜŞÜ",
+   "ru": "НОЧНОЕ ВИДЕНИЕ"
+  },
+  {
+   "id": "T1239",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "TV MODULE",
+   "tr": "TV MODÜLÜ",
+   "ru": "ТВ-МОДУЛЬ"
+  },
+  {
+   "id": "T1240",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "REAR SEAT ENTERTAINMENT",
+   "tr": "ARKA EĞLENCE SİSTEMİ",
+   "ru": "ЗАДНЯЯ МУЛЬТИМЕДИА"
+  },
+  {
+   "id": "T1241",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "REAR CONTROLLER",
+   "tr": "ARKA KUMANDA",
+   "ru": "ЗАДНИЙ КОНТРОЛЛЕР"
+  },
+  {
+   "id": "T1242",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "RADAR FRONT RIGHT",
+   "tr": "SAĞ ÖN RADAR",
+   "ru": "РАДАР ПЕРЕДНИЙ ПРАВЫЙ"
+  },
+  {
+   "id": "T1243",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "RADAR FRONT LEFT",
+   "tr": "SOL ÖN RADAR",
+   "ru": "РАДАР ПЕРЕДНИЙ ЛЕВЫЙ"
+  },
+  {
+   "id": "T1244",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "RADAR REAR LEFT",
+   "tr": "SOL ARKA RADAR",
+   "ru": "РАДАР ЗАДНИЙ ЛЕВЫЙ"
+  },
+  {
+   "id": "T1245",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "ACTIVE ROLL FRONT",
+   "tr": "ÖN AKTİF VİRAJ DENGESİ",
+   "ru": "АКТИВНЫЙ СТАБИЛИЗАТОР ПЕРЕД"
+  },
+  {
+   "id": "T1246",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "ACTIVE ROLL REAR",
+   "tr": "ARKA AKTİF VİRAJ DENGESİ",
+   "ru": "АКТИВНЫЙ СТАБИЛИЗАТОР ЗАД"
+  },
+  {
+   "id": "T1247",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "48 V BATTERY",
+   "tr": "48 V AKÜ",
+   "ru": "БАТАРЕЯ 48 В"
+  },
+  {
+   "id": "T1248",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "48 V POWER CONTROL",
+   "tr": "48 V GÜÇ KONTROLÜ",
+   "ru": "УПРАВЛЕНИЕ ПИТАНИЕМ 48 В"
+  },
+  {
+   "id": "T1249",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "48 V STARTER GENERATOR",
+   "tr": "48 V MARŞ JENERATÖRÜ",
+   "ru": "СТАРТЕР-ГЕНЕРАТОР 48 В"
+  },
+  {
+   "id": "T1250",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "EXHAUST TREATMENT",
+   "tr": "EGZOZ ARITMA",
+   "ru": "ОЧИСТКА ВЫХЛОПА"
+  },
+  {
+   "id": "T1251",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "DIFFERENTIAL LOCK",
+   "tr": "DİFERANSİYEL KİLİDİ",
+   "ru": "БЛОКИРОВКА ДИФФЕРЕНЦИАЛА"
+  },
+  {
+   "id": "T1252",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "HIGH-BEAM ASSISTANT",
+   "tr": "UZUN FAR ASİSTANI",
+   "ru": "АССИСТЕНТ ДАЛЬНЕГО СВЕТА"
+  },
+  {
+   "id": "T1253",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "ACTIVE SOUND",
+   "tr": "AKTİF SES",
+   "ru": "АКТИВНЫЙ ЗВУК"
+  },
+  {
+   "id": "T1254",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "SOUND GENERATOR",
+   "tr": "SES ÜRETECİ",
+   "ru": "ГЕНЕРАТОР ЗВУКА"
+  },
+  {
+   "id": "T1255",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "SEAT PNEUMATICS FRONT LEFT",
+   "tr": "SOL ÖN KOLTUK PNÖMATİĞİ",
+   "ru": "ПНЕВМАТИКА СИДЕНЬЯ ПЕР. ЛЕВ."
+  },
+  {
+   "id": "T1256",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "SEAT PNEUMATICS FRONT RIGHT",
+   "tr": "SAĞ ÖN KOLTUK PNÖMATİĞİ",
+   "ru": "ПНЕВМАТИКА СИДЕНЬЯ ПЕР. ПРАВ."
+  },
+  {
+   "id": "T1257",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "SEAT PNEUMATICS REAR LEFT",
+   "tr": "SOL ARKA KOLTUK PNÖMATİĞİ",
+   "ru": "ПНЕВМАТИКА СИДЕНЬЯ ЗАД. ЛЕВ."
+  },
+  {
+   "id": "T1258",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "SEAT PNEUMATICS REAR RIGHT",
+   "tr": "SAĞ ARKA KOLTUK PNÖMATİĞİ",
+   "ru": "ПНЕВМАТИКА СИДЕНЬЯ ЗАД. ПРАВ."
+  },
+  {
+   "id": "T1259",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "RLM 1 LEFT",
+   "tr": "RLM 1 SOL",
+   "ru": "RLM 1 ЛЕВЫЙ"
+  },
+  {
+   "id": "T1260",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "RLM 1 RIGHT",
+   "tr": "RLM 1 SAĞ",
+   "ru": "RLM 1 ПРАВЫЙ"
+  },
+  {
+   "id": "T1261",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "RLM 2 LEFT",
+   "tr": "RLM 2 SOL",
+   "ru": "RLM 2 ЛЕВЫЙ"
+  },
+  {
+   "id": "T1262",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "RLM 2 RIGHT",
+   "tr": "RLM 2 SAĞ",
+   "ru": "RLM 2 ПРАВЫЙ"
+  },
+  {
+   "id": "T1263",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "CDM LEFT",
+   "tr": "CDM SOL",
+   "ru": "CDM ЛЕВЫЙ"
+  },
+  {
+   "id": "T1264",
+   "kind": "menu page + full screen",
+   "keep_english": false,
+   "en": "CDM RIGHT",
+   "tr": "CDM SAĞ",
+   "ru": "CDM ПРАВЫЙ"
+  },
+  {
+   "id": "T1265",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Engine (DME)",
+   "tr": "Motor (DME)",
+   "ru": "Двигатель (DME)"
+  },
+  {
+   "id": "T1266",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Trans (EGS)",
+   "tr": "Şanzıman (EGS)",
+   "ru": "АКПП (EGS)"
+  },
+  {
+   "id": "T1267",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Stability (DSC)",
+   "tr": "Denge kontrolü (DSC)",
+   "ru": "Стабилизация (DSC)"
+  },
+  {
+   "id": "T1268",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Body (BDC)",
+   "tr": "Karoser (BDC)",
+   "ru": "Кузов (BDC)"
+  },
+  {
+   "id": "T1269",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Airbag (ACSM)",
+   "tr": "Hava yastığı (ACSM)",
+   "ru": "Подушки (ACSM)"
+  },
+  {
+   "id": "T1270",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Steering (EPS)",
+   "tr": "Direksiyon (EPS)",
+   "ru": "Рулевое (EPS)"
+  },
+  {
+   "id": "T1271",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Transfer case (LMV)",
+   "tr": "Transfer kutusu (LMV)",
+   "ru": "Раздатка (LMV)"
+  },
+  {
+   "id": "T1272",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Cluster (KOMBI)",
+   "tr": "Gösterge (KOMBI)",
+   "ru": "Приборы (KOMBI)"
+  },
+  {
+   "id": "T1273",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Gateway (ZGW)",
+   "tr": "Gateway (ZGW)",
+   "ru": "Шлюз (ZGW)"
+  },
+  {
+   "id": "T1274",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Gear sel (GWS)",
+   "tr": "Vites seçici (GWS)",
+   "ru": "Селектор (GWS)"
+  },
+  {
+   "id": "T1275",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "HV battery (SME)",
+   "tr": "YV batarya (SME)",
+   "ru": "ВВ батарея (SME)"
+  },
+  {
+   "id": "T1276",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Engine 2 (DME2)",
+   "tr": "Motor 2 (DME2)",
+   "ru": "Двигатель 2 (DME2)"
+  },
+  {
+   "id": "T1277",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Headlight L",
+   "tr": "Sol far",
+   "ru": "Левая фара"
+  },
+  {
+   "id": "T1278",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Headlight R",
+   "tr": "Sağ far",
+   "ru": "Правая фара"
+  },
+  {
+   "id": "T1279",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Tailgate (HKFM)",
+   "tr": "Bagaj (HKFM)",
+   "ru": "Багажник (HKFM)"
+  },
+  {
+   "id": "T1280",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Climate (IHKA)",
+   "tr": "Klima (IHKA)",
+   "ru": "Климат (IHKA)"
+  },
+  {
+   "id": "T1281",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Seat driver",
+   "tr": "Sürücü koltuğu",
+   "ru": "Сиденье водителя"
+  },
+  {
+   "id": "T1282",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Head unit",
+   "tr": "NBT",
+   "ru": "Головное устр."
+  },
+  {
+   "id": "T1283",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "iDrive (ZBE)",
+   "tr": "iDrive (ZBE)",
+   "ru": "iDrive (ZBE)"
+  },
+  {
+   "id": "T1284",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Telematics (ATM)",
+   "tr": "Telematik (ATM)",
+   "ru": "Телематика (ATM)"
+  },
+  {
+   "id": "T1285",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Roof (FZD)",
+   "tr": "Tavan (FZD)",
+   "ru": "Потолок (FZD)"
+  },
+  {
+   "id": "T1286",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Dampers (VDP)",
+   "tr": "Amortisör (VDP)",
+   "ru": "Амортизаторы (VDP)"
+  },
+  {
+   "id": "T1287",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Assistance (SAS)",
+   "tr": "Sürüş desteği (SAS)",
+   "ru": "Ассистенты (SAS)"
+  },
+  {
+   "id": "T1288",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Camera (ICAM)",
+   "tr": "Kamera (ICAM)",
+   "ru": "Камера (ICAM)"
+  },
+  {
+   "id": "T1289",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Parking (USS/PMA)",
+   "tr": "Park (USS/PMA)",
+   "ru": "Парковка (USS/PMA)"
+  },
+  {
+   "id": "T1290",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Seat passenger",
+   "tr": "Yolcu koltuğu",
+   "ru": "Сиденье пасс."
+  },
+  {
+   "id": "T1291",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Seat rear L",
+   "tr": "Sol arka koltuk",
+   "ru": "Сиденье зад. лев."
+  },
+  {
+   "id": "T1292",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Seat rear R",
+   "tr": "Sağ arka koltuk",
+   "ru": "Сиденье зад. пр."
+  },
+  {
+   "id": "T1293",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Rear climate",
+   "tr": "Arka klima",
+   "ru": "Задний климат"
+  },
+  {
+   "id": "T1294",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Front camera",
+   "tr": "Ön kamera",
+   "ru": "Передняя камера"
+  },
+  {
+   "id": "T1295",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Front radar",
+   "tr": "Ön radar",
+   "ru": "Передний радар"
+  },
+  {
+   "id": "T1296",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Lane change",
+   "tr": "Şerit değiştirme",
+   "ru": "Смена полосы"
+  },
+  {
+   "id": "T1297",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Assistance 2",
+   "tr": "Sürüş desteği 2",
+   "ru": "Ассистенты 2"
+  },
+  {
+   "id": "T1298",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Rear steering",
+   "tr": "Arka direksiyon",
+   "ru": "Задний руль"
+  },
+  {
+   "id": "T1299",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Light effects",
+   "tr": "Işık efektleri",
+   "ru": "Световые эффекты"
+  },
+  {
+   "id": "T1300",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Steering column",
+   "tr": "Direksiyon kolonu",
+   "ru": "Рулевая колонка"
+  },
+  {
+   "id": "T1301",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Power control",
+   "tr": "Güç kontrolü",
+   "ru": "Упр. питанием"
+  },
+  {
+   "id": "T1302",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Charging",
+   "tr": "Şarj",
+   "ru": "Зарядка"
+  },
+  {
+   "id": "T1303",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Electric machine",
+   "tr": "Elektrik motoru",
+   "ru": "Электромашина"
+  },
+  {
+   "id": "T1304",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Amplifier",
+   "tr": "Amfi",
+   "ru": "Усилитель"
+  },
+  {
+   "id": "T1305",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Trailer (AAG)",
+   "tr": "Römork (AAG)",
+   "ru": "Прицеп (AAG)"
+  },
+  {
+   "id": "T1306",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Night vision",
+   "tr": "Gece görüşü",
+   "ru": "Ночное видение"
+  },
+  {
+   "id": "T1307",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "TV module",
+   "tr": "TV modülü",
+   "ru": "ТВ-модуль"
+  },
+  {
+   "id": "T1308",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Rear seat ent.",
+   "tr": "Arka eğlence sist.",
+   "ru": "Зад. мультимедиа"
+  },
+  {
+   "id": "T1309",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Rear controller",
+   "tr": "Arka kumanda",
+   "ru": "Задний контроллер"
+  },
+  {
+   "id": "T1310",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Radar front R",
+   "tr": "Sağ ön radar",
+   "ru": "Радар пер. прав."
+  },
+  {
+   "id": "T1311",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Radar front L",
+   "tr": "Sol ön radar",
+   "ru": "Радар пер. лев."
+  },
+  {
+   "id": "T1312",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Radar rear L",
+   "tr": "Sol arka radar",
+   "ru": "Радар зад. лев."
+  },
+  {
+   "id": "T1313",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Active roll front",
+   "tr": "Ön aktif denge",
+   "ru": "Стабилиз. перед"
+  },
+  {
+   "id": "T1314",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Active roll rear",
+   "tr": "Arka aktif denge",
+   "ru": "Стабилиз. зад"
+  },
+  {
+   "id": "T1315",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "48 V battery",
+   "tr": "48 V akü",
+   "ru": "Батарея 48 В"
+  },
+  {
+   "id": "T1316",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "48 V power ctrl",
+   "tr": "48 V güç kontrolü",
+   "ru": "Питание 48 В"
+  },
+  {
+   "id": "T1317",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "48 V generator",
+   "tr": "48 V jeneratör",
+   "ru": "Генератор 48 В"
+  },
+  {
+   "id": "T1318",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Exhaust (SCR)",
+   "tr": "Egzoz (SCR)",
+   "ru": "Выхлоп (SCR)"
+  },
+  {
+   "id": "T1319",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Diff lock (GSD)",
+   "tr": "Dif. kilidi (GSD)",
+   "ru": "Блокировка (GSD)"
+  },
+  {
+   "id": "T1320",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "High beam (FLA)",
+   "tr": "Uzun far (FLA)",
+   "ru": "Дальний свет (FLA)"
+  },
+  {
+   "id": "T1321",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Active sound",
+   "tr": "Aktif ses",
+   "ru": "Активный звук"
+  },
+  {
+   "id": "T1322",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Sound generator",
+   "tr": "Ses üreteci",
+   "ru": "Генератор звука"
+  },
+  {
+   "id": "T1323",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Seat air FL",
+   "tr": "Koltuk hava SÖ",
+   "ru": "Пневмо сид. ПЛ"
+  },
+  {
+   "id": "T1324",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Seat air FR",
+   "tr": "Koltuk hava SAĞ Ö",
+   "ru": "Пневмо сид. ПП"
+  },
+  {
+   "id": "T1325",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Seat air RL",
+   "tr": "Koltuk hava SA",
+   "ru": "Пневмо сид. ЗЛ"
+  },
+  {
+   "id": "T1326",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "Seat air RR",
+   "tr": "Koltuk hava SAĞ A",
+   "ru": "Пневмо сид. ЗП"
+  },
+  {
+   "id": "T1327",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "RLM 1 L",
+   "tr": "RLM 1 sol",
+   "ru": "RLM 1 лев."
+  },
+  {
+   "id": "T1328",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "RLM 1 R",
+   "tr": "RLM 1 sağ",
+   "ru": "RLM 1 пр."
+  },
+  {
+   "id": "T1329",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "RLM 2 L",
+   "tr": "RLM 2 sol",
+   "ru": "RLM 2 лев."
+  },
+  {
+   "id": "T1330",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "RLM 2 R",
+   "tr": "RLM 2 sağ",
+   "ru": "RLM 2 пр."
+  },
+  {
+   "id": "T1331",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "CDM L",
+   "tr": "CDM sol",
+   "ru": "CDM лев."
+  },
+  {
+   "id": "T1332",
+   "kind": "menu page",
+   "keep_english": false,
+   "en": "CDM R",
+   "tr": "CDM sağ",
+   "ru": "CDM пр."
+  }
+ ]
+}

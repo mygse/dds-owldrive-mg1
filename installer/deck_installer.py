@@ -82,6 +82,7 @@ class FakeCar:
     with a mix that shows every case: an older build of ours, a retired app of ours, two apps from another
     installer, one of them under a name we also use, and one that sits on the menu slot of our SportOwl."""
     files = {}
+    shown = ""           # which app set was put on the simulated head unit last: "en", "tr", "ru", "mixed" (see fill)
     case = ""            # "" = the head unit the apps were built for, "other" = another known firmware, "narrow" = 800x480
 
     def __init__(self, head, password, bind="auto"):
@@ -104,6 +105,20 @@ class FakeCar:
             head = b"\0" * 4 + (183).to_bytes(4, "little") + b"\3\0\0\0\1\0" + b"\x12\x34\x56\x78" * 30 + b"\0" * 20       # BMW's crash counter: 15
             f["/net/hu-omap/fs/sda1/" + ci.CRASH_FILE] = head + (33).to_bytes(4, "little") + b"\0\0\1\0\2\0\3\x0f\0\4\x0e\0\0\0NBTevo_K17052I\5\0\0\0\0"
             f[p + "/ShiftDeck/shift-worker-qnx"] = b"\x7fELFworker" * 30        # a helper program (executable)
+
+    @classmethod
+    def fill(cls, which):
+        """A head unit that already carries all our apps in one language, or in all three ("mixed"); page address + #demo-tr, #demo-ru ..."""
+        p, versions = ci.DEF["plugins"], ci.load_versions()
+        cls.files = {p + "/BoostDeck/BoostDeck.manifest": _manifest("BoostDeck", 100), p + "/BoostDeck/libBoostDeck.so": b"\x7fELF" * 9}
+        for i, a in enumerate(available()):
+            lang = list(ci.LANGS)[i % 3] if which == "mixed" else which
+            src = os.path.join(ci.lang_source(SOURCE, lang), a)
+            for x in (a + ".manifest", a + ".xml", "lib%s.so" % a):
+                with open(os.path.join(src, x), "rb") as h:
+                    cls.files["%s/%s/%s" % (p, a, x)] = h.read()
+            cls.files["%s/%s/VERSION" % (p, a)] = ci.version_stamp(versions.get(a, "0.0.0"), lang)
+        cls.shown = which
 
     def run(self, cmd, data=None, timeout=25):
         f, p = FakeCar.files, ci.DEF["plugins"]
@@ -192,6 +207,11 @@ def available():
     return sorted(d for d in os.listdir(SOURCE) if os.path.isdir(os.path.join(SOURCE, d))) if os.path.isdir(SOURCE) else []
 
 
+def languages():
+    """The languages this installer has the apps in (English = SOURCE, the others beside it: apps-tr, apps-ru)."""
+    return [x for x in ci.LANGS if os.path.isdir(ci.lang_source(SOURCE, x)) and ci.source_lang(ci.lang_source(SOURCE, x)) == x]
+
+
 def info(demo):
     meta = json.load(open(os.path.join(BASE, "apps.json"), encoding="utf-8"))["apps"]
     have, versions = available(), ci.load_versions()
@@ -204,7 +224,7 @@ def info(demo):
         d = os.path.join(SOURCE, m["id"])
         m = dict(m, version=versions.get(m["id"], ""), slot=ci.local_id(SOURCE, m["id"]), kb=sum(os.path.getsize(os.path.join(d, x)) for x in os.listdir(d)) // 1024)
         apps.append(m)
-    return {"apps": apps, "archived": list(ci.ARCHIVED), "demo": demo,
+    return {"apps": apps, "archived": list(ci.ARCHIVED), "demo": demo, "languages": languages(),
             "adapters": link_local(), "source": SOURCE, "backups": BACKUPS, "slotRange": [ci.SLOT_MIN, ci.SLOT_MAX],
             "defaults": {"head": ci.DEF["head"], "gateway": "auto" if PORTABLE else ci.DEF["gateway"], "password": ci.DEF["password"]}}
 
@@ -249,6 +269,9 @@ def build_argv(req):
         argv += ["--slot", slot_arg]
     if req.get("allowOther"):
         argv += ["--allow-other-framework"]
+    lang = req.get("lang") if req.get("lang") in ci.LANGS else "en"      # the language the page is shown in = the language of the apps
+    if lang != "en" and (act == "apply" and apps or act == "check" and lang in languages()):      # a missing set stops the install, not the check
+        argv += ["--lang", lang]
     if act == "check":                       # read-only: gate + what is on the head unit
         argv += ["--apps", ",".join(apps) or "all", "--keep-archived", "--dry-run"]
     elif act == "apply":                     # the page decides about every app itself, so no automatic removals
@@ -357,6 +380,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(400, {"error": str(e)})
         if self.demo:
             FakeCar.case = req.get("demoCase") if req.get("demoCase") in ("other", "narrow") else ""
+            if req.get("demoSet") in list(ci.LANGS) + ["mixed"] and req["demoSet"] != FakeCar.shown and not JOB.running:
+                FakeCar.fill(req["demoSet"])
         with JOB.lock:
             if JOB.running:
                 return self.send(409, {"error": "another step is still running"})

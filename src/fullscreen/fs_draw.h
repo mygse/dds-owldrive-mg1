@@ -7,6 +7,22 @@
 extern "C" {
 #endif
 
+/* Language of the drawn text, fixed at compile time: 0 English (default), 1 Turkish, 2 Russian. Text is ONE BYTE per letter:
+ * ASCII + \260 \267 / Windows-1254 / Windows-1251 (degree sign and middle dot are the same bytes in all three). */
+#ifndef OWL_LANG
+#define OWL_LANG 0
+#endif
+#if OWL_LANG == 1
+#define FS_FONT_MAP fs_font_map_tr        /* byte -> glyph number, in fs_font_data_tr.c */
+#elif OWL_LANG == 2
+#define FS_FONT_MAP fs_font_map_ru        /* in fs_font_data_ru.c */
+#elif OWL_LANG != 0
+#error "OWL_LANG must be 0 (English), 1 (Turkish) or 2 (Russian)"
+#endif
+#if OWL_LANG
+extern const unsigned char FS_FONT_MAP[256];
+#endif
+
 typedef struct { unsigned *px; int w, h; } fs_buf;
 
 typedef struct { int off; short w, h, xo, yo, adv; } fs_glyph;
@@ -28,7 +44,7 @@ void fs_disc(fs_buf *b, int cx, int cy, int r, unsigned rgb, int alpha);        
 void fs_ring(fs_buf *b, int cx, int cy, int r, int thick, int a0, int a1, unsigned rgb);
 void fs_line(fs_buf *b, int x0, int y0, int x1, int y1, int thick, unsigned rgb);   /* any direction */
 void fs_image(fs_buf *b, int x, int y, const fs_img *im);                           /* alpha blit, 1:1 */
-/* Text in Latin-1 (degree sign = \260, middle dot = \267). y = baseline. Returns the drawn width. */
+/* Text in the one-byte code of OWL_LANG (degree sign = \260, middle dot = \267). y = baseline. Returns the drawn width. */
 int fs_text(fs_buf *b, int x, int y, const char *s, int size, unsigned rgb, int align);
 int fs_text_w(const char *s, int size);
 /* point on a circle: angle in degrees clockwise from 12 o'clock; integer result */

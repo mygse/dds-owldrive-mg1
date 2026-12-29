@@ -34,6 +34,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include "owl_lang.h"   /* counts and special signs in texts; last */
 
 namespace {
 const unsigned kPoll = 0x54554E44u;          /* "TUND" */
@@ -144,7 +145,7 @@ class TuningOwl : public bmw::PluginApp {
     bool doProbePrev(const bmw::Parcel &) { if (dused_ && dpipe_ < 0) { if (dpage_ > 0) --dpage_; showProbePage(); } return true; }
     bool doProbeNext(const bmw::Parcel &) { if (dused_ && dpipe_ < 0) { ++dpage_; showProbePage(); } return true; }
 
-    void set(unsigned id, const char *v) { updateModel(id, bmw::BasicString<char>(v)); }
+    void set(unsigned id, const char *v) { updateModel(id, bmw::BasicString<char>(OWL_MENU(v))); }
 
     /* One value column (k = 0..7) -> model 100 + k; sent only when its text changed. */
     void setcol(unsigned k, const char *v) {

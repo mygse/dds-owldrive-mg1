@@ -15,7 +15,7 @@ extern "C" {
 
 enum { EXHAUST_AUTO = 0, EXHAUST_OPEN = 1, EXHAUST_CLOSED = 2 };
 
-/* Issue the IOControl for `mode`. Fills out[cap] with a one-line UI result; returns 0 ok, <0 on problem. */
+/* Issue the IOControl for `mode`. Fills out[cap] with a one-line UI result; returns 0 = the engine unit has confirmed it, <0 = not confirmed. */
 int exhaust_flap_run(const char *host, unsigned port, int mode, char *out, unsigned cap);
 
 #ifdef __cplusplus
