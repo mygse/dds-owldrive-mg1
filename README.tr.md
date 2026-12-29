@@ -377,7 +377,7 @@ o dildeki uygulamaları kurar; bir araçta aynı anda tek dil bulunur. Teknik te
 **[Kurulum kılavuzunda](INSTALL.tr.md)** resimleriyle birlikte tüm adımlar, Mac ve Linux ile bir sorun çıktığında
 yapılacaklar var.
 
-<img src="docs/img/installer-overview.png" alt="OwlDrive yükleyicisi: aracı kontrol edin ve NBT'de ne olduğunu görün" width="100%">
+<img src="docs/img/installer-overview.tr.png" alt="OwlDrive yükleyicisi: aracı kontrol edin ve NBT'de ne olduğunu görün" width="100%">
 
 Yükleyici önce aracı kontrol eder, NBT'de ne olduğunu gösterir ve siz onaylayana kadar hiçbir şeyi değiştirmez.
 

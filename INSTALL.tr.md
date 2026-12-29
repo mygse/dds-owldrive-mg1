@@ -54,7 +54,7 @@ adresi tarayıcınıza kopyalayın.
 
 Sayfa sizi numaralı adımlarla yönlendirir. 4. adımda onaylayana kadar araçta hiçbir şey değişmez.
 
-<img src="docs/img/installer-overview.png" alt="Yükleyici sayfası: aracı kontrol edin ve NBT'de ne olduğunu görün" width="100%">
+<img src="docs/img/installer-overview.tr.png" alt="Yükleyici sayfası: aracı kontrol edin ve NBT'de ne olduğunu görün" width="100%">
 
 **Aracımda çalışır mı?** Kablo takılı ve kontak açıkken "Aracımı kontrol et" (Check my car), uygulamaların kullandığı her
 değeri kontrol ünitelerine sorar ve hangi uygulamaların çalıştığını listeler. Yalnızca okur ve hiçbir şeyin kurulu olmasını
@@ -67,14 +67,14 @@ uygulamalarla uyuşmayan bir NBT'yi reddeder. Sağdaki günlük her adımı gös
 **2. NBT'de ne olduğunu görün.** Bu yükleyiciden ya da başka birinden gelen tüm uygulama klasörleri listelenir. Her biri
 için Kalsın (Keep) ya da Kaldır (Remove) seçersiniz. Başka yükleyicilerin uygulamalarına, siz Kaldır'ı seçmedikçe asla dokunulmaz.
 
-<img src="docs/img/installer-apps.png" alt="Yükleyici sayfası: uygulamaları seçin" width="100%">
+<img src="docs/img/installer-apps.tr.png" alt="Yükleyici sayfası: uygulamaları seçin" width="100%">
 
 **3. Uygulamaları seçin.** İstediklerinizi işaretleyin. Her uygulamada menü adresi, araçta zaten kurulu olup olmadığı ve komut
 gönderip gönderemediği yazar. Aynı menü adresini kullanan iki uygulama birlikte yüklenemez: sayfa hangi ikisinin çakıştığını
 söyler ve bu çözülene kadar kurulum yapmaz. İkisini de tutmak için OwlDrive uygulamasına burada başka bir menü adresi verin.
 Uygulamalar bu sayfanın gösterildiği dilde kurulur: İngilizce, Türkçe ya da Rusça.
 
-<img src="docs/img/installer-confirm.png" alt="Yükleyici sayfası: değişiklikleri onaylayın" width="100%">
+<img src="docs/img/installer-confirm.tr.png" alt="Yükleyici sayfası: değişiklikleri onaylayın" width="100%">
 
 **4. Onaylayın.** Sayfa nelerin kurulacağını, değiştirileceğini, kaldırılacağını ve kalacağını tam olarak gösterir. "Evet,
 uygula" (Yes, do it) düğmesine basın. Ardından her dosya NBT'den geri okunur ve karşılaştırılır.
